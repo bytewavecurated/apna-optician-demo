@@ -41,6 +41,49 @@ const writeDemoData = async () => {
     });
     console.log('Admin created:', admin.email);
 
+    /*
+     * The operator's OWN administrator, from the environment.
+     *
+     * This is the demo clone, so the account named in BOOTSTRAP_ADMIN_EMAIL is
+     * created here as part of the dataset rather than left to the boot-time
+     * bootstrap. That matters because the bootstrap only fires when NO active
+     * admin exists, and this seed has just created one - so an operator who
+     * seeded first and then tried to sign in with their own address got
+     * "invalid email or password" for an account that was never created.
+     *
+     * The length rule is relaxed ON PURPOSE and only here: the demo clone runs
+     * DEMO_MODE with public logins, so a short password protects nothing, and
+     * refusing it would strand the owner exactly as the bootstrap rule did.
+     * The warning says so rather than hiding it.
+     */
+    const ownerEmail = String(process.env.BOOTSTRAP_ADMIN_EMAIL || '')
+      .trim()
+      .toLowerCase();
+    if (ownerEmail && ownerEmail !== 'samedayopticians@gmail.com') {
+      const ownerPassword = String(process.env.BOOTSTRAP_ADMIN_PASSWORD || '');
+      if (!ownerPassword) {
+        console.warn(
+          `BOOTSTRAP_ADMIN_EMAIL is set (${ownerEmail}) but BOOTSTRAP_ADMIN_PASSWORD is empty - no account created.`
+        );
+      } else {
+        if (ownerPassword.length < 12) {
+          console.warn(
+            `Demo administrator password for ${ownerEmail} is ${ownerPassword.length} characters. ` +
+              'Created anyway because this is the demo clone; use 12+ characters anywhere real.'
+          );
+        }
+        const owner = await User.create({
+          name: String(process.env.BOOTSTRAP_ADMIN_NAME || 'Demo Administrator').trim(),
+          email: ownerEmail,
+          password: ownerPassword,
+          role: 'admin',
+          dob: '1988-07-14',
+          phone: '9999999998',
+        });
+        console.log('Owner administrator created:', owner.email);
+      }
+    }
+
     // Create test users
     const testUsers = await User.create([
       {

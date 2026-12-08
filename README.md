@@ -24,9 +24,8 @@ behaviour are identical; the differences are listed under
 # 1 — the API
 cd server
 npm install
-cp .env.example .env          # then set MONGODB_URI (the only value it cannot invent)
-npm run demo:seed             # writes the demo catalogue, accounts and stock
-npm run demo                  # http://localhost:5000
+cp .env.example .env          # then fill the four blank secrets (see below)
+npm run demo                  # seeds an empty database, then serves on :5000
 
 # 2 — the storefront (second terminal)
 cd client
@@ -34,34 +33,59 @@ npm install
 npm start                     # http://localhost:3000
 ```
 
-`npm run demo:seed` clears the eleven collections it owns before writing, which
-is what makes it safe to re-run. It refuses to run without `MONGODB_URI`.
+`npm run demo` seeds **only if the database is empty**, so it is safe to run
+every time. To rebuild a database that already has data, use `npm run demo:seed`
+— that one clears the collections it owns first, which is what makes it safe to
+re-run. Both refuse to run without `MONGODB_URI`.
+
+### The four values `.env.example` leaves blank
+
+This repository is public, so the template carries no live credentials. Fill
+these into `server/.env` (gitignored) — never into the committed template:
+
+| Value                      | Where it comes from                                          |
+| -------------------------- | ------------------------------------------------------------ |
+| `MONGODB_URI`              | the password inside your Atlas connection string             |
+| `JWT_SECRET`               | `openssl rand -hex 32`                                       |
+| `BOOTSTRAP_ADMIN_PASSWORD` | your choice — 12+ characters recommended                     |
+| `SMTP_PASS`                | Gmail **App Password** (16 chars), not your account password |
+
+Gmail rejects an ordinary account password over SMTP (`535 Username and
+Password not accepted`), so mail only works with an App Password from
+`myaccount.google.com/apppasswords`. Nothing is emailed while `DEMO_MODE=true`.
 
 ## 3. Demo accounts
 
 Every one of these signs in with the password alone — no OTP is sent, none is
 asked for.
 
-| Role                | Where                        | Email                                 | Password           |
-| ------------------- | ---------------------------- | ------------------------------------- | ------------------ |
-| Customer            | `/login`                     | `testuser@apnaoptician.in`            | `Test123@`         |
-| Customer            | `/login`                     | `demo@apnaoptician.in`                | `Demo123@`         |
-| Admin               | `/admin/login`               | `samedayopticians@gmail.com`          | `Sameday123@`      |
-| Seller              | `/seller/login`              | `opticalworld@gmail.com`              | `Seller123@`       |
-| Seller              | `/seller/login`              | `visioncare@gmail.com`                | `Seller123@`       |
-| Seller              | `/seller/login`              | `lensstudio@gmail.com`                | `Seller123@`       |
-| Seller              | `/seller/login`              | `eyefashion@gmail.com`                | `Seller123@`       |
-| Staff               | `/staff/login`               | `priya.staff@apnaoptician.in`         | `Staff123@`        |
-| Staff               | `/staff/login`               | `meera.staff@apnaoptician.in`         | `Staff123@`        |
-| Executive           | `/executive/login`           | `executive.delivery@apnaoptician.in`  | `Executive123@`    |
-| Delivery partner    | `/partner/login`             | `anjali.partner@apnaoptician.in`      | `Partner123@`      |
-| Manufacturer        | `/manufacturer/login`        | `rayban.manufacturer@apnaoptician.in` | `Manufacturer123@` |
-| Manufacturer seller | `/manufacturer-seller/login` | `rayban.retailer1@apnaoptician.in`    | `Retailer123@`     |
+| Role                | Where                        | Email                                 | Password                   |
+| ------------------- | ---------------------------- | ------------------------------------- | -------------------------- |
+| Customer            | `/login`                     | `testuser@apnaoptician.in`            | `Test123@`                 |
+| Customer            | `/login`                     | `demo@apnaoptician.in`                | `Demo123@`                 |
+| Admin               | `/admin/login`               | `samedayopticians@gmail.com`          | `Sameday123@`              |
+| Admin (yours)       | `/admin/login`               | `BOOTSTRAP_ADMIN_EMAIL`               | `BOOTSTRAP_ADMIN_PASSWORD` |
+| Seller              | `/seller/login`              | `opticalworld@gmail.com`              | `Seller123@`               |
+| Seller              | `/seller/login`              | `visioncare@gmail.com`                | `Seller123@`               |
+| Seller              | `/seller/login`              | `lensstudio@gmail.com`                | `Seller123@`               |
+| Seller              | `/seller/login`              | `eyefashion@gmail.com`                | `Seller123@`               |
+| Staff               | `/staff/login`               | `priya.staff@apnaoptician.in`         | `Staff123@`                |
+| Staff               | `/staff/login`               | `meera.staff@apnaoptician.in`         | `Staff123@`                |
+| Executive           | `/executive/login`           | `executive.delivery@apnaoptician.in`  | `Executive123@`            |
+| Delivery partner    | `/partner/login`             | `anjali.partner@apnaoptician.in`      | `Partner123@`              |
+| Delivery partner    | `/partner/login`             | `suresh.partner@apnaoptician.in`      | `Partner123@`              |
+| Delivery partner    | `/partner/login`             | `settlements.partner@apnaoptician.in` | `Partner123@`              |
+| Manufacturer        | `/manufacturer/login`        | `rayban.manufacturer@apnaoptician.in` | `Manufacturer123@`         |
+| Manufacturer seller | `/manufacturer-seller/login` | `rayban.retailer1@apnaoptician.in`    | `Retailer123@`             |
 
-A bootstrap administrator is also created on the first boot from
-`BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` in `.env`
-(`admin@apnaoptician.in` / `Admin@12345` by default) — useful if you ever run
-against an empty database without the fixtures.
+**Your own administrator** is created by the seed from `BOOTSTRAP_ADMIN_EMAIL` /
+`BOOTSTRAP_ADMIN_PASSWORD`, alongside the seeded one. This matters: the boot-time
+bootstrap only fires when _no_ admin exists, and the seed has just created one —
+so an operator who seeded first and then signed in with their own address got
+"invalid email or password" for an account that was never created. It is also
+why the seed does not apply the bootstrap's 12-character minimum: this is the
+demo clone, and refusing a short password would strand the owner the same way.
+Use 12+ characters anywhere real.
 
 ## 4. What the demo data contains
 
