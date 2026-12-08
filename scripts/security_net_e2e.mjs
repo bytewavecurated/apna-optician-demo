@@ -49,6 +49,13 @@ const call = async (p, { token, body, method } = {}) => {
   }
   return { status: res.status, json, text };
 };
+/*
+ * A per-run unique suffix. The leading digit on every password built from it is
+ * not decoration: base36 timestamps contain no digit at all about 13% of the
+ * time, and the register validator (rightly) demands one, so a test password
+ * like `Bot${stamp}!pw` was invalid on roughly one run in eight - which read as
+ * a product bug for three rounds of guessing.
+ */
 const stamp = Date.now().toString(36);
 const ADDRESS = {
   name: 'Net Runner',
@@ -69,12 +76,25 @@ async function main() {
     normalizeEmail('Net.Probe+orders@Gmail.com') === 'netprobe@gmail.com' &&
       normalizeEmail('a+b@outlook.com') === 'a@outlook.com'
   );
+  /* the verdicts travel with the failure: a bare boolean here cost three rounds
+     of guessing at what the policy actually returned. */
+  const verdicts = {
+    password123: weakPasswordVerdict('password123').level,
+    qwerty: weakPasswordVerdict('qwerty').level,
+    keyboardWalk: weakPasswordVerdict('1q2w3e4r').level,
+    strong: weakPasswordVerdict(`Mix1${stamp}!word`).level,
+    mixedCaseOnly: weakPasswordVerdict('Abcdefghij').level,
+    pwdScreen: process.env.PWD_SCREEN || '(unset)',
+  };
   check(
     'classic/leaked passwords block, real ones pass',
-    weakPasswordVerdict('password123').level === 'block' &&
-      weakPasswordVerdict('qwerty').level === 'block' &&
-      weakPasswordVerdict('1q2w3e4r').level === 'block' &&
-      weakPasswordVerdict(`Mix${stamp}!word`).level === 'ok'
+    verdicts.password123 === 'block' &&
+      verdicts.qwerty === 'block' &&
+      verdicts.keyboardWalk === 'block' &&
+      verdicts.strong === 'ok' &&
+      /* mixed-case letters are two classes; the mode counter used to see none */
+      verdicts.mixedCaseOnly === 'ok',
+    JSON.stringify(verdicts)
   );
   {
     const t0 = 1_700_000_000_000;
@@ -144,7 +164,7 @@ async function main() {
       name: 'Bot Fodder',
       email: `bot${stamp}@spam.test`,
       phone: '9000000091',
-      password: `Bot${stamp}!pw`,
+      password: `Bot1${stamp}!pw`,
       _company: 'rapid-accounts.example',
     },
   });
@@ -177,7 +197,7 @@ async function main() {
       name: 'Alias One',
       email: `alias.${stamp}+shop@gmail.com`,
       phone: '9000000093',
-      password: `Alias${stamp}!pw`,
+      password: `Alias1${stamp}!pw`,
       dob: ADULT,
     },
   });
@@ -186,12 +206,12 @@ async function main() {
       name: 'Alias Two',
       email: `alias${stamp}@gmail.com`,
       phone: '9000000094',
-      password: `Alias${stamp}!pw2`,
+      password: `Alias1${stamp}!pw2`,
       dob: ADULT,
     },
   });
   const loginViaAlias = await call('/auth/login', {
-    body: { email: `Alias.${stamp}+coupon@gmail.com`, password: `Alias${stamp}!pw` },
+    body: { email: `Alias.${stamp}+coupon@gmail.com`, password: `Alias1${stamp}!pw` },
   });
   /* an unknown identity answers 401; 200 here (token or OTP dispatch) is the
      proof the alias resolved to the SAME account through the login route */
@@ -247,7 +267,7 @@ async function main() {
       name: 'Loop Shopper',
       email: `loop${stamp}@net.test`,
       phone: '9000000095',
-      password: `Loop${stamp}!pw`,
+      password: `Loop1${stamp}!pw`,
       dob: ADULT,
     },
   });

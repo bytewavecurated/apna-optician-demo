@@ -135,7 +135,19 @@ export const weakPasswordVerdict = (pwd) => {
   if (CLASSICS.has(lower)) return { level: 'block', reason: 'This password is published in breach lists.' };
   if (/(.)\1{4,}/.test(p) && p.length <= 12)
     return { level: 'block', reason: 'Repeated-character passwords are refused.' };
-  const modes = [/a-z/.test(p), /A-Z/.test(p), /\d/.test(p), /[^A-Za-z0-9]/.test(p)].filter(Boolean).length;
+  /*
+   * Character classes, with brackets.
+   *
+   * `/a-z/` and `/A-Z/` match the literal three-character text "a-z" and "A-Z",
+   * not a range - so lowercase and uppercase were NEVER counted as classes.
+   * "Abcdefghij" scored 0 modes (and "abcdefghij!" scored 1, for the symbol),
+   * which means PWD_SCREEN=enforce refused a perfectly ordinary mixed-case
+   * password with "use 10+ characters mixing letters with digits or symbols".
+   * The unit that caught it was a test whose random suffix happened to contain
+   * no digit: the password it built fell from two counted classes to one and the
+   * verdict flipped from ok to warn, intermittently, run to run.
+   */
+  const modes = [/[a-z]/.test(p), /[A-Z]/.test(p), /\d/.test(p), /[^A-Za-z0-9]/.test(p)].filter(Boolean).length;
   const enforce = String(process.env.PWD_SCREEN || 'warn').toLowerCase();
   if (enforce === 'enforce' && (p.length < 10 || modes < 2)) {
     return { level: 'block', reason: 'Use 10+ characters mixing letters with digits or symbols.' };
