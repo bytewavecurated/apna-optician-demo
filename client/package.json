@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "@sentry/react": "^8.55.2",
+    "@sentry/react": "^11.23.0",
     "axios": "^1.6.2",
     "framer-motion": "^14.14.0",
     "posthog-js": "^1.457.12",
