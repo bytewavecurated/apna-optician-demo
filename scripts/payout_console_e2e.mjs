@@ -108,25 +108,45 @@ async function main() {
   if (!check('this suite can reach its partner and the desk roles', !!partnerId && !!seller && !!customer))
     return finish();
 
-  await call('/delivery-partner/location', { t: partner, b: { latitude: 19.076, longitude: 72.877 } });
+  /*
+   * Fund from ONE shop, in that shop's own city.
+   *
+   * The earlier version picked any sunglasses and drove every order with
+   * opticalworld's token, so an order belonging to a different shop could never
+   * be confirmed or packed - the status call is 403 - and the assign that
+   * followed failed for a reason that had nothing to do with payouts. With four
+   * seeded shops that made roughly one attempt in three viable, which is exactly
+   * the "available 40" the group reported.
+   *
+   * Two changes make it deterministic rather than luckier: the product pool is
+   * filtered to the signed-in shop (public sellerCode scope), and the drop
+   * address sits in that shop's own city, so the leg is always measurable and
+   * inside the partner radius.
+   */
+  const shop = (await call('/seller/me', { t: seller })).json?.seller || {};
+  const shopCity = shop.address?.city || shop.city || 'Mumbai';
+  const shopState = shop.address?.state || 'Maharashtra';
+  const shopPin = shop.address?.pincode || shop.pincode || '400050';
+  const shopPoint = Array.isArray(shop.location?.coordinates) ? shop.location.coordinates : null;
+
+  await call('/delivery-partner/location', {
+    t: partner,
+    b: shopPoint ? { latitude: shopPoint[1], longitude: shopPoint[0] } : { latitude: 19.076, longitude: 72.877 },
+  });
   await call('/delivery-partner/availability', { t: partner, b: { isAvailable: true }, m: 'PUT' });
 
-  const products = (await call('/products?category=sunglasses&limit=6')).json?.products || [];
+  const scoped = shop.sellerId
+    ? await call(`/products?sellerCode=${encodeURIComponent(shop.sellerId)}&limit=24`)
+    : await call('/products?category=sunglasses&limit=24');
+  const products = scoped.json?.products || [];
   /*
-   * Budget, and why it is this size.
-   *
-   * The cascade may hand a packed order to a DIFFERENT available partner before
-   * the desk can assign it here, so roughly one attempt in three actually pays
-   * this partner. Twelve attempts therefore left a real chance of finishing on
-   * four completed runs (₹40) and failing on arithmetic rather than on payout
-   * behaviour - which is exactly what CI reported. Forty attempts at the same
-   * observed rate makes "fewer than six completions" a sub-one-percent event,
-   * and the target drops from ₹100 to ₹60 because the withdrawal under test is
-   * ₹50: accruing twice what the test spends only bought more chances to be
-   * beaten by the cascade.
+   * Budget. Each completed run pays ~₹10, so ₹60 is six runs and the withdrawal
+   * under test is ₹50. The loop stops as soon as it has enough, so the ceiling
+   * of forty is a guard against a genuinely broken payout path (which should
+   * fail the group, not hang it) rather than a number the happy path approaches.
    */
   let available = Number(my.availableBalance ?? 0);
-  for (let attempt = 0; attempt < 40 && available < 60; attempt += 1) {
+  for (let attempt = 0; attempt < 40 && available < 60 && products.length; attempt += 1) {
     const product = products[attempt % Math.max(1, products.length)];
     if (!product) break;
     await call('/orders', {
@@ -137,9 +157,9 @@ async function main() {
           name: 'Console Fund',
           phone: `98${String(Date.now()).slice(-8)}`,
           street: '4 Linking Road',
-          city: 'Mumbai',
-          state: 'Maharashtra',
-          pincode: '400050',
+          city: shopCity,
+          state: shopState,
+          pincode: shopPin,
         },
         paymentMethod: 'cod',
       },
