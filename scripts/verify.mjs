@@ -560,6 +560,19 @@ for (const r of results) {
     if (r.totals && r.totals.ran) {
       console.log(`     ${r.totals.passed}/${r.totals.ran} of its own checks passed`);
     }
+    /*
+     * The group's own last words, always.
+     *
+     * A red group used to print only its FAIL lines, which is the one thing the
+     * reader already knows. The lines around them are what say WHY - a crash
+     * after check three, a server that answered on a different port, an early
+     * exit. Reading them should not require reproducing the run by hand.
+     */
+    const tail = r.tail.trim().split('\n').filter(Boolean).slice(-12);
+    if (tail.length) {
+      console.log('     last output from the group:');
+      for (const line of tail) console.log(`       ${line.slice(0, 200)}`);
+    }
   } else {
     console.log(r.tail.trim().split('\n').filter(Boolean).pop());
     /*
