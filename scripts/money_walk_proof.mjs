@@ -37,9 +37,15 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SERVER = path.join(ROOT, 'server');
 
-const WEBHOOK_SECRET = 'staging-hook-secret-0000-1111-2222-3333';
+/*
+ * Fresh random values per run, never literals. A hard-coded "secret" in a
+ * tracked file is indistinguishable from a leaked one to the secret-hygiene
+ * scan (rightly), and there is nothing to gain from a fixed value: this
+ * process is both the signer and the verifier.
+ */
+const WEBHOOK_SECRET = crypto.randomBytes(24).toString('hex');
 process.env.RAZORPAY_WEBHOOK_SECRET = WEBHOOK_SECRET;
-process.env.JWT_SECRET = 'money-walk-only-secret-at-least-32-characters';
+process.env.JWT_SECRET = crypto.randomBytes(32).toString('hex');
 process.env.NODE_ENV = 'development';
 
 let failures = 0;
