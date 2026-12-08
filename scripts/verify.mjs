@@ -568,10 +568,19 @@ for (const r of results) {
      * after check three, a server that answered on a different port, an early
      * exit. Reading them should not require reproducing the run by hand.
      */
-    const tail = r.tail.trim().split('\n').filter(Boolean).slice(-12);
+    /*
+     * The WHOLE captured tail, not the last dozen lines.
+     *
+     * Twelve was my first guess and it was the wrong size: a group that fails
+     * five checks early prints a dozen more lines before it finishes, so the
+     * lines that explain the failure had already scrolled out of the slice.
+     * The buffer is capped at 16k characters anyway, so printing all of it costs
+     * one screenful and answers the question the red line asks.
+     */
+    const tail = r.tail.trim().split('\n').filter(Boolean).slice(-200);
     if (tail.length) {
-      console.log('     last output from the group:');
-      for (const line of tail) console.log(`       ${line.slice(0, 200)}`);
+      console.log('     full output from the group:');
+      for (const line of tail) console.log(`       ${line.slice(0, 220)}`);
     }
   } else {
     console.log(r.tail.trim().split('\n').filter(Boolean).pop());

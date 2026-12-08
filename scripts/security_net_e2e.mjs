@@ -69,23 +69,12 @@ async function main() {
     normalizeEmail('Net.Probe+orders@Gmail.com') === 'netprobe@gmail.com' &&
       normalizeEmail('a+b@outlook.com') === 'a@outlook.com'
   );
-  const verdicts = {
-    password123: weakPasswordVerdict('password123').level,
-    qwerty: weakPasswordVerdict('qwerty').level,
-    keyboardWalk: weakPasswordVerdict('1q2w3e4r').level,
-    strong: weakPasswordVerdict(`Mix${stamp}!word`).level,
-    pwdScreen: process.env.PWD_SCREEN || '(unset)',
-    screen: typeof weakPasswordVerdict,
-  };
   check(
     'classic/leaked passwords block, real ones pass',
-    verdicts.password123 === 'block' &&
-      verdicts.qwerty === 'block' &&
-      verdicts.keyboardWalk === 'block' &&
-      verdicts.strong === 'ok',
-    /* the verdicts, not just the boolean: a failure here is unreadable without
-       them, and the reason is always one of these six values. */
-    JSON.stringify(verdicts)
+    weakPasswordVerdict('password123').level === 'block' &&
+      weakPasswordVerdict('qwerty').level === 'block' &&
+      weakPasswordVerdict('1q2w3e4r').level === 'block' &&
+      weakPasswordVerdict(`Mix${stamp}!word`).level === 'ok'
   );
   {
     const t0 = 1_700_000_000_000;
@@ -163,7 +152,7 @@ async function main() {
   check(
     'filled honeypot gets a 201-shaped lie and creates NO account',
     hp.status === 201 && after === before && (await User.countDocuments({ email: `bot${stamp}@spam.test` })) === 0,
-    `${hp.status} users ${before}->${after}`
+    `${hp.status} users ${before}->${after} :: ${String(hp.json?.message || hp.text || '').slice(0, 120)}`
   );
 
   /* wire: blocked passwords */
@@ -209,7 +198,11 @@ async function main() {
   check(
     'plus/dot identities are ONE account: duplicate refused; alias-case login RESOLVES the user (200, never 401)',
     first.status === 201 && dupe.status === 400 && loginViaAlias.status === 200,
-    `${first.status}/${dupe.status}/${loginViaAlias.status}`
+    /* the three bodies, because "400/201/401" says which call failed and
+       nothing about why - and the reason is always in the message. */
+    `${first.status} ${String(first.json?.message || first.text || '').slice(0, 70)} | ` +
+      `${dupe.status} ${String(dupe.json?.message || '').slice(0, 50)} | ` +
+      `${loginViaAlias.status} ${String(loginViaAlias.json?.message || '').slice(0, 50)}`
   );
 
   /* wire: flood cap (3/15m) — burn the allowance, snapshot the stamped row,
