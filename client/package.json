@@ -4,7 +4,7 @@
   "private": true,
   "dependencies": {
     "@sentry/react": "^8.55.2",
-    "axios": "^1.6.2",
+    "axios": "^1.22.0",
     "framer-motion": "^14.14.0",
     "posthog-js": "^1.457.12",
     "react": "^19.3.1",
