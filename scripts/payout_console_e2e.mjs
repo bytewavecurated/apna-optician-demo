@@ -112,8 +112,21 @@ async function main() {
   await call('/delivery-partner/availability', { t: partner, b: { isAvailable: true }, m: 'PUT' });
 
   const products = (await call('/products?category=sunglasses&limit=6')).json?.products || [];
+  /*
+   * Budget, and why it is this size.
+   *
+   * The cascade may hand a packed order to a DIFFERENT available partner before
+   * the desk can assign it here, so roughly one attempt in three actually pays
+   * this partner. Twelve attempts therefore left a real chance of finishing on
+   * four completed runs (₹40) and failing on arithmetic rather than on payout
+   * behaviour - which is exactly what CI reported. Forty attempts at the same
+   * observed rate makes "fewer than six completions" a sub-one-percent event,
+   * and the target drops from ₹100 to ₹60 because the withdrawal under test is
+   * ₹50: accruing twice what the test spends only bought more chances to be
+   * beaten by the cascade.
+   */
   let available = Number(my.availableBalance ?? 0);
-  for (let attempt = 0; attempt < 12 && available < 100; attempt += 1) {
+  for (let attempt = 0; attempt < 40 && available < 60; attempt += 1) {
     const product = products[attempt % Math.max(1, products.length)];
     if (!product) break;
     await call('/orders', {
