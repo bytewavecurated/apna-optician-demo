@@ -1,10 +1,15 @@
 import PushNotification from '../models/PushNotification.js';
-import webpush from 'web-push';
+/*
+ * web-push v4 is ESM with named exports only - `import webpush from 'web-push'`
+ * yields undefined and the module throws at load time ("does not provide an
+ * export named 'default'"). The named form works on both v3 and v4.
+ */
+import { setVapidDetails, sendNotification } from 'web-push';
 
 // Configure VAPID keys for web push
 // Generate keys using: npx web-push generate-vapid-keys
 if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
-  webpush.setVapidDetails(
+  setVapidDetails(
     process.env.VAPID_SUBJECT || 'mailto:notifications@apnaoptician.in',
     process.env.VAPID_PUBLIC_KEY,
     process.env.VAPID_PRIVATE_KEY
@@ -32,7 +37,7 @@ export const sendPushNotification = async (userId, title, body, type, data = {})
 
     if (user && user.pushSubscription) {
       try {
-        await webpush.sendNotification(
+        await sendNotification(
           user.pushSubscription,
           JSON.stringify({
             title,

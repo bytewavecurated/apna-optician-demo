@@ -23,7 +23,12 @@ import dotenv from 'dotenv';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ENV_PATH = process.env.ENV_FILE || path.resolve(HERE, '..', '.env');
-dotenv.config({ path: ENV_PATH });
+/*
+ * `quiet` silences dotenv v17+'s startup banner ("injected env from ..."),
+ * which would otherwise print once per process on every boot, script and test
+ * child. The file it read is already reported by assertRuntimeSecrets below.
+ */
+dotenv.config({ path: ENV_PATH, quiet: true });
 
 /** Boot-time validation, because a missing secret is a security failure, not a warning. */
 export function assertRuntimeSecrets({ nodeEnv = process.env.NODE_ENV } = {}) {
