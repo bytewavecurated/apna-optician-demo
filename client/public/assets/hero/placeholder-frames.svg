@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="720" viewBox="0 0 1680 720">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b2431"/><stop offset="1" stop-color="#12496b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1680" height="720" fill="url(#g)"/>
+  <g stroke="#61b6b3" stroke-width="10" fill="none" opacity="0.85" transform="translate(1160 250) scale(1.7)">
+    <circle cx="60" cy="60" r="46"/><circle cx="200" cy="60" r="46"/>
+    <path d="M106 52 q28 -22 48 0"/><path d="M14 44 L-26 28"/><path d="M246 44 L286 28"/>
+  </g>
+  <rect x="96" y="250" width="72" height="10" rx="5" fill="#61b6b3"/>
+  <text x="96" y="340" font-family="Georgia, 'Times New Roman', serif" font-size="82" font-weight="700" fill="#ffffff" letter-spacing="-2">Frames worth</text>
+  <text x="96" y="436" font-family="Georgia, 'Times New Roman', serif" font-size="82" font-weight="700" fill="#61b6b3" letter-spacing="-2">the face you have.</text>
+  <text x="98" y="510" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#cfe0e8">Verified shops · real stock · honest pricing</text>
+</svg>

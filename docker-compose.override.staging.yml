@@ -1,0 +1,59 @@
+# =============================================================================
+# STAGING overlay for docker-compose.yml.
+#
+#   cp server/.env.example .env.staging      # then fill it on the staging host
+#   docker compose --env-file .env.staging \
+#     -f docker-compose.yml -f docker-compose.override.staging.yml up -d --build
+#
+# Why every line is here and nothing more:
+#
+#  - `name` is switched so staging volumes/networks can never collide with (or
+#    be mistaken for) a production stack on the same host. Volumes are created
+#    under the new prefix: staging gets a genuinely fresh database, which is
+#    also what makes the demo-fixtures drill in the runbook safe to run here.
+#  - `.env.staging` is joined to the api container's environment with
+#    required:true — a staging bring-up WITHOUT the file fails at plan time
+#    with a named error instead of quietly running on base compose defaults.
+#    The base file's optional `.env` stays listed for interpolation only.
+#  - The api port is published on 127.0.0.1 ONLY. This exists for the runbook's
+#    Phase-2 curl probes from the host; browsers reach the app through the
+#    client container. Publishing :5000 publicly would let clients bypass
+#    nginx and forge X-Forwarded-For — see the long warning in docker-compose.yml.
+#    Delete this line when you are done probing; staging idle ports are how
+#    boxes get found.
+#  - No secrets in this file. Values like JWT_SECRET arrive from .env.staging
+#    through the base file's `${VAR}` interpolation; with no default they are
+#    fail-early by design (compose REFUSES to plan without JWT_SECRET).
+#  - Nothing here changes the security posture: NODE_ENV stays production
+#    (from `--env-file`), STORAGE_BACKEND/ALLOW_LOCAL_STORED_UPLOADS/SEED
+#    interlocks are values in .env.staging, and the server's own refusal logic
+#    (config/authMode.js productionBootErrors) is the enforcement point —
+#    CI proves it via scripts/staging_boot_guard.mjs.
+# =============================================================================
+
+name: apnaoptician-staging
+
+services:
+  api:
+    env_file:
+      - path: .env.staging
+        required: true
+    ports:
+      # host-probe convenience ONLY (runbook Phase 2). Remove after validation.
+      - '127.0.0.1:${API_STAGING_PROBE_PORT:-8081}:5000'
+    labels:
+      apnaoptician.stack: staging
+      apnaoptician.warning: 'contains staging credentials behaviour - never point at production databases'
+
+  client:
+    labels:
+      apnaoptician.stack: staging
+    # CLIENT_PORT comes from .env.staging (the base file maps `${CLIENT_PORT:-80}:80`).
+    # TLS stays where TLS belongs: the host proxy in front of this container.
+
+  mongo:
+    labels:
+      apnaoptician.stack: staging
+    # Still never published — not even to loopback. If a drill needs mongo
+    # access, run mongosh INSIDE the container (`docker compose ... exec mongo
+    # mongosh`); an exposed database is the headline in next month's postmortem.

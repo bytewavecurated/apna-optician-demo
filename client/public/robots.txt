@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /seller
+Disallow: /executive
+Disallow: /manufacturer
+Disallow: /delivery-partner
+Disallow: /cart
+Disallow: /checkout
+Disallow: /login
+Disallow: /register
+Disallow: /wishlist
+
+# Generated at the API from the live catalogue (see routes/meta.js):
+# inactive/draft products never appear.
+Sitemap: /sitemap.xml

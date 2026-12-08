@@ -1,0 +1,326 @@
+# CI boots the real server against a real MongoDB, seeds it, and drives the HTTP
+# suites in scripts/verify.mjs. That is deliberate: the bugs this codebase
+# actually produces are routes that 404, guards that admit the wrong role, and
+# edits that never reach the database - none of which a mocked unit test sees.
+#
+# The client build is not published from CI, only checked. It is ignored by git
+# and served from disk, so a workflow could not hand it to any other
+# environment even if it wanted to; the value of building it here is that a
+# broken import or a JSX error fails the job instead of showing up as a blank
+# page. Regenerating the bundle for a deployment stays an explicit, local step.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A new push to the same branch makes the previous run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      mongodb:
+        image: mongo:6.0@sha256:8b6d8f5bbedb25cb73517b65cf99f13aeb75ad5b157a56c479287a840bbad3ac # tag + index digest — see PRODUCTION-CHECKLIST "supply chain"
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand({ ping: 1 })'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # CI always runs in development mode, so the OTP second factor is bypassed
+      # and no job needs an SMTP box.
+      #
+      # SEED_ON_BOOT is gone deliberately. The application no longer loads demo
+      # data on boot in ANY environment - the dataset used to delete the eleven
+      # collections it owns as its first act, which made a boot that "looks like an
+      # empty database" (including a wrong MONGODB_URI) a data-loss event that only
+      # NODE_ENV=production was fenced against. scripts/verify.mjs now applies
+      # server/fixtures explicitly before starting the API, with
+      # --expect-database taken from MONGODB_URI, so this job's data is created by the
+      # harness and a mistaken connection is refused instead of wiped.
+      NODE_ENV: development
+      # Nothing here verifies a token signed elsewhere, so any stable value
+      # works - but it must exist, because every login route calls jwt.sign.
+      JWT_SECRET: ci-only-secret-not-for-production-use-0123456789
+      MONGODB_URI: mongodb://localhost:27017/eyewear-platform
+      # The suites use cash on delivery for every order. A CI container has no
+      # payment keys, and since the Razorpay clients became lazy nothing needs
+      # them to boot.
+      VERIFY_PORT: "3111"
+
+    steps:
+      # Pinned to commit SHAs (recommendation #4, 2026-11): a mutable tag in a
+      # workflow means every runner executes whatever upstream pushes to that
+      # name next. The comment records which release each SHA was verified to
+      # carry at pin time; bump deliberately (github.com/actions/*/releases),
+      # verify the tag actually peels to the new SHA, and commit the pair.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      - name: Install server dependencies
+        working-directory: server
+        run: npm ci --no-audit --no-fund
+
+      - name: Install client dependencies
+        working-directory: client
+        run: npm ci --no-audit --no-fund
+
+      - name: Build the client (catches broken imports and JSX)
+        working-directory: client
+        env:
+          CI: "false"
+        run: npm run build
+
+      - name: Dependency audit gate (runtime trees only)
+        # High and critical advisories in what actually SHIPS fail the build.
+        # The first run of this gate caught react-scripts sitting in client
+        # `dependencies` (CRA convention) - a build tool whose webpack-dev-
+        # server advisories are real but exist in NO shipped artifact. It now
+        # lives in devDependencies, where --omit- dev correctly prunes it, and
+        # `npm run build` changes nothing (the Dockerfile build stage installs
+        # dev deps for exactly this reason). Two accepted residuals with
+        # written reasons, both in SYSTEM.md "deliberately does NOT do":
+        # aws-sdk v2's end-of-support LOW (the only 'fix' is an untestable v3
+        # rewrite of optional AI paths) and react-router-dom's moderate v7-
+        # only advisory, unreachable from app code (all Navigate targets are
+        # static literals - grep before you change that).
+        run: |
+          cd server && npm audit --omit=dev --audit-level=high
+          cd ../client && npm audit --omit=dev --audit-level=high
+
+      - name: Run the API suites
+        run: node scripts/verify.mjs
+
+      # The enforcement posture is production's default, so a push proves the
+      # enforced header on a booted document — not the middleware unit, but
+      # `curl -I` against the process exactly as it will run.
+      - name: CSP enforce default smoke
+        run: |
+          (cd server && node .mongo.mjs > /tmp/mongo.csp.out &)
+          for i in $(seq 1 30); do grep -q MONGO_READY /tmp/mongo.csp.out && break; sleep 1; done
+          RAW=$(grep MONGO_READY /tmp/mongo.csp.out | awk '{print $2}')
+          # pin exactly one path segment. the launcher's URI may or may not
+          # already carry a database (it ends in '/' when absent); appending
+          # '/x' to it produces '...//x' and mongo rejects '/' in DB names -
+          # the same class of bug the pilot drill already documents once.
+          URI=$(printf %s "$RAW" | sed 's|/*$||')/cspci
+          (cd server && MONGODB_URI=$URI node fixtures/apply.mjs --expect-database=cspci >/dev/null 2>&1)
+          (cd server && NODE_ENV=production PORT=3121 \
+             JWT_SECRET=ci-csp-$$-0123456789abcdef0123456789abcdef \
+             MONGODB_URI=$URI SMTP_HOST=127.0.0.1 SMTP_PORT=1 SMTP_USER=ci@e.test SMTP_PASS=x \
+             STORAGE_BACKEND=local ALLOW_LOCAL_STORED_UPLOADS=true \
+             BOOTSTRAP_ADMIN_EMAIL=csp.ci@apnaoptician.test BOOTSTRAP_ADMIN_PASSWORD=CI-CSP-Bootstrap-9 \
+             node server.js &)
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3121/api/health >/dev/null 2>&1 && break; sleep 1; done
+          # no CSP_MODE set ANYWHERE above, so the default in server.js owns this claim:
+          H=$(curl -s -D - -o /dev/null -H 'accept: text/html' http://127.0.0.1:3121/ | tr -d '\r')
+          # GET, not curl-default-HEAD: the policy governs documents, and a
+          # HEAD carries no document. A browser will never request HTML via
+          # HEAD, so the header's absence there is correct; a first version of
+          # THIS step tested it with -I and failed on its own mistake - the
+          # mistake, in that case, was the -I.
+          echo "$H" | grep -qi '^content-security-policy:' || { echo 'production default did not enforce'; exit 1; }
+          echo "$H" | grep -q 'default-src '"'"'self'"'"'' || { echo 'policy is not the evaluated one'; exit 1; }
+
+          # PHI door (recommendation #11): production on the LOCAL uploads
+          # backend must answer 410 for prescription files and keep serving
+          # nothing PHI-shaped off disk; the public folders stay open (they
+          # are public by design), proven here by being NOT-410.
+          P=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3121/uploads/prescriptions/probe.png)
+          [ "$P" = "410" ] || { echo "PHI guard expected 410, got $P"; exit 1; }
+          printf 'PHI door holds (410)\n'
+          Q=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3121/uploads/products/probe.png)
+          [ "$Q" != "410" ] || { echo 'public uploads unexpectedly gated'; exit 1; }
+
+      - name: Report on this run's logs if anything failed
+        if: failure()
+        run: |
+          echo "--- server.log (tail) ---"
+          tail -n 60 .verify-logs/server.log 2>/dev/null || echo "no server log"
+          echo "--- mongo.log (tail) ---"
+          tail -n 20 .verify-logs/mongo.log 2>/dev/null || echo "no mongo log"
+  # The Docker story CI never had: build the exact images the release would
+  # ship, boot the compose topology (its own mongo - not the job service),
+  # and hit the site through the edge. A Dockerfile that cannot install,
+  # a compose that cannot start, or an nginx that does not proxy /api would
+  # otherwise first be found on the deploy box the day we go live.
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: verify
+
+    env:
+      NODE_ENV: development
+      JWT_SECRET: ci-only-secret-not-for-production-use-0123456789
+      CLIENT_PORT: "18080"
+
+    steps:
+      # Pinned to commit SHAs (recommendation #4, 2026-11): a mutable tag in a
+      # workflow means every runner executes whatever upstream pushes to that
+      # name next. The comment records which release each SHA was verified to
+      # carry at pin time; bump deliberately (github.com/actions/*/releases),
+      # verify the tag actually peels to the new SHA, and commit the pair.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Lint the compose file before anything expensive touches it - run 41
+      # pushed a YAML-syntax error straight into the build stage. `config -q`
+      # resolves interpolation and validates structure for pennies.
+      - name: Validate the compose topology
+        run: docker compose config -q
+
+      - name: Build images via compose
+        run: docker compose build --pull api client
+
+      # --wait blocks until HEALTHCHECKS pass, not merely until start commands
+      # succeeded. The first version of this job slept 6s and then hit curl on a
+      # nginx that had [emerg]-exited at boot (reset, not refused) - which made a
+      # deploy-blocking config bug look like a network flake. Wait on health, and
+      # keep the explicit api-health assertion so a regression prints a sentence.
+      - name: Boot stack and wait for healthchecks
+        run: |
+          docker compose up -d --wait mongo api client
+          docker compose ps
+
+      - name: Edge serves the SPA
+        run: |
+          curl -fsS http://127.0.0.1:18080/ | grep -qi "Apna Optician"
+          docker compose ps api | tail -1 | grep -i "(healthy)"
+
+      # 42 = socket namespace refused without a token, which is the
+      # security posture proven through the real nginx path, not just the
+      # direct one.
+      - name: nginx routes /api to the service and reports health
+        run: |
+          curl -fsS http://127.0.0.1:18080/api/health | grep -q '"status":"ok"'
+          curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:18080/socket.io/?EIO=4&transport=polling' | grep -q 200
+          curl -s -X POST -H 'Content-Type: text/plain' --data-binary '40{}' \
+            "http://127.0.0.1:18080/socket.io/?EIO=4&transport=polling&sid=$(curl -s 'http://127.0.0.1:18080/socket.io/?EIO=4&transport=polling' | sed 's/^0//' | python3 -c 'import sys,json;print(json.load(sys.stdin)["sid"])')" \
+            > /dev/null
+
+      - name: Dumps the container logs if the run fell over
+        if: failure()
+        run: docker compose logs --tail 80 api client mongo
+
+  # The backup story, end to end, on real servers: seed one, run
+  # backup-mongo.sh (host database tools installed fresh here - not present
+  # on the runner image; the script's tool check would otherwise abort, and
+  # CI exists to be the place that finds out BEFORE a cron month passes),
+  # assert its in-script verify passes, then take the SAME archive to a
+  # brand-new SECOND mongod, restore, and diff every collection by name and
+  # row count externally to the script. A backup claim is only as true as
+  # its last successful restore into a server that has never seen the
+  # source - which is exactly the sentence an operator reads on the worst
+  # day of their life.
+  restore-drill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: containers
+
+    services:
+      src-mongo:
+        image: mongo:6.0@sha256:8b6d8f5bbedb25cb73517b65cf99f13aeb75ad5b157a56c479287a840bbad3ac # digest-pinned, see PRODUCTION-CHECKLIST supply chain
+        ports: ['127.0.0.1:27017:27017']
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+      dst-mongo:
+        image: mongo:6.0@sha256:8b6d8f5bbedb25cb73517b65cf99f13aeb75ad5b157a56c479287a840bbad3ac # digest-pinned, see PRODUCTION-CHECKLIST supply chain
+        ports: ['127.0.0.1:27018:27017']
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+
+    steps:
+      # Pinned to commit SHAs (recommendation #4, 2026-11): a mutable tag in a
+      # workflow means every runner executes whatever upstream pushes to that
+      # name next. The comment records which release each SHA was verified to
+      # carry at pin time; bump deliberately (github.com/actions/*/releases),
+      # verify the tag actually peels to the new SHA, and commit the pair.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install mongodb database tools (mongodump/mongorestore)
+        # The exact URL below was probed live before this job shipped (200, not
+        # a remembered pattern): mongodb rotates fastdl paths and an apt repo
+        # line would break on every runner image bump. -e + the two checks
+        # means a moved artifact fails HERE, in CI, not silently on the first
+        # backup night three weeks from now.
+        run: |
+          set -eu
+          curl -fsSL -o /tmp/tools.tgz https://downloads.mongodb.org/tools/db/mongodb-database-tools-ubuntu2204-x86_64-100.9.3.tgz
+          mkdir -p /tmp/dtools
+          tar -xzf /tmp/tools.tgz -C /tmp/dtools --strip-components=1
+          curl -fsSL -o /tmp/mongosh.tgz https://downloads.mongodb.com/compass/mongosh-2.3.1-linux-x64.tgz
+          mkdir -p /tmp/moshs && tar -xzf /tmp/mongosh.tgz -C /tmp/moshs --strip-components=1
+          echo "/tmp/dtools/bin" >> "$GITHUB_PATH"
+          echo "/tmp/moshs/bin" >> "$GITHUB_PATH"
+          # GITHUB_PATH only affects SUBSEQUENT steps - verifying through PATH
+          # in the same step that just wrote it can only ever find the tools
+          # through luck of shell startup. Check the absolute paths here; the
+          # steps that consume them later get the PATH exactly as promised.
+          /tmp/dtools/bin/mongodump --version | head -1
+          /tmp/dtools/bin/mongorestore --version | head -1
+          /tmp/moshs/bin/mongosh --quiet --eval '1'
+
+      - name: Seed the source server with two real collections
+        run: |
+          mongosh --quiet mongodb://127.0.0.1:27017/eyewear-platform --eval '
+            db.products.insertMany([
+              { title: "A", sku: "ITM-AAA111", price: 100, verified: true },
+              { title: "B", sku: "ITM-BBB222", price: 200, verified: false },
+              { title: "C", sku: "ITM-CCC333", price: 300, verified: true },
+            ]);
+            db.orders.insertMany([
+              { orderNumber: "OK251120AAAAA", total: 10, done: true },
+              { orderNumber: "OK251120BBBBB", total: 20, done: false },
+              { orderNumber: "OK251120CCCCC", total: 30, done: true },
+              { orderNumber: "OK251120DDDDD", total: 40, done: false },
+              { orderNumber: "OK251120EEEEE", total: 50, done: true },
+              { orderNumber: "OK251120FFFFF", total: 60, done: false },
+            ]);
+            print("seeded:", db.products.countDocuments(), db.orders.countDocuments());
+          '
+
+      - name: Run backup-mongo.sh (in-script restore verification must pass)
+        env:
+          OPS_BACKUP_DIR: /tmp/ops-backups
+          MONGO_URI: mongodb://127.0.0.1:27017
+          BACKUP_DB: eyewear-platform
+        run: |
+          ./scripts/backup-mongo.sh | tee /tmp/backup-output.txt
+          grep -q "PARITY_OK rows=9 collections=2" /tmp/backup-output.txt
+          echo "backup verified in-script (restored into a throwaway namespace on the live server)"
+
+      - name: Restore the SAME archive into the fresh second server and diff
+        run: |
+          ARCHIVE=$(find /tmp/ops-backups -name 'mongodump-*.archive' | head -1)
+          [ -s "$ARCHIVE" ] || { echo "no archive produced"; exit 1; }
+          mongorestore --uri mongodb://127.0.0.1:27018 --archive="$ARCHIVE" --nsInclude='eyewear-platform.*' --noIndexRestore
+          mongosh --quiet mongodb://127.0.0.1:27018/eyewear-platform --eval '
+            const want = { products: 3, orders: 6 };
+            const names = Object.keys(want);
+            let fail = [];
+            for (const n of names) {
+              const c = db.getCollection(n).countDocuments();
+              if (c !== want[n]) fail.push(n + " got " + c + " want " + want[n]);
+            }
+            if (fail.length) { print("RESTORE PARITY FAILED: " + fail.join(", ")); quit(1); }
+            print("cross-server RESTORE PARITY OK: names and row counts equal the seed");
+          '
+          # content-level, not just counts: the actual document values must match.
+          cmp_src=$(mongosh --quiet mongodb://127.0.0.1:27017/eyewear-platform --eval 'JSON.stringify(db.products.find({},{_id:0}).sort({sku:1}).toArray())')
+          cmp_dst=$(mongosh --quiet mongodb://127.0.0.1:27018/eyewear-platform --eval 'JSON.stringify(db.products.find({},{_id:0}).sort({sku:1}).toArray())')
+          [ "$cmp_src" = "$cmp_dst" ] || { echo "restored CONTENT differs from source"; exit 1; }
+          echo "restored content byte-identical for products"

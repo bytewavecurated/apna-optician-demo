@@ -1,0 +1,64 @@
+#!/usr/bin/env node
+/*
+ * reset_operator.mjs — break glass from the SERVER, not from the internet.
+ *
+ * Clears password locks, resets the step-up counter and (with --totp) removes
+ * an enrolled authenticator secret for one console account. Run it on the VPS
+ * over SSH: the ability to run this IS the admin-of-admins credential, so in
+ * production it refuses to act unless RUNNER_CONFIRM=YES is typed.
+ *
+ *   node scripts/reset_operator.mjs --email you@apnaoptician.in [--totp]
+ */
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadEnvFile } from './envLite.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+loadEnvFile(process.env.ENV_FILE || path.join(ROOT, '.env'));
+const reqMod = createRequire(path.join(ROOT, 'server', 'server.js'));
+
+const argv = process.argv.slice(2);
+const at = argv.indexOf('--email');
+const email = String((argv.find((a) => a.startsWith('--email=')) || '').split('=')[1] || argv[at + 1] || '');
+const dropTotp = argv.includes('--totp');
+if (!email) {
+  console.error('usage: node scripts/reset_operator.mjs --email <console account> [--totp]');
+  process.exit(2);
+}
+if (process.env.NODE_ENV === 'production' && process.env.RUNNER_CONFIRM !== 'YES') {
+  console.error('production: re-run with RUNNER_CONFIRM=YES to prove a human typed this on the server');
+  process.exit(2);
+}
+
+const mongoose = reqMod('mongoose');
+await mongoose.connect(process.env.MONGODB_URI);
+const User = (await import('../server/models/User.js')).default;
+const { default: SecurityAudit } = await import('../server/models/SecurityAudit.js');
+const mfa = await import('../server/services/mfa.js');
+
+const doc = await User.findOne({ email });
+if (!doc) {
+  console.error(`no account for ${email}`);
+  await mongoose.disconnect();
+  process.exit(1);
+}
+doc.failedLoginAttempts = 0;
+doc.lockUntil = null;
+await doc.save();
+const st = await mfa.getMfaState('admin', String(doc._id));
+st.loginsSinceStepup = 0;
+st.enforced = false;
+if (dropTotp) st.totpSecretEnc = null;
+await st.save();
+await SecurityAudit.create({
+  actor: 'cli:reset_operator',
+  action: 'operator-reset',
+  target: email,
+  detail: { droppedTotp: dropTotp },
+});
+console.log(
+  `OK — ${email}: locks cleared, step-up counter reset${dropTotp ? ', TOTP secret REMOVED' : ''}. Enrol an authenticator next.`
+);
+await mongoose.disconnect();
+process.exit(0);

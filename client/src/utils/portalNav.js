@@ -1,0 +1,36 @@
+/* One truth per console: what the desk rail contains. PortalFrame renders
+   these; deep pages never re-declare navigation (the old pattern of every
+   page carrying its own link list is exactly how consoles drift). */
+export const SELLER_NAV = [
+  { to: '/seller/dashboard', label: 'Overview', end: true },
+  { to: '/seller/orders', label: 'Orders' },
+  { to: '/seller/products', label: 'Products' },
+  { to: '/seller/stock', label: 'Live stock' },
+  { to: '/seller/inventory', label: 'Inventory' },
+  { to: '/seller/brand-stock', label: 'Brand catalogue' },
+  { to: '/seller/returns', label: 'Returns' },
+  { to: '/seller/payouts', label: 'Payouts' },
+  { to: '/seller/commission', label: 'Commission' },
+  { to: '/seller/invoices', label: 'Invoices' },
+  { to: '/seller/analytics', label: 'Sales analytics' },
+  { to: '/seller/inventory-analytics', label: 'Inventory analytics' },
+  { to: '/seller/return-analytics', label: 'Return analytics' },
+  { to: '/seller/profile', label: 'Shop profile' },
+];
+export const EXECUTIVE_NAV = [
+  { to: '/executive/dashboard', label: 'Desk', end: true },
+  { to: '/executive/deliveries', label: 'Deliveries' },
+  { to: '/executive/customers', label: 'Customers' },
+  { to: '/executive/reports', label: 'Reports' },
+  { to: '/executive/team', label: 'Team' },
+];
+export const MANUFACTURER_NAV = [{ to: '/manufacturer/dashboard', label: 'Overview', end: true }];
+export const MSeller_NAV = [{ to: '/manufacturer-seller/dashboard', label: 'Overview', end: true }];
+export const PARTNER_NAV = [
+  { to: '/delivery-partner/dashboard', label: 'Runs', end: true },
+  { to: '/delivery-partner/route-optimization', label: 'Route planner' },
+];
+export const STAFF_NAV = [
+  { to: '/staff', label: 'Workspace', end: true },
+  { to: '/staff/prescriptions', label: 'Prescription checks' },
+];

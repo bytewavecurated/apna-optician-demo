@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="720" viewBox="0 0 1680 720">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#102a24"/><stop offset="1" stop-color="#0f5e53"/>
+    </linearGradient>
+  </defs>
+  <rect width="1680" height="720" fill="url(#g)"/>
+  <g stroke="#fdd209" stroke-width="10" fill="none" opacity="0.85" transform="translate(1160 250) scale(1.7)">
+    <circle cx="60" cy="60" r="46"/><circle cx="200" cy="60" r="46"/>
+    <path d="M106 52 q28 -22 48 0"/><path d="M14 44 L-26 28"/><path d="M246 44 L286 28"/>
+  </g>
+  <rect x="96" y="250" width="72" height="10" rx="5" fill="#fdd209"/>
+  <text x="96" y="340" font-family="Georgia, 'Times New Roman', serif" font-size="82" font-weight="700" fill="#ffffff" letter-spacing="-2">Care that keeps</text>
+  <text x="96" y="436" font-family="Georgia, 'Times New Roman', serif" font-size="82" font-weight="700" fill="#fdd209" letter-spacing="-2">its promises.</text>
+  <text x="98" y="510" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#cfe0e8">Track · invoice · 7-day returns</text>
+</svg>
