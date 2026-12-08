@@ -215,6 +215,8 @@ const BannerManagement = () => {
               <option value="inactive">Inactive</option>
               <option value="demo">Demo</option>
               <option value="live">Live</option>
+              <option value="offers">Offers only</option>
+              <option value="plain">Plain link only</option>
             </select>
             <span style={{ fontSize: 12.5, color: 'var(--text-light)', marginLeft: 'auto' }}>
               {meta.total} campaign{meta.total === 1 ? '' : 's'}
