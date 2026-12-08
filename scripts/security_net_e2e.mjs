@@ -69,12 +69,23 @@ async function main() {
     normalizeEmail('Net.Probe+orders@Gmail.com') === 'netprobe@gmail.com' &&
       normalizeEmail('a+b@outlook.com') === 'a@outlook.com'
   );
+  const verdicts = {
+    password123: weakPasswordVerdict('password123').level,
+    qwerty: weakPasswordVerdict('qwerty').level,
+    keyboardWalk: weakPasswordVerdict('1q2w3e4r').level,
+    strong: weakPasswordVerdict(`Mix${stamp}!word`).level,
+    pwdScreen: process.env.PWD_SCREEN || '(unset)',
+    screen: typeof weakPasswordVerdict,
+  };
   check(
     'classic/leaked passwords block, real ones pass',
-    weakPasswordVerdict('password123').level === 'block' &&
-      weakPasswordVerdict('qwerty').level === 'block' &&
-      weakPasswordVerdict('1q2w3e4r').level === 'block' &&
-      weakPasswordVerdict(`Mix${stamp}!word`).level === 'ok'
+    verdicts.password123 === 'block' &&
+      verdicts.qwerty === 'block' &&
+      verdicts.keyboardWalk === 'block' &&
+      verdicts.strong === 'ok',
+    /* the verdicts, not just the boolean: a failure here is unreadable without
+       them, and the reason is always one of these six values. */
+    JSON.stringify(verdicts)
   );
   {
     const t0 = 1_700_000_000_000;
