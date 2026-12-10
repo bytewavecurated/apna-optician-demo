@@ -351,7 +351,7 @@ const productSchema = new mongoose.Schema(
  * attributes before the storefront can render it or the configurator can run.
  * Manufacturers must supply these on single add and on bulk upload alike.
  */
-productSchema.pre('validate', function (next) {
+productSchema.pre('validate', async function () {
   const errors = [];
   const push = (field, message) => errors.push({ path: field, message });
   const isLens = this.category === 'contactlenses';
@@ -423,12 +423,11 @@ productSchema.pre('validate', function (next) {
       this.invalidate(path, message, this.get(path));
     });
   }
-  next();
 });
 
-productSchema.pre('save', function (next) {
+productSchema.pre('save', async function () {
   if (this.isUnderSaleEvent && this.effectivePrice) {
-    return next();
+    return;
   }
   if (
     this.sellerOffer &&
@@ -440,7 +439,6 @@ productSchema.pre('save', function (next) {
   } else {
     this.effectivePrice = this.discountedPrice || this.price;
   }
-  next();
 });
 
 productSchema.index({ title: 'text', description: 'text', brand: 'text', tags: 'text' });
@@ -481,7 +479,7 @@ productSchema.statics.fillMissingNames = async function fillMissingNames() {
  * the audit that checks this behaviour goes through the HTTP API, where the
  * consequence is what matters.
  */
-productSchema.pre('save', function (next) {
+productSchema.pre('save', async function () {
   const listing = this.listing || {};
   /*
    * Only a save that changed the listing itself may downgrade verification.
@@ -502,7 +500,6 @@ productSchema.pre('save', function (next) {
       }
     }
   }
-  next();
 });
 installCodes(productSchema, 'product', 'Product');
 
@@ -526,7 +523,6 @@ productSchema.pre('save', function preCapturePrice(next) {
   // reads "unchanged"; isModified is the path-aware primitive. Caught by the
   // ledger probe, not by trust.)
   this.__priceUnchanged = !this.isNew && !this.isModified('price') && !this.isModified('discountedPrice');
-  next();
 });
 productSchema.post('save', async function recordPriceHistory(doc) {
   try {

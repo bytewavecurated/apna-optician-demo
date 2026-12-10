@@ -81,7 +81,7 @@ const bannerSchema = new mongoose.Schema(
   }
 );
 
-bannerSchema.pre('save', function (next) {
+bannerSchema.pre('save', async function () {
   if (!this.slug) {
     const base = (this.title || 'banner')
       .toLowerCase()
@@ -89,7 +89,6 @@ bannerSchema.pre('save', function (next) {
       .replace(/^-+|-+$/g, '');
     this.slug = `${base}-${Date.now().toString(36)}`;
   }
-  next();
 });
 
 // owner rule 2026-11: demo rows (fixtures) vs live rows (real signups/uploads). Bulk tools may

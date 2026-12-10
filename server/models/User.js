@@ -91,11 +91,10 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
-  next();
 });
 
 userSchema.methods.comparePassword = async function (candidatePassword) {
@@ -147,7 +146,6 @@ userSchema.add({
 userSchema.add({ emailAliasKey: { type: String, index: true } });
 userSchema.pre('save', function aliasKeyBeforeSave(next) {
   if (this.email) this.emailAliasKey = normalizeEmail(this.email);
-  next();
 });
 
 userSchema.add({ dataOrigin: { type: String, enum: ['demo', 'live'], default: 'live', index: true } });

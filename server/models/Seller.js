@@ -122,20 +122,18 @@ const sellerSchema = new mongoose.Schema(
 sellerSchema.index({ location: '2dsphere' });
 
 // Keep the routing flags in step with whatever wrote the coordinates.
-sellerSchema.pre('save', function (next) {
+sellerSchema.pre('save', async function () {
   const coords = this.location?.coordinates;
   const hasPoint = Array.isArray(coords) && coords.length === 2 && (coords[0] !== 0 || coords[1] !== 0);
   this.locationResolved = hasPoint;
   if (this.address?.city) this.city = this.address.city;
   if (this.address?.pincode) this.pincode = this.address.pincode;
-  next();
 });
 
-sellerSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+sellerSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
-  next();
 });
 
 sellerSchema.methods.comparePassword = async function (candidatePassword) {

@@ -282,15 +282,14 @@ const generateOrderNumber = () => orderCode();
  * failed order at the checkout, since `orderNumber` carries a unique index.
  * mintCode() checks existence, retries, and reports when it cannot.
  */
-orderSchema.pre('validate', async function (next) {
+orderSchema.pre('validate', async function () {
   if (!this.orderNumber) {
     try {
       await mintCode(Order, this, 'order');
     } catch (error) {
-      return next(error);
+      throw error;
     }
   }
-  next();
 });
 
 export { generateOrderNumber };

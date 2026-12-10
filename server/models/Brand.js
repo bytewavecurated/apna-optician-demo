@@ -80,9 +80,8 @@ const brandSchema = new mongoose.Schema(
  * result is the worst possible shape of bug: the database accepting a brand the
  * API refuses to attribute, or rejecting one it would happily hand over.
  */
-brandSchema.pre('validate', function assignSlug(next) {
+brandSchema.pre('validate', async function assignSlug() {
   this.slug = foldBrand(this.name);
-  next();
 });
 
 brandSchema.virtual('hasLogo').get(function () {
@@ -95,13 +94,13 @@ brandSchema.virtual('hasLogo').get(function () {
  * the admin page's own save path can all set the field - and a rail rendering a
  * letter tile for an "approved" brand is the failure the user sees first.
  */
-brandSchema.pre('save', function enforceBrandInvariants(next) {
+brandSchema.pre('save', async function enforceBrandInvariants() {
   /*
    * Invariant 2 - an approved brand must have a mark. Checked on every save,
    * because the routes are not the only thing that writes here.
    */
   if (this.status === 'approved' && !this.logo?.url) {
-    return next(new Error(`Brand "${this.name}" cannot be approved without a logo.`));
+    throw new Error(`Brand "${this.name}" cannot be approved without a logo.`);
   }
 
   /*
@@ -118,15 +117,12 @@ brandSchema.pre('save', function enforceBrandInvariants(next) {
   if (!this.isNew && this.isModified('ownerManufacturer')) {
     const historic = (this.ownershipHistory || []).some((h) => String(h.to) === String(this.ownerManufacturer));
     if (!historic) {
-      return next(
-        new Error(
-          `Brand "${this.name}" belongs to ${this.ownerManufacturer ? 'manufacturer ' + this.ownerManufacturer : 'no one'}; ` +
-            'ownership changes must be recorded in ownershipHistory first.'
-        )
+      throw new Error(
+        `Brand "${this.name}" belongs to ${this.ownerManufacturer ? 'manufacturer ' + this.ownerManufacturer : 'no one'}; ` +
+          'ownership changes must be recorded in ownershipHistory first.'
       );
     }
   }
-  next();
 });
 
 brandSchema.index({ ownerManufacturer: 1, status: 1 });

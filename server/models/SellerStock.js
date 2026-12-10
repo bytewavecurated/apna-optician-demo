@@ -91,12 +91,11 @@ const sellerStockSchema = new mongoose.Schema(
  * asked for. Pausing keeps variants, price and stock exactly as the seller set
  * them; only visibility stops.
  */
-sellerStockSchema.pre('save', function (next) {
+sellerStockSchema.pre('save', async function () {
   const listing = this.listing || {};
   if (listing.brandLinked === true && listing.state !== 'live' && this.isListed) {
     this.isListed = false;
   }
-  next();
 });
 
 sellerStockSchema.index({ seller: 1, product: 1 }, { unique: true });
@@ -104,7 +103,7 @@ sellerStockSchema.index({ seller: 1, product: 1 }, { unique: true });
 sellerStockSchema.index({ brand: 1, isListed: 1, totalStock: 1 });
 
 // Keep derived fields consistent so listings and routing cannot disagree.
-sellerStockSchema.pre('save', function (next) {
+sellerStockSchema.pre('save', async function () {
   this.totalStock = (this.variants || []).length
     ? this.variants.reduce((sum, v) => sum + Math.max(0, Number(v.stock) || 0), 0)
     : this.totalStock;
@@ -122,7 +121,6 @@ sellerStockSchema.pre('save', function (next) {
       this.pendingChange.status = 'expired';
     }
   }
-  next();
 });
 
 const SellerStock = mongoose.model('SellerStock', sellerStockSchema);

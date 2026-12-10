@@ -39,10 +39,9 @@ const executiveSchema = new mongoose.Schema(
 
 // Generate unique executive ID
 // Hash password before saving
-executiveSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+executiveSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 10);
-  next();
 });
 
 // Compare password method

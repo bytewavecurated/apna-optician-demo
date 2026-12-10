@@ -113,10 +113,9 @@ const deliveryPartnerSchema = new mongoose.Schema(
 
 // Generate unique delivery partner ID
 // Hash password before saving
-deliveryPartnerSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+deliveryPartnerSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 10);
-  next();
 });
 
 // Compare password method

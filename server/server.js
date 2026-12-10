@@ -538,8 +538,16 @@ app.get('*', (req, res) => {
 app.use((err, req, res, next) => {
   if (Sentry && err) {
     try {
+      /*
+       * `extra`, not a bare `request` key. Sentry v8 replaced the v7
+       * captureContext shape: anything that is not a known field (extra, tags,
+       * contexts, user, level) is dropped silently, so the request metadata had
+       * stopped being attached at all.
+       */
       Sentry.captureException(err, {
-        request: { url: req.originalUrl, method: req.method, headers: { 'user-agent': req.headers['user-agent'] } },
+        extra: {
+          request: { url: req.originalUrl, method: req.method, headers: { 'user-agent': req.headers['user-agent'] } },
+        },
       });
     } catch {
       /* telemetry never replaces the error path */
@@ -603,8 +611,56 @@ const ensureBootstrapAdmin = async () => {
   }
 
   const { default: User } = await import('./models/User.js');
+  const resetHint = `node scripts/reset_operator.mjs --email ${email}`;
+
+  /*
+   * Every reason this refuses now says so, with the command that fixes it.
+   *
+   * It used to return silently in two of the three cases, so an operator who
+   * had put BOOTSTRAP_ADMIN_EMAIL and BOOTSTRAP_ADMIN_PASSWORD in the env file
+   * got "invalid email or password" at the console and no explanation on the
+   * server - which reads as a broken login rather than "that account was never
+   * created". A bootstrap that declines has to be as loud as one that succeeds.
+   */
+  const byEmail = await User.findOne({ email }).catch(() => null);
+  if (byEmail) {
+    if (byEmail.role === 'admin') {
+      /*
+       * The account is already an administrator. Its password is deliberately
+       * NOT overwritten from the environment: an env file that silently resets
+       * a console password on every boot turns a leaked .env into a permanent
+       * backdoor. Say so, and name the one-off command instead.
+       */
+      const matches = password ? await byEmail.comparePassword(password).catch(() => false) : false;
+      console.warn(
+        `Bootstrap skipped: ${email} is already an administrator and its password was NOT changed by BOOTSTRAP_ADMIN_PASSWORD. ` +
+          (matches
+            ? 'The configured password does match - if sign-in still fails, the account is locked: '
+            : 'The configured password does NOT match the stored one. To set it deliberately: ') +
+          `${resetHint} --password "<new password>"`
+      );
+      return null;
+    }
+    /*
+     * A non-console account holds that address. Promoting it from the boot path
+     * would turn "register with the bootstrap email before first boot" into an
+     * administrator, so this stays an explicit, server-side action.
+     */
+    console.warn(
+      `Bootstrap skipped: an account for ${email} exists but is a ${byEmail.role || 'customer'}, not an administrator. ` +
+        `Promote it deliberately on the server: ${resetHint} --make-admin`
+    );
+    return null;
+  }
+
   const existing = await User.findOne({ role: 'admin', isActive: true, isBanned: false }).catch(() => null);
-  if (existing) return null;
+  if (existing) {
+    console.warn(
+      `Bootstrap skipped: an administrator already exists (${existing.email}). ` +
+        `To manage ${email} instead, set BOOTSTRAP_ADMIN_EMAIL to that address, or run ${resetHint} --make-admin.`
+    );
+    return null;
+  }
 
   const weak = ['change-me', 'admin123', 'password', 'bootstrap', '12345678'];
   if (password.length < 12 || weak.some((w) => password.toLowerCase().includes(w))) {
@@ -650,6 +706,19 @@ const startServer = async () => {
       connectTimeoutMS: 30000,
     });
     console.log('✅ Connected to MongoDB');
+    /*
+     * An Atlas URI copied from the dashboard often ends in a bare "/" with no
+     * database name, and Mongoose then quietly uses "test". Everything looks
+     * fine - the connection succeeds - until you go looking for the admin you
+     * seeded, or seed a second time and find nothing you wrote. Naming the
+     * database at boot is the cheapest way to catch that.
+     */
+    if (!/^[^?]*\/[^/?]+/.test(mongoUri.replace(/^mongodb(\+srv)?:\/\//, ''))) {
+      console.warn(
+        `MONGODB_URI has no database name, so this process is using "${mongoose.connection.name}". ` +
+          'Add one (…mongodb.net/apnaoptician?retryWrites=true) if you expected data in a named database.'
+      );
+    }
 
     /*
      * A production process that can wipe real collections, issue sessions on a

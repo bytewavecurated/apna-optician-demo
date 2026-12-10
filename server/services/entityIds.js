@@ -266,7 +266,7 @@ export function installCodes(schema, entity, modelName) {
    */
   const model = () => mongoose.model(modelName);
   const { field } = ID_DESCRIPTORS[entity];
-  schema.pre('validate', async function mintOrRepair(next) {
+  schema.pre('validate', async function mintOrRepair() {
     /*
      * Three cases, and the third one is the upgrade path this module used to
      * break:
@@ -295,10 +295,9 @@ export function installCodes(schema, entity, modelName) {
           this[field] = undefined;
           await mintCode(model(), this, entity);
         } catch (error) {
-          return next(error);
+          throw error;
         }
       }
-      next();
       return;
     }
 
@@ -309,7 +308,7 @@ export function installCodes(schema, entity, modelName) {
         await mintCode(model(), this, entity);
       } catch (error) {
         this[field] = legacy; // never lose the row over the repair; checkShape will refuse this write, honestly
-        return next(error);
+        throw error;
       }
       console.log(
         JSON.stringify({
@@ -323,21 +322,17 @@ export function installCodes(schema, entity, modelName) {
         })
       );
     }
-    next();
   });
 
   // Shape only, on any write that has a code: a bad one is refused rather than
   // stored for someone else to discover as a duplicate later.
-  schema.pre('validate', async function checkShape(next) {
+  schema.pre('validate', async function checkShape() {
     const value = this[field];
     if (value && !looksLikeId(entity, value)) {
-      return next(
-        new Error(
-          `${model().modelName}.${field} "${value}" is not a valid ${entity} code (expected shape ${ID_PATTERNS[entity]}).`
-        )
+      throw new Error(
+        `${model().modelName}.${field} "${value}" is not a valid ${entity} code (expected shape ${ID_PATTERNS[entity]}).`
       );
     }
-    next();
   });
 }
 
