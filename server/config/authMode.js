@@ -116,7 +116,14 @@ export const productionBootErrors = ({ seedForced, seedAcknowledged = false }) =
   if (!secret || secret.length < 32 || /^(change-me|your[-_]|\s*$)/i.test(secret)) {
     errors.push('JWT_SECRET must be a unique value of at least 32 characters before serving real sessions.');
   }
-  if (!smtpConfigured()) {
+  /*
+   * The mail requirement exists because every console sign-in demands an emailed
+   * OTP: no mailer means no way back in. DEMO_MODE removes the OTP entirely, so
+   * on this clone the requirement protects nothing and only stops a public demo
+   * from booting on a host with no SMTP credentials. It is skipped here, and
+   * only here.
+   */
+  if (!smtpConfigured() && !isDemoMode()) {
     errors.push(
       'Mail delivery is required in production: set SMTP_HOST/SMTP_USER/SMTP_PASS or a Resend RESEND_API_KEY - every role sign-in demands an emailed OTP, and without mail no account can be reached again.'
     );
