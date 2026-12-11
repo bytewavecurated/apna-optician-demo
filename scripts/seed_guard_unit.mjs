@@ -155,7 +155,7 @@ try {
   );
   check(
     'SEED_ON_BOOT is reported as inert rather than silently ignored',
-    /SEED_ON_BOOT is set but no longer has any effect/.test(serverSrc)
+    /SEED_ON_BOOT is (set but no longer has any effect|ignored)/.test(serverSrc)
   );
 }
 

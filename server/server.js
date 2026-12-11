@@ -803,9 +803,9 @@ const startServer = async () => {
         );
       }
     }
-    if (process.env.SEED_ON_BOOT) {
-      console.log('Seeding: never automatically. Demo fixtures live in server/fixtures/ and are applied explicitly.');
-    }
+    /* Always stated, in one line: an operator must never wonder whether this
+       process seeded something. */
+    console.log('Seeding: never (fixtures are applied explicitly).');
 
     /*
      * Mail health, out loud, at boot.
