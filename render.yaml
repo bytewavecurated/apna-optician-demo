@@ -1,0 +1,53 @@
+# One-click deploy of the demo clone on Render's free plan.
+#
+# Render → New → Blueprint → point at this repository. It reads this file, asks
+# for the secrets marked `sync: false`, and builds the client into the place the
+# API serves it from.
+#
+# Free plan facts that shape the commands below:
+#   - it sleeps after 15 idle minutes and takes about a minute to wake;
+#   - its disk is ephemeral, so uploads must go to Cloudinary, not to disk;
+#   - it CANNOT open outbound connections on 25/465/587, so SMTP mail cannot be
+#     sent from here. The demo runs DEMO_MODE, which needs no mail for sign-in.
+services:
+  - type: web
+    name: apna-optician-demo
+    runtime: node
+    plan: free
+    region: singapore # closest free region to India
+    buildCommand: npm install --prefix server && npm install --prefix client && CI=false NODE_OPTIONS=--max-old-space-size=1400 npm run build --prefix client
+    startCommand: cd server && npm run demo
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: 'true'
+      - key: NOINDEX
+        value: 'true'
+      - key: ALLOW_DEMO_SEED
+        value: 'true'
+      - key: STORAGE_BACKEND
+        value: cloudinary
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
