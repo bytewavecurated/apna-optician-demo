@@ -979,6 +979,87 @@ textarea:focus {
   border: 1px solid var(--border-light);
   box-shadow: none;
 }
+
+/*
+ * The product page's two columns were a bare inline `1fr 1fr` with no breakpoint,
+ * so on a phone the gallery and the buy box each got half a screen. Stack them.
+ */
+@media (max-width: 900px) {
+  .product-detail-grid {
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+  }
+}
+
+/* Thumbnail strip under the carousel: says which photo you are on, and jumps. */
+.pd-thumbs {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+.pd-thumb {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: var(--radius-sm, 8px);
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--bg-page);
+  border: 2px solid transparent;
+  transition:
+    border-color 0.15s ease,
+    opacity 0.15s ease;
+  opacity: 0.65;
+}
+.pd-thumb:hover {
+  opacity: 1;
+}
+.pd-thumb.is-active {
+  border-color: var(--brand);
+  opacity: 1;
+}
+.pd-thumb:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Carousel arrows, sized for a product photo rather than the default 15%. */
+.pd-gallery .carousel .control-arrow {
+  background: rgba(10, 23, 31, 0.35);
+  border-radius: 999px;
+  width: 36px;
+  height: 36px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0 8px;
+  opacity: 0.85;
+}
+.pd-gallery .carousel .control-arrow:hover {
+  background: rgba(10, 23, 31, 0.6);
+  opacity: 1;
+}
+.pd-gallery .carousel .control-prev.control-arrow:before,
+.pd-gallery .carousel .control-next.control-arrow:before {
+  border-width: 6px;
+}
+.pd-gallery .carousel .control-prev.control-arrow {
+  left: 0;
+}
+.pd-gallery .carousel .control-next.control-arrow {
+  right: 0;
+}
+/* The slides are a track, not a list: kill the marker that leaked through. */
+.pd-gallery .carousel .slide {
+  background: transparent;
+  list-style: none;
+}
+.pd-gallery .carousel .slider-wrapper {
+  border-radius: var(--radius-md);
+}
 .pd-gallery img {
   transition: transform 0.35s ease;
 }

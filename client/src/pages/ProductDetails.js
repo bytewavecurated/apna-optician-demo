@@ -20,6 +20,14 @@ import {
   FiExternalLink,
 } from 'react-icons/fi';
 import { Carousel } from 'react-responsive-carousel';
+/*
+ * The carousel's own stylesheet. Without it the component has no idea that its
+ * slides are a horizontal track: each `.slide` is a plain block, so the gallery
+ * rendered as a vertical stack of images with the pagination dots above it
+ * looking like two stray bullets. Nothing in the component said "I need this
+ * CSS", so it was never noticed.
+ */
+import 'react-responsive-carousel/lib/styles/carousel.min.css';
 import ReactStars from 'react-rating-stars-component';
 import api, { products, orders, wishlist as wishlistApi } from '../services/api';
 import { wishlistItemsOf } from '../services/apiResponse.js';
@@ -60,6 +68,7 @@ const ProductDetails = () => {
   const [selectedSize, setSelectedSize] = useState(null);
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [currentImages, setCurrentImages] = useState([]);
+  const [activeImage, setActiveImage] = useState(0);
   /*
    * The button used to call toast.success('Added to wishlist!') and nothing else:
    * no request, nothing on the Wishlist page, and the same message every time it
@@ -154,6 +163,9 @@ const ProductDetails = () => {
     if (selectedColor && product) {
       const colorImages = selectedColor.images?.length > 0 ? selectedColor.images : product.images || [];
       setCurrentImages(colorImages);
+      /* A different colour has a different set of photos; holding the old index
+         would leave the strip pointing at a picture that is no longer there. */
+      setActiveImage(0);
     }
   }, [selectedColor, product]);
 
@@ -462,7 +474,25 @@ const ProductDetails = () => {
             className="product-detail-grid"
           >
             <div className="card pd-gallery" style={{ padding: 'var(--card-pad)' }}>
-              <Carousel showThumbs={false} autoPlay infiniteLoop showStatus={false}>
+              {/*
+               * One photo at a time, arrows only when there is somewhere to go,
+               * and no auto-advance: a product shot that moves on its own while
+               * you are looking at the frame is a nuisance, not a feature. The
+               * dots are replaced by the thumbnail strip below, which says which
+               * photo you are on and lets you jump.
+               */}
+              <Carousel
+                showThumbs={false}
+                showStatus={false}
+                showIndicators={false}
+                showArrows={images.length > 1}
+                infiniteLoop={images.length > 1}
+                autoPlay={false}
+                selectedItem={activeImage}
+                onChange={setActiveImage}
+                swipeable={images.length > 1}
+                emulateTouch
+              >
                 {images.map((img, idx) => (
                   <div
                     key={idx}
@@ -471,11 +501,29 @@ const ProductDetails = () => {
                     <CardImage
                       src={img}
                       alt={`${productTitle} - ${idx + 1}`}
-                      style={{ width: '100%', height: '400px', objectFit: 'contain' }}
+                      style={{ width: '100%', height: 'clamp(260px, 42vw, 400px)', objectFit: 'contain' }}
                     />
                   </div>
                 ))}
               </Carousel>
+
+              {images.length > 1 && (
+                <div className="pd-thumbs" role="tablist" aria-label="Product photos">
+                  {images.map((img, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      role="tab"
+                      aria-selected={idx === activeImage}
+                      aria-label={`Photo ${idx + 1} of ${images.length}`}
+                      className={`pd-thumb${idx === activeImage ? ' is-active' : ''}`}
+                      onClick={() => setActiveImage(idx)}
+                    >
+                      <CardImage src={img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    </button>
+                  ))}
+                </div>
+              )}
               <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
                 <button
                   className="btn btn-outline"
