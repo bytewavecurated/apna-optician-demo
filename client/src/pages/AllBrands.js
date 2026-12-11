@@ -36,7 +36,7 @@ const AllBrands = () => {
           {loading ? (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '16px' }}>
               {Array.from({ length: 12 }).map((_, i) => (
-                <div key={i} className="card skeleton" style={{ height: '100px' }} />
+                <div key={i} className="card card-flush skeleton" style={{ height: '100px' }} />
               ))}
             </div>
           ) : (
@@ -50,7 +50,7 @@ const AllBrands = () => {
                     to={`/brands/${name.toLowerCase().replace(/\s+/g, '-')}`}
                     className="card"
                     style={{
-                      padding: '20px',
+                      padding: 'var(--card-pad)',
                       textAlign: 'center',
                       transition: 'box-shadow 0.2s',
                       display: 'flex',

@@ -118,7 +118,7 @@ const SearchResults = () => {
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header />
       <main style={{ flex: 1 }}>
-        <div className="container page-wrapper">
+        <div className="container page-wrapper search-page">
           <form className="search-page-form" role="search" onSubmit={submitSearch}>
             <FiSearch size={18} aria-hidden="true" />
             <input
@@ -197,8 +197,10 @@ const SearchResults = () => {
                 style={{ width: 'auto', padding: '8px 12px', fontSize: '13px' }}
               >
                 <option value="relevance">Relevance</option>
-                <option value="priceLow">Price: Low to High</option>
-                <option value="priceHigh">Price: High to Low</option>
+                {/* the server's vocabulary - priceLow/priceHigh were invented here
+                    and ignored there, so this control did nothing */}
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
                 <option value="newest">Newest First</option>
                 <option value="rating">Top Rated</option>
                 <option value="popularity">Popularity</option>
@@ -349,7 +351,7 @@ const SearchResults = () => {
           {loading ? (
             <div className="pgrid">
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="card" style={{ height: '280px' }}>
+                <div key={i} className="card card-flush" style={{ height: '280px' }}>
                   <div className="skeleton" style={{ height: '200px' }} />
                   <div style={{ padding: '12px' }}>
                     <div className="skeleton" style={{ height: '14px', width: '80%', marginBottom: '8px' }} />

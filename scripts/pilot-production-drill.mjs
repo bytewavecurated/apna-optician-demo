@@ -243,7 +243,23 @@ async function main() {
       login &&
         (login.success === false || !login.token) &&
         /(mail|configured|deliver)/i.test(login.message || login.reason || ''),
-      JSON.stringify(login || {}).slice(0, 140)
+      /*
+       * The API's own last words travel with the failure. Its stdout/stderr is
+       * piped to a file rather than the console, so a 500 here used to say
+       * "Server error during login." and nothing else - and the reason was
+       * sitting one file away.
+       */
+      `${JSON.stringify(login || {}).slice(0, 140)} :: api log: ${
+        fs.existsSync(logPath)
+          ? fs
+              .readFileSync(logPath, 'utf8')
+              .split('\n')
+              .filter((l) => /error|Error|throw|5xx/i.test(l))
+              .slice(-4)
+              .join(' | ')
+              .slice(0, 500)
+          : '(none)'
+      }`
     );
 
     // deprovision on a demo-free database must be a clean no-op

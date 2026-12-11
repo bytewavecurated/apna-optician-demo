@@ -154,7 +154,7 @@ const SellerDetailView = () => {
           </button>
 
           {/* Seller Info Card */}
-          <div className="card" style={{ padding: '24px', marginBottom: '24px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
             <div
               style={{
                 display: 'flex',
@@ -353,7 +353,7 @@ const SellerDetailView = () => {
               marginBottom: '24px',
             }}
           >
-            <div className="card" style={{ padding: '20px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <p style={{ fontSize: '12px', color: 'var(--text-light)', marginBottom: '4px' }}>Total Products</p>
@@ -362,7 +362,7 @@ const SellerDetailView = () => {
                 <FiShoppingBag size={32} style={{ color: 'var(--primary)', opacity: 0.3 }} />
               </div>
             </div>
-            <div className="card" style={{ padding: '20px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <p style={{ fontSize: '12px', color: 'var(--text-light)', marginBottom: '4px' }}>Total Orders</p>
@@ -371,7 +371,7 @@ const SellerDetailView = () => {
                 <FiPackage size={32} style={{ color: 'var(--primary)', opacity: 0.3 }} />
               </div>
             </div>
-            <div className="card" style={{ padding: '20px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <p style={{ fontSize: '12px', color: 'var(--text-light)', marginBottom: '4px' }}>Total Revenue</p>
@@ -380,7 +380,7 @@ const SellerDetailView = () => {
                 <FiDollarSign size={32} style={{ color: 'var(--success)', opacity: 0.3 }} />
               </div>
             </div>
-            <div className="card" style={{ padding: '20px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <p style={{ fontSize: '12px', color: 'var(--text-light)', marginBottom: '4px' }}>Completed Orders</p>
@@ -392,7 +392,7 @@ const SellerDetailView = () => {
           </div>
 
           {/* Products Table */}
-          <div className="card" style={{ padding: '24px', marginBottom: '24px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Products ({products.length})</h3>
             {products.length === 0 ? (
               <p style={{ textAlign: 'center', padding: '40px', color: 'var(--text-light)' }}>No products found</p>
@@ -454,7 +454,7 @@ const SellerDetailView = () => {
           </div>
 
           {/* Orders Table */}
-          <div className="card" style={{ padding: '24px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Recent Orders ({orders.length})</h3>
             {orders.length === 0 ? (
               <p style={{ textAlign: 'center', padding: '40px', color: 'var(--text-light)' }}>No orders found</p>

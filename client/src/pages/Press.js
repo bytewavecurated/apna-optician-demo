@@ -81,7 +81,7 @@ const Press = () => {
             <h2 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '24px' }}>Press Releases</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {pressReleases.map((release, idx) => (
-                <div key={idx} className="card" style={{ padding: '24px' }}>
+                <div key={idx} className="card" style={{ padding: 'var(--content-pad)' }}>
                   <div
                     style={{
                       display: 'flex',
@@ -125,7 +125,7 @@ const Press = () => {
                   key={idx}
                   className="card"
                   style={{
-                    padding: '20px',
+                    padding: 'var(--card-pad)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',

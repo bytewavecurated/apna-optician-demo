@@ -75,7 +75,7 @@ const ContactUs = () => {
                 <div
                   key={idx}
                   className="card"
-                  style={{ padding: '20px', display: 'flex', alignItems: 'center', gap: '16px' }}
+                  style={{ padding: 'var(--card-pad)', display: 'flex', alignItems: 'center', gap: '16px' }}
                 >
                   <div
                     style={{
@@ -101,7 +101,7 @@ const ContactUs = () => {
               ))}
             </div>
 
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '20px' }}>Send us a message</h2>
               <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>

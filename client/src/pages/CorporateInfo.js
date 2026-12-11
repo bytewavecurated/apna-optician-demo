@@ -69,7 +69,7 @@ const CorporateInfo = () => {
 
           <div style={{ marginBottom: '40px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Company Registration Details</h2>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }} className="reg-grid">
                 {[
                   { label: 'Company Name', value: 'Apna Optician Technologies Private Limited' },
@@ -109,7 +109,7 @@ const CorporateInfo = () => {
               className="leader-grid"
             >
               {leadership.map((person, idx) => (
-                <div key={idx} className="card" style={{ padding: '24px' }}>
+                <div key={idx} className="card" style={{ padding: 'var(--content-pad)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                     <div
                       style={{
@@ -149,7 +149,7 @@ const CorporateInfo = () => {
               className="office-grid"
             >
               {offices.map((office, idx) => (
-                <div key={idx} className="card" style={{ padding: '24px' }}>
+                <div key={idx} className="card" style={{ padding: 'var(--content-pad)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
                     <FiMapPin style={{ color: 'var(--primary)' }} />
                     <h4 style={{ fontSize: '15px', fontWeight: 600 }}>{office.city}</h4>
@@ -165,7 +165,7 @@ const CorporateInfo = () => {
 
           <div style={{ marginBottom: '32px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Corporate Governance</h2>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 {[
                   {

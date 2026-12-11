@@ -166,7 +166,7 @@ const Careers = () => {
                   key={idx}
                   className="card job-card"
                   style={{
-                    padding: '24px',
+                    padding: 'var(--card-pad)',
                     display: 'grid',
                     gridTemplateColumns: '1fr auto',
                     gap: '16px',
@@ -234,7 +234,7 @@ const Careers = () => {
               className="culture-grid"
             >
               {culture.map((item, idx) => (
-                <div key={idx} className="card" style={{ padding: '24px', textAlign: 'center' }}>
+                <div key={idx} className="card" style={{ padding: 'var(--content-pad)', textAlign: 'center' }}>
                   <div
                     style={{
                       width: '48px',

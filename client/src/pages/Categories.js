@@ -80,11 +80,12 @@ const styles = {
   },
   main: {
     flex: 1,
-    padding: '24px 0',
+    padding: 'clamp(28px, 4vw, 44px) 0 clamp(48px, 6vw, 72px)',
   },
   header: {
     textAlign: 'center',
-    marginBottom: '40px',
+    marginBottom: 'clamp(28px, 4vw, 44px)',
+    padding: '0 clamp(20px, 4vw, 44px)',
   },
   title: {
     fontSize: 'clamp(24px, 4vw, 32px)',
@@ -99,10 +100,13 @@ const styles = {
   grid: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-    gap: '24px',
-    maxWidth: '1400px',
+    gap: 'clamp(18px, 2.4vw, 28px)',
+    /* Same gutter as .container: this page rolled its own 1400/24px wrapper,
+       so on a wide screen the cards ran right up to the shell frame while every
+       other page kept its margin. */
+    maxWidth: '1440px',
     margin: '0 auto',
-    padding: '0 24px',
+    padding: '0 clamp(20px, 4vw, 44px)',
   },
   card: {
     background: 'var(--bg-white)',
@@ -135,7 +139,7 @@ const styles = {
     background: 'rgba(10, 23, 31, 0.58)',
     display: 'flex',
     alignItems: 'flex-end',
-    padding: '20px',
+    padding: 'clamp(16px, 2.2vw, 24px)',
   },
   count: {
     color: 'var(--text-white)',
@@ -143,7 +147,7 @@ const styles = {
     fontWeight: 600,
   },
   content: {
-    padding: '20px',
+    padding: 'var(--card-pad)',
   },
   name: {
     fontSize: '20px',

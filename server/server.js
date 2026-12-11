@@ -114,6 +114,7 @@ import brandLogoRoutes from './routes/brandLogos.js';
 import { storageDecision, hasCloudinaryCredentials } from './config/storage.js';
 import { isProduction } from './config/authMode.js';
 import sessionGuard from './middleware/sessionGuard.js';
+import authAudit from './middleware/authAudit.js';
 import mongoGuard from './middleware/mongoGuard.js';
 import { logSessionIdlePolicy } from './services/sessionActivity.js';
 
@@ -339,6 +340,12 @@ app.use(errorSurface);
 app.use('/api', sessionGuard);
 
 app.use(apiLimiter);
+
+/*
+ * Sign-in audit, ahead of every auth route and behind the body parser, so it
+ * sees the email and can read the status. One hook for all eight consoles.
+ */
+app.use(authAudit);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/admin/auth', adminAuthRoutes);
@@ -792,6 +799,28 @@ const startServer = async () => {
     console.log(
       'Seeding: never, from any environment. Demo fixtures live in server/fixtures/ and are applied explicitly.'
     );
+
+    /*
+     * Mail health, out loud, at boot.
+     *
+     * Runs after the server is listening and never blocks it: a slow or broken
+     * mail server must not delay the API. But if the credentials are wrong, the
+     * operator reads it here - at startup, in Gmail's own words - instead of
+     * discovering it as a spinner on the sign-in page with no code arriving.
+     */
+    if (process.env.SMTP_HOST || process.env.SMTP_USER) {
+      import('./services/email.js')
+        .then(({ verifyMailTransport }) => verifyMailTransport())
+        .then((r) => {
+          if (r.ok) console.log('Mail: SMTP credentials verified - sign-in codes will send.');
+          else
+            console.warn(
+              `Mail: SMTP check FAILED (${r.reason}): ${r.error}. Sign-in codes will not arrive until this is fixed. ` +
+                'Run "node scripts/mail_check.mjs" for the same check with a test message.'
+            );
+        })
+        .catch(() => {});
+    }
 
     // Catalogue rows created before products carried a `name` are filled from
     // their title; idempotent, so it costs one query per restart. (Kept from the

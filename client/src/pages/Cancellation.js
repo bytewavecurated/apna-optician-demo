@@ -45,7 +45,7 @@ const Cancellation = () => {
 
           <div style={{ marginBottom: '40px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Cancellation Policy</h2>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <div
                 style={{
                   display: 'flex',
@@ -123,7 +123,7 @@ const Cancellation = () => {
 
           <div style={{ marginBottom: '40px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Refund Timeline</h2>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '16px', lineHeight: 1.7 }}>
                 Refunds are processed to the original payment method within the following timelines:
               </p>
@@ -164,7 +164,7 @@ const Cancellation = () => {
 
           <div style={{ marginBottom: '40px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Return Policy</h2>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div
                   style={{
@@ -209,7 +209,7 @@ const Cancellation = () => {
 
           <div style={{ marginBottom: '32px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Non-Returnable Items</h2>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <div
                 style={{
                   display: 'flex',

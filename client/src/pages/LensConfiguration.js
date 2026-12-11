@@ -423,7 +423,7 @@ const LensConfiguration = () => {
           </div>
 
           {currentStep === 1 && (
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
                 <FiEye size={20} style={{ color: 'var(--primary)' }} />
                 <h2 style={{ fontSize: '18px', fontWeight: 600 }}>Select Lens Type</h2>
@@ -471,7 +471,7 @@ const LensConfiguration = () => {
           )}
 
           {currentStep === 2 && (
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
                 <FiInfo size={20} style={{ color: 'var(--primary)' }} />
                 <h2 style={{ fontSize: '18px', fontWeight: 600 }}>Select Lens Material</h2>
@@ -525,7 +525,7 @@ const LensConfiguration = () => {
           )}
 
           {currentStep === 3 && (
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
                 <FiEye size={20} style={{ color: 'var(--primary)' }} />
                 <h2 style={{ fontSize: '18px', fontWeight: 600 }}>Select Lens Coating</h2>
@@ -574,7 +574,7 @@ const LensConfiguration = () => {
           )}
 
           {currentStep === 4 && (
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
                 <FiInfo size={20} style={{ color: 'var(--primary)' }} />
                 <h2 style={{ fontSize: '18px', fontWeight: 600 }}>Enter Prescription</h2>
@@ -806,7 +806,7 @@ const LensConfiguration = () => {
           )}
 
           {currentStep === 5 && (
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
                 <FiCheck size={20} style={{ color: 'var(--primary)' }} />
                 <h2 style={{ fontSize: '18px', fontWeight: 600 }}>Configuration Summary</h2>

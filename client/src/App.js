@@ -43,6 +43,7 @@ const AdminPrescriptionQueue = lazy(() => import('./pages/admin/PrescriptionVeri
 const PriceChangeConfirm = lazy(() => import('./pages/account/PriceChangeConfirm'));
 const SaleEvents = lazy(() => import('./pages/admin/SaleEvents'));
 const BannerManagement = lazy(() => import('./pages/admin/BannerManagement'));
+const AuthEvents = lazy(() => import('./pages/admin/AuthEvents'));
 const UserDetailView = lazy(() => import('./pages/admin/UserDetailView'));
 const SellerDetailView = lazy(() => import('./pages/admin/SellerDetailView'));
 const StaffLogin = lazy(() => import('./pages/staff/StaffLogin'));
@@ -389,6 +390,7 @@ function App() {
             <Route path="blogs" element={<BlogManagement />} />
             <Route path="delivery" element={<DeliveryManagement />} />
             <Route path="delivery-partners" element={<ManageDeliveryPartners />} />
+            <Route path="auth-events" element={<AuthEvents />} />
             <Route path="site-content" element={<SiteContentManagement />} />
             {/* Brand supply claims waiting on the platform's own verification. */}
             <Route path="supply-claims" element={<SupplyClaims />} />

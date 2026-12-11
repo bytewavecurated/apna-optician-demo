@@ -38,7 +38,20 @@ export default function BackButton({ to, fallbackTo = '/', label = 'Back', style
           background: 'var(--bg-white)',
           color: 'var(--text-primary)',
         }
-      : { background: 'none', border: 'none', padding: '6px 0' };
+      : {
+          background: 'none',
+          border: 'none',
+          padding: '6px 0',
+          /*
+           * Its own line, with air under it. The eyebrow that follows is a block
+           * label, so without this the two stacked flush against each other -
+           * and before the eyebrow was blockified they shared a line entirely.
+           */
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          marginBottom: 10,
+        };
 
   return (
     <button

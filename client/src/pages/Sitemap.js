@@ -88,7 +88,7 @@ const Sitemap = () => {
             className="sitemap-grid"
           >
             {sitemapData.map((category) => (
-              <div key={category.title} className="card" style={{ padding: '24px' }}>
+              <div key={category.title} className="card" style={{ padding: 'var(--content-pad)' }}>
                 <div
                   style={{
                     display: 'flex',

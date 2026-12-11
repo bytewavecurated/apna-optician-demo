@@ -461,7 +461,7 @@ const ProductDetails = () => {
             style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '32px' }}
             className="product-detail-grid"
           >
-            <div className="card pd-gallery" style={{ padding: '16px' }}>
+            <div className="card pd-gallery" style={{ padding: 'var(--card-pad)' }}>
               <Carousel showThumbs={false} autoPlay infiniteLoop showStatus={false}>
                 {images.map((img, idx) => (
                   <div
@@ -504,7 +504,7 @@ const ProductDetails = () => {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div className="card" style={{ padding: '20px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)' }}>
                 <span className="badge badge-success" style={{ marginBottom: '8px' }}>
                   {product.brand}
                 </span>
@@ -559,7 +559,7 @@ const ProductDetails = () => {
               </div>
 
               {seller && (
-                <div className="card" style={{ padding: '20px' }}>
+                <div className="card" style={{ padding: 'var(--card-pad)' }}>
                   <h3
                     style={{
                       fontSize: '14px',
@@ -669,7 +669,7 @@ const ProductDetails = () => {
 
               {/* Color Selection */}
               {product.colors?.length > 0 && (
-                <div className="card" style={{ padding: '20px' }}>
+                <div className="card" style={{ padding: 'var(--card-pad)' }}>
                   <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '12px' }}>
                     Color:{' '}
                     <span style={{ fontWeight: 400, color: 'var(--text-secondary)' }}>
@@ -711,7 +711,7 @@ const ProductDetails = () => {
 
               {/* Size Selection */}
               {product.sizes?.length > 0 && (
-                <div className="card" style={{ padding: '20px' }}>
+                <div className="card" style={{ padding: 'var(--card-pad)' }}>
                   <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '12px' }}>
                     Size:{' '}
                     <span style={{ fontWeight: 400, color: 'var(--text-secondary)' }}>
@@ -744,7 +744,7 @@ const ProductDetails = () => {
 
               {/* Variant Selection (for powered glasses) */}
               {product.variants?.length > 0 && (
-                <div className="card" style={{ padding: '20px' }}>
+                <div className="card" style={{ padding: 'var(--card-pad)' }}>
                   <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '12px' }}>Select Variant</h3>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                     {product.variants.map((variant, idx) => (
@@ -772,7 +772,7 @@ const ProductDetails = () => {
                 </div>
               )}
 
-              <div className="card" style={{ padding: '20px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)' }}>
                 <h3 style={{ fontSize: '14px', fontWeight: 600, marginBottom: '12px' }}>Quantity</h3>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <button
@@ -824,7 +824,7 @@ const ProductDetails = () => {
                   </button>
                 </div>
               ) : (
-                <div className="card" style={{ padding: '20px', display: 'flex', gap: '12px' }}>
+                <div className="card" style={{ padding: 'var(--card-pad)', display: 'flex', gap: '12px' }}>
                   <button
                     className="btn btn-primary btn-lg"
                     style={{
@@ -1292,7 +1292,7 @@ const ProductDetails = () => {
                     to={`/brands/${brand.name || brand}`}
                     className="card"
                     style={{
-                      padding: '20px',
+                      padding: 'var(--card-pad)',
                       textAlign: 'center',
                       textDecoration: 'none',
                       transition: 'box-shadow 0.2s',

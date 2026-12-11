@@ -127,7 +127,7 @@ const BlogManagement = () => {
             </button>
           </div>
           {showForm && (
-            <div className="card" style={{ padding: '24px', marginBottom: '20px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '20px' }}>
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px' }}>
                 {editing ? 'Edit' : 'New'} Post
               </h3>

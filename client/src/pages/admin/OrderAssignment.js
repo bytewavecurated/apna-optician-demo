@@ -136,7 +136,7 @@ const OrderAssignment = () => {
         </div>
 
         {/* Filter Tabs */}
-        <div className="card" style={{ padding: '16px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
             <input
               className="input"
@@ -166,7 +166,7 @@ const OrderAssignment = () => {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {orders.map((order) => (
-              <div key={order._id} className="card" style={{ padding: '20px' }}>
+              <div key={order._id} className="card" style={{ padding: 'var(--card-pad)' }}>
                 <div
                   style={{
                     display: 'flex',

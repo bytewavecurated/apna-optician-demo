@@ -30,6 +30,8 @@ const BannerManagement = () => {
   const [brandOptions, setBrandOptions] = useState([]);
   const [catalogue, setCatalogue] = useState([]);
   const [imageFile, setImageFile] = useState(null);
+  /* a pasted https image URL is an alternative to uploading a file */
+  const [imageUrlInput, setImageUrlInput] = useState('');
   const [imagePreview, setImagePreview] = useState(null);
   const [q, setQ] = useState({ search: '', status: '', page: 1 });
   const [meta, setMeta] = useState({ total: 0, page: 1, totalPages: 1 });
@@ -93,8 +95,8 @@ const BannerManagement = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!imageFile && !editingBanner) {
-      toast.error('Please select an image');
+    if (!imageFile && !imageUrlInput.trim() && !editingBanner) {
+      toast.error('Upload an image, or paste an https image URL');
       return;
     }
 
@@ -117,6 +119,9 @@ const BannerManagement = () => {
 
       if (imageFile) {
         formDataToSend.append('image', imageFile);
+      }
+      if (imageUrlInput.trim()) {
+        formDataToSend.append('imageUrl', imageUrlInput.trim());
       }
 
       let res;
@@ -148,6 +153,7 @@ const BannerManagement = () => {
       });
       setImageFile(null);
       setImagePreview(null);
+      setImageUrlInput('');
       fetchBanners();
     } catch (error) {
       console.error('Error saving banner:', error);
@@ -174,6 +180,7 @@ const BannerManagement = () => {
       targetingProducts: (banner.targeting?.products || []).map(String),
     });
     setImagePreview(banner.images?.desktop?.url || '');
+    setImageUrlInput(/^https?:/i.test(banner.images?.desktop?.url || '') ? banner.images.desktop.url : '');
     setShowForm(true);
   };
 
@@ -245,7 +252,7 @@ const BannerManagement = () => {
 
         {/* Banner Form */}
         {showForm && (
-          <div className="card" style={{ padding: '24px', marginBottom: '32px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '32px' }}>
             <h2 style={{ fontFamily: 'var(--font-heading)', marginBottom: '16px' }}>
               {editingBanner ? 'Edit Banner' : 'Upload New Banner'}
             </h2>
@@ -253,8 +260,23 @@ const BannerManagement = () => {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
                 <div>
                   <div className="input-group">
-                    <label>Banner Image *</label>
+                    <label>Banner Image</label>
                     <input type="file" accept="image/*" onChange={handleImageChange} className="input" />
+                    <input
+                      type="url"
+                      value={imageUrlInput}
+                      onChange={(e) => {
+                        setImageUrlInput(e.target.value);
+                        if (e.target.value.trim()) setImagePreview(e.target.value.trim());
+                      }}
+                      className="input"
+                      style={{ marginTop: 8 }}
+                      placeholder="…or paste an https image URL (e.g. Unsplash)"
+                    />
+                    <p className="field-hint" style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6 }}>
+                      One or the other: an uploaded file wins if both are given. The creative is shown exactly as it is
+                      — no overlay text or buttons are added, so any copy belongs in the image.
+                    </p>
                     {imagePreview && (
                       <img
                         src={imagePreview}
@@ -537,6 +559,7 @@ const BannerManagement = () => {
                     });
                     setImageFile(null);
                     setImagePreview(null);
+                    setImageUrlInput('');
                   }}
                   className="btn btn-outline"
                 >
@@ -556,7 +579,7 @@ const BannerManagement = () => {
             </div>
           ) : (
             banners.map((banner) => (
-              <div key={banner._id} className="card" style={{ padding: '20px' }}>
+              <div key={banner._id} className="card" style={{ padding: 'var(--card-pad)' }}>
                 <div style={{ display: 'flex', gap: '20px' }}>
                   <img
                     src={banner.images?.desktop?.url || banner.images?.mobile?.url || banner.image || ''}

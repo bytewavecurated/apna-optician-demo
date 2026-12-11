@@ -538,7 +538,7 @@ const DeliveryPartnerDashboard = () => {
             style={{
               background: 'var(--bg-white, #fff)',
               borderRadius: 'var(--radius)',
-              padding: '20px',
+              padding: 'var(--card-pad)',
               boxShadow: 'var(--shadow)',
               marginBottom: '28px',
               textAlign: 'center',
@@ -917,7 +917,7 @@ const DeliveryPartnerDashboard = () => {
                 style={{
                   background: 'var(--bg-white, #fff)',
                   borderRadius: 'var(--radius)',
-                  padding: '24px',
+                  padding: 'var(--card-pad)',
                   boxShadow: 'var(--shadow)',
                 }}
               >
@@ -1006,7 +1006,7 @@ const DeliveryPartnerDashboard = () => {
                 style={{
                   background: 'var(--bg-white, #fff)',
                   borderRadius: 'var(--radius)',
-                  padding: '24px',
+                  padding: 'var(--card-pad)',
                   boxShadow: 'var(--shadow)',
                 }}
               >
@@ -1178,7 +1178,7 @@ const DeliveryPartnerDashboard = () => {
                 style={{
                   background: 'var(--bg-white, #fff)',
                   borderRadius: 'var(--radius)',
-                  padding: '24px',
+                  padding: 'var(--card-pad)',
                   boxShadow: 'var(--shadow)',
                 }}
               >

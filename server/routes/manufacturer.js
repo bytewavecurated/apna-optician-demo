@@ -18,7 +18,7 @@ import Manufacturer from '../models/Manufacturer.js';
 import Product from '../models/Product.js';
 import ManufacturerSeller from '../models/ManufacturerSeller.js';
 import ManufacturerStaff from '../models/ManufacturerStaff.js';
-import { describeOtpDelivery, sendOTP } from '../services/email.js';
+import { describeOtpDelivery, sendOTP, sendOtpBounded } from '../services/email.js';
 import multer from 'multer';
 import xlsx from 'xlsx';
 import { consoleSecondFactor } from '../services/consoleGuard.js';
@@ -625,7 +625,9 @@ router.post('/login', authLimiter, async (req, res) => {
 
         return res.status(423).json({
           success: false,
-          message: 'Too many failed attempts. Account locked for 3 minutes.',
+          message:
+            `Too many failed attempts. Account locked for ${LOGIN_LOCK_MINUTES} ` +
+            `minute${LOGIN_LOCK_MINUTES === 1 ? '' : 's'}.`,
           locked: true,
           lockUntil: manufacturer.lockUntil,
         });
@@ -676,7 +678,7 @@ router.post('/login', authLimiter, async (req, res) => {
       manufacturer.loginOtpExpiry = new Date(Date.now() + 10 * 60 * 1000);
       await manufacturer.save();
 
-      const delivery = await sendOTP(email, loginOtp, 'login');
+      const delivery = await sendOtpBounded(email, loginOtp, 'login');
       if (!delivery.success) {
         /*
          * The honest answer. Before this, an unconfigured mail account still

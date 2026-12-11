@@ -27,8 +27,14 @@ const AdminLogin = () => {
     }
 
     setLoading(true);
-    const result = await adminLogin(email, password);
-    setLoading(false);
+    /* finally, not a bare statement after the await: a rejected promise used to
+       leave the button spinning with no way back. */
+    let result;
+    try {
+      result = await adminLogin(email, password);
+    } finally {
+      setLoading(false);
+    }
 
     if (result.success) {
       if (result.requiresOTP) {
@@ -54,8 +60,12 @@ const AdminLogin = () => {
     }
 
     setLoading(true);
-    const result = await verifyAdminLoginOTP(email, otp, mfaTicket || undefined);
-    setLoading(false);
+    let result;
+    try {
+      result = await verifyAdminLoginOTP(email, otp, mfaTicket || undefined);
+    } finally {
+      setLoading(false);
+    }
 
     if (result.success) {
       toast.success('Admin login successful!');
@@ -201,8 +211,19 @@ const AdminLogin = () => {
                   marginBottom: '14px',
                 }}
               >
-                Email delivery is not configured on this server, so the code is shown here instead:{' '}
-                <strong style={{ letterSpacing: 2, fontFamily: 'var(--font-mono)' }}>{devCode}</strong>
+                {/* The sentence comes from the SERVER, because it is the only
+                    side that knows which of the two things happened: no mail
+                    transport at all, or a transport that refused the send
+                    (wrong credentials, blocked port). This copy said "not
+                    configured" for both, which sent the reader looking for a
+                    missing SMTP block while the real fault was a bad app
+                    password. */}
+                <div style={{ marginBottom: 6 }}>
+                  {notice || 'Email could not be delivered from this server, so the code is shown here instead.'}
+                </div>
+                <div>
+                  Code: <strong style={{ letterSpacing: 2, fontFamily: 'var(--font-mono)' }}>{devCode}</strong>
+                </div>
               </div>
             ) : notice ? (
               <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', marginBottom: '14px' }}>{notice}</p>

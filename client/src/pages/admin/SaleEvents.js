@@ -281,7 +281,7 @@ const SaleEvents = () => {
               <div
                 className="card"
                 style={{
-                  padding: '24px',
+                  padding: 'var(--card-pad)',
                   maxWidth: '520px',
                   width: '100%',
                   position: 'relative',

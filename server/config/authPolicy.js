@@ -28,6 +28,18 @@ const num = (v, d) => {
 export const LOGIN_LOCK_ATTEMPTS = num(process.env.LOGIN_LOCK_ATTEMPTS, 3);
 export const LOGIN_LOCK_MINUTES = num(process.env.LOGIN_LOCK_MINUTES, 2);
 export const STEPUP_AFTER_LOGINS = num(process.env.STEPUP_AFTER_LOGINS, 3);
+/*
+ * The IP-level limiters in front of sign-in and OTP issuance.
+ *
+ * They were `5 * 60 * 1000` written twice in middleware/rateLimiter.js, with
+ * "try again in a few minutes" / "after 5 minutes" typed into the messages - so
+ * changing the window changed a number the user could not see, and the sentence
+ * went on saying five. Both windows and both sentences come from here now.
+ */
+export const AUTH_WINDOW_MINUTES = num(process.env.AUTH_WINDOW_MINUTES, 5);
+export const AUTH_WINDOW_MAX = num(process.env.AUTH_WINDOW_MAX, 10);
+export const OTP_WINDOW_MINUTES = num(process.env.OTP_WINDOW_MINUTES, 5);
+export const OTP_WINDOW_MAX = num(process.env.OTP_WINDOW_MAX, 10);
 export const STEPUP_CHANNEL =
   String(process.env.STEPUP_CHANNEL || 'email').toLowerCase() === 'phone' ? 'phone' : 'email';
 export const CONSOLE_IDLES_DEFAULT_MINUTES = num(process.env.SESSION_IDLE_MINUTES, 15);

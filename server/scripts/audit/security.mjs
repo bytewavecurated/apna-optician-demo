@@ -598,16 +598,34 @@ check('the framework banner header is explicitly disabled', /app\.disable\('x-po
   const hero = fs.existsSync(path.join(SERVER, '..', 'client', 'src', 'components', 'HeroCarousel.js'))
     ? fs.readFileSync(path.join(SERVER, '..', 'client', 'src', 'components', 'HeroCarousel.js'), 'utf8')
     : fs.readFileSync(path.join(SERVER, '..', 'client', 'src', 'components', 'HeroCarousel.jsx'), 'utf8');
+  /*
+   * Owner contract, revised (this batch): the strip is a white stage with NO
+   * overlay of ours - "we'll add our own images with text in them". So the
+   * fallback is no longer three labelled SVG placeholders; it is photographs
+   * with no caption, and every one of them is ALSO a seeded Banner row so it can
+   * be edited or deleted from Admin -> Banners like any campaign.
+   *
+   * What is still banned is fabrication: no invented campaign copy, no prices,
+   * no claims, no demo vectors. The last clause pins the two halves together -
+   * a fallback image that is not in the fixture would be a slide the owner can
+   * never remove.
+   */
+  const fixtureSrc = fs.readFileSync(path.join(SERVER, 'fixtures', 'demoData.js'), 'utf8');
+  const fallbackUrls = [...hero.matchAll(/https:\/\/images\.unsplash\.com\/[^'"]+/gu)].map((m) => m[0]);
+  const unseeded = fallbackUrls.filter((u) => !fixtureSrc.includes(u));
   check(
-    'hero strip: campaigns first, owner-samples fallback, no invented campaigns',
+    'hero strip: campaigns first, photo fallback, no invented campaigns, every fallback editable in admin',
     !/DEFAULT_BANNERS/u.test(hero) &&
       !/assets\/banner-\d/u.test(hero) &&
       !/BRAND_SLIDES/u.test(hero) &&
-      /placeholder-(frames|lenses|care)\.svg/u.test(hero) &&
       /SAMPLE_SLIDES/u.test(hero) &&
-      /bannerList[\s\S]{0,120}\.map/u.test(hero) &&
-      /assets\/hero\//u.test(hero),
-    'owner contract (this screen): the strip is always watchable — real admin banners take it over verbatim; the fallback is exactly the three labelled sample creatives, which contain no prices/discounts/claims a campaign would make'
+      !/caption:/u.test(hero) &&
+      fallbackUrls.length > 0 &&
+      unseeded.length === 0 &&
+      /bannerList[\s\S]{0,120}\.map/u.test(hero),
+    unseeded.length
+      ? `fallback image not seeded as a Banner row: ${unseeded.join(', ')}`
+      : 'the strip must show admin banners verbatim, and its fallback creatives must exist as Banner rows so they can be deleted or edited'
   );
 }
 

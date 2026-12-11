@@ -291,7 +291,7 @@ const SellerReturns = () => {
               }}
             >
               {statCards.map((card) => (
-                <div key={card.label} className="card" style={{ padding: '20px' }}>
+                <div key={card.label} className="card" style={{ padding: 'var(--card-pad)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
                       <p style={{ fontSize: '13px', color: 'var(--text-light)', marginBottom: '4px' }}>{card.label}</p>
@@ -317,7 +317,7 @@ const SellerReturns = () => {
               ))}
             </div>
 
-            <div className="card" style={{ padding: '16px', marginBottom: '20px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
                 <FiFilter size={16} style={{ color: 'var(--primary)' }} />
                 <span style={{ fontSize: '14px', fontWeight: 600 }}>Filters</span>
@@ -755,7 +755,7 @@ const SellerReturns = () => {
           >
             <div
               className="card"
-              style={{ padding: '24px', maxWidth: '460px', width: '100%', position: 'relative' }}
+              style={{ padding: 'var(--card-pad)', maxWidth: '460px', width: '100%', position: 'relative' }}
               onClick={(e) => e.stopPropagation()}
             >
               <button
@@ -868,7 +868,7 @@ const SellerReturns = () => {
           >
             <div
               className="card"
-              style={{ padding: '24px', maxWidth: '460px', width: '100%', position: 'relative' }}
+              style={{ padding: 'var(--card-pad)', maxWidth: '460px', width: '100%', position: 'relative' }}
               onClick={(e) => e.stopPropagation()}
             >
               <button
@@ -943,7 +943,7 @@ const SellerReturns = () => {
           >
             <div
               className="card"
-              style={{ padding: '24px', maxWidth: '460px', width: '100%', position: 'relative' }}
+              style={{ padding: 'var(--card-pad)', maxWidth: '460px', width: '100%', position: 'relative' }}
               onClick={(e) => e.stopPropagation()}
             >
               <button

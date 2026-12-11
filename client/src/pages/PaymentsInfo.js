@@ -103,7 +103,7 @@ const PaymentsInfo = () => {
               className="payment-grid"
             >
               {paymentMethods.map((method, idx) => (
-                <div key={idx} className="card" style={{ padding: '24px' }}>
+                <div key={idx} className="card" style={{ padding: 'var(--content-pad)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                     <div
                       style={{
@@ -174,7 +174,7 @@ const PaymentsInfo = () => {
 
           <div style={{ marginBottom: '40px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Payment Security</h2>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <div
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}
                 className="security-grid"
@@ -243,7 +243,7 @@ const PaymentsInfo = () => {
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {faqs.map((faq, idx) => (
-                <div key={idx} className="card" style={{ padding: '20px' }}>
+                <div key={idx} className="card" style={{ padding: 'var(--content-pad)' }}>
                   <h4 style={{ fontSize: '15px', fontWeight: 600, marginBottom: '8px' }}>{faq.q}</h4>
                   <p style={{ fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{faq.a}</p>
                 </div>

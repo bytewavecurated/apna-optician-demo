@@ -129,7 +129,12 @@ const Cart = () => {
               <div
                 key={item._id}
                 className="card"
-                style={{ padding: '20px', display: 'flex', gap: '14px', opacity: isSelected(item) ? 1 : 0.55 }}
+                style={{
+                  padding: 'var(--card-pad)',
+                  display: 'flex',
+                  gap: '14px',
+                  opacity: isSelected(item) ? 1 : 0.55,
+                }}
               >
                 <label
                   title="Include this item in the order"
@@ -240,7 +245,7 @@ const Cart = () => {
           </div>
 
           <div>
-            <div className="card receipt-card" style={{ padding: '24px', position: 'sticky', top: '100px' }}>
+            <div className="card receipt-card" style={{ padding: 'var(--card-pad)', position: 'sticky', top: '100px' }}>
               <h3 style={{ fontFamily: 'var(--font-heading)', marginBottom: '20px' }}>Order Summary</h3>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px', fontSize: '14px' }}>
                 <span>Subtotal ({selectedCount} selected)</span>

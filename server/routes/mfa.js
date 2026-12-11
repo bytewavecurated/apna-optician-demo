@@ -19,7 +19,7 @@ import {
   stateKey,
 } from '../services/mfa.js';
 import { signSession } from '../services/session.js';
-import { sendOTP } from '../services/email.js';
+import { sendOTP, sendOtpBounded } from '../services/email.js';
 import { describeOtpDelivery } from '../services/email.js';
 import { genCode, armCode } from '../services/mfa.js';
 import User from '../models/User.js';
@@ -108,7 +108,7 @@ export async function createChallenge(type, doc, via) {
       };
     }
     const email = doc.email || '';
-    const delivery = await sendOTP(email, code, 'step-up');
+    const delivery = await sendOtpBounded(email, code, 'step-up');
     const described = describeOtpDelivery(delivery, { purpose: 'step-up verification' });
     return {
       mfaRequired: true,
@@ -117,6 +117,14 @@ export async function createChallenge(type, doc, via) {
       hint: email ? `${String(email).slice(0, 2)}${'•'.repeat(3)}@${String(email).split('@')[1] || ''}` : '',
       message: described.message || `A verification code was sent to your ${email ? 'email' : 'registered contact'}.`,
       devCode: described.devCode, // development honesty preserved, same as login OTPs
+      /*
+       * Whether the code actually left the building. The caller needs this to
+       * tell "wait for your inbox" apart from "your mailer is broken and this
+       * account can never pass a step-up" - which is a lockout, not a delay.
+       */
+      delivered: described.ok === true,
+      deliveryReason: described.reason || '',
+      deliveryError: described.error || '',
     };
   }
   return { mfaRequired: true, ticket: t, via: 'totp', message: 'Enter the 6-digit code from your authenticator app.' };

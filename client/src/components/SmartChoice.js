@@ -137,7 +137,7 @@ const SmartChoice = () => {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '20px' }}>
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="card" style={{ height: '300px', animation: 'pulse 1.5s infinite' }} />
+              <div key={i} className="card card-flush" style={{ height: '300px', animation: 'pulse 1.5s infinite' }} />
             ))}
           </div>
         </div>

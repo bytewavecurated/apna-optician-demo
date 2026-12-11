@@ -71,7 +71,7 @@ const DeliveryRouteOptimization = () => {
         </div>
 
         {/* Optimize Button */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px', textAlign: 'center' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px', textAlign: 'center' }}>
           <FiTrendingUp size={48} color="var(--primary)" style={{ marginBottom: '16px' }} />
           <h3 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '12px' }}>Optimize Your Delivery Route</h3>
           <p style={{ color: 'var(--text-secondary)', marginBottom: '20px' }}>
@@ -98,7 +98,7 @@ const DeliveryRouteOptimization = () => {
                 marginBottom: '24px',
               }}
             >
-              <div className="card" style={{ padding: '20px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                   <FiTrendingUp size={24} color="var(--primary)" />
                   <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Distance</span>
@@ -106,7 +106,7 @@ const DeliveryRouteOptimization = () => {
                 <div style={{ fontSize: '32px', fontWeight: 700 }}>{routeData.metrics.totalDistance} km</div>
               </div>
 
-              <div className="card" style={{ padding: '20px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                   <FiClock size={24} color="var(--warning)" />
                   <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Time</span>
@@ -116,7 +116,7 @@ const DeliveryRouteOptimization = () => {
                 </div>
               </div>
 
-              <div className="card" style={{ padding: '20px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                   <FiMapPin size={24} color="var(--success)" />
                   <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Deliveries</span>
@@ -124,7 +124,7 @@ const DeliveryRouteOptimization = () => {
                 <div style={{ fontSize: '32px', fontWeight: 700 }}>{routeData.metrics.totalDeliveries}</div>
               </div>
 
-              <div className="card" style={{ padding: '20px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                   <FiDollarSign size={24} color="var(--success)" />
                   <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Est. Earnings</span>
@@ -134,7 +134,7 @@ const DeliveryRouteOptimization = () => {
             </div>
 
             {/* Additional Metrics */}
-            <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
               <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Route Details</h3>
               <div
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}
@@ -161,7 +161,7 @@ const DeliveryRouteOptimization = () => {
             </div>
 
             {/* Optimized Route */}
-            <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
               <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Optimized Route</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 {routeData.optimizedRoute.map((delivery, index) => (
@@ -232,7 +232,7 @@ const DeliveryRouteOptimization = () => {
 
             {/* Recommendations */}
             {routeData.recommendations && routeData.recommendations.length > 0 && (
-              <div className="card" style={{ padding: '20px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)' }}>
                 <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Recommendations</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   {routeData.recommendations.map((rec, index) => (

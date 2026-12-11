@@ -138,7 +138,7 @@ const BlogList = () => {
           {loading ? (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="card skeleton" style={{ height: '320px' }} />
+                <div key={i} className="card card-flush skeleton" style={{ height: '320px' }} />
               ))}
             </div>
           ) : visiblePosts.length === 0 ? (
@@ -168,7 +168,7 @@ const BlogList = () => {
                   <Link
                     key={post._id}
                     to={`/blog/${post.slug}`}
-                    className="card"
+                    className="card card-flush"
                     style={{ overflow: 'hidden', transition: 'box-shadow 0.2s', textDecoration: 'none' }}
                   >
                     <div

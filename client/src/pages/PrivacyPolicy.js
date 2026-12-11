@@ -115,7 +115,7 @@ const PrivacyPolicy = () => {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '32px' }}>
             {sections.map((section, idx) => (
-              <div key={idx} className="card" style={{ padding: '24px' }}>
+              <div key={idx} className="card" style={{ padding: 'var(--content-pad)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
                   <div style={{ color: 'var(--primary)' }}>{section.icon}</div>
                   <h2 style={{ fontSize: '17px', fontWeight: 600 }}>{section.title}</h2>

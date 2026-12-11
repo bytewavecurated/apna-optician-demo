@@ -84,7 +84,7 @@ const ReturnPolicy = () => {
           <div style={{ marginBottom: '40px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Return Conditions</h2>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }} className="conditions-grid">
-              <div className="card" style={{ padding: '24px' }}>
+              <div className="card" style={{ padding: 'var(--content-pad)' }}>
                 <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px', color: 'var(--success)' }}>
                   Eligible for Return
                 </h3>
@@ -99,7 +99,7 @@ const ReturnPolicy = () => {
                     ))}
                 </div>
               </div>
-              <div className="card" style={{ padding: '24px' }}>
+              <div className="card" style={{ padding: 'var(--content-pad)' }}>
                 <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px', color: 'var(--danger)' }}>
                   Not Eligible for Return
                 </h3>
@@ -152,7 +152,7 @@ const ReturnPolicy = () => {
 
           <div style={{ marginBottom: '40px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Refund Process</h2>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <div
                 style={{
                   display: 'flex',
@@ -213,7 +213,7 @@ const ReturnPolicy = () => {
 
           <div style={{ marginBottom: '32px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Exchange Policy</h2>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <div
                 style={{
                   display: 'flex',

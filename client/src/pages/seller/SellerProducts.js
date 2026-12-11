@@ -332,7 +332,7 @@ const SellerProducts = () => {
               </button>
             </div>
 
-            <div className="card" style={{ padding: '16px', marginBottom: '20px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
                 <FiFilter size={16} style={{ color: 'var(--primary)' }} />
                 <span style={{ fontSize: '14px', fontWeight: 600 }}>Filters</span>
@@ -433,7 +433,7 @@ const SellerProducts = () => {
             </div>
 
             {showForm && (
-              <div className="card" style={{ padding: '24px', marginBottom: '24px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
                 <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px' }}>
                   {editingProduct ? 'Edit Product' : 'Add New Product'}
                 </h3>
@@ -890,7 +890,7 @@ const SellerProducts = () => {
               >
                 <div
                   className="card"
-                  style={{ padding: '24px', maxWidth: '440px', width: '100%', position: 'relative' }}
+                  style={{ padding: 'var(--card-pad)', maxWidth: '440px', width: '100%', position: 'relative' }}
                 >
                   <button
                     onClick={() => setShowOfferModal(false)}

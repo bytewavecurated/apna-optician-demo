@@ -119,7 +119,7 @@ const StaffManagement = () => {
             </button>
           </div>
           {showForm && (
-            <div className="card" style={{ padding: '24px', marginBottom: '20px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '20px' }}>
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px' }}>Add New Staff</h3>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                 <div className="input-group">

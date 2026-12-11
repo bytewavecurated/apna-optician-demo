@@ -31,7 +31,7 @@ const SellerProfile = () => {
           <div className="container page-wrapper">
             <h1 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '24px' }}>Seller Profile</h1>
             <div style={{ maxWidth: '700px' }}>
-              <div className="card" style={{ padding: '24px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)' }}>
                 <div
                   style={{
                     display: 'flex',

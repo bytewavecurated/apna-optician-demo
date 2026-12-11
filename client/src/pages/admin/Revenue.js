@@ -159,7 +159,7 @@ const Revenue = () => {
                     bg: 'var(--brand-tint)',
                   },
                 ].map((card) => (
-                  <div key={card.label} className="card" style={{ padding: '20px' }}>
+                  <div key={card.label} className="card" style={{ padding: 'var(--card-pad)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                       <div>
                         <p style={{ fontSize: '13px', color: 'var(--text-light)', marginBottom: '4px' }}>
@@ -187,7 +187,7 @@ const Revenue = () => {
                 ))}
               </div>
               {revenue?.monthlyBreakdown?.length > 0 && (
-                <div className="card" style={{ padding: '20px' }}>
+                <div className="card" style={{ padding: 'var(--card-pad)' }}>
                   <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px' }}>Monthly Breakdown</h3>
                   <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                     <thead>

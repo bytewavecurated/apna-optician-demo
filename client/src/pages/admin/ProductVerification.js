@@ -115,21 +115,21 @@ const ProductVerification = () => {
               marginBottom: '24px',
             }}
           >
-            <div className="card" style={{ padding: '20px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '8px' }}>Pending</div>
               <div style={{ fontSize: '32px', fontWeight: 700, color: 'var(--warning)' }}>{stats.pending}</div>
             </div>
-            <div className="card" style={{ padding: '20px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '8px' }}>Verified</div>
               <div style={{ fontSize: '32px', fontWeight: 700, color: 'var(--success)' }}>{stats.verified}</div>
             </div>
-            <div className="card" style={{ padding: '20px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
                 Needs Correction
               </div>
               <div style={{ fontSize: '32px', fontWeight: 700, color: 'var(--danger)' }}>{stats.data_incorrect}</div>
             </div>
-            <div className="card" style={{ padding: '20px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '8px' }}>
                 Total Products
               </div>
@@ -139,7 +139,7 @@ const ProductVerification = () => {
         )}
 
         {/* Filters */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
             <div style={{ flex: 1, minWidth: '200px' }}>
               <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginBottom: '8px' }}>
@@ -283,7 +283,7 @@ const ProductVerification = () => {
               zIndex: 1000,
             }}
           >
-            <div className="card" style={{ padding: '24px', maxWidth: '500px', width: '90%' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', maxWidth: '500px', width: '90%' }}>
               <h3 style={{ fontFamily: 'var(--font-heading)', marginBottom: '16px' }}>Verify Product</h3>
               <p style={{ marginBottom: '16px' }}>Are you sure you want to verify "{selectedProduct.title}"?</p>
               <div className="input-group">
@@ -330,7 +330,7 @@ const ProductVerification = () => {
               zIndex: 1000,
             }}
           >
-            <div className="card" style={{ padding: '24px', maxWidth: '500px', width: '90%' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', maxWidth: '500px', width: '90%' }}>
               <h3 style={{ fontFamily: 'var(--font-heading)', marginBottom: '16px' }}>Reject Product</h3>
               <p style={{ marginBottom: '16px' }}>Please provide a reason for rejecting "{selectedProduct.title}":</p>
               <div className="input-group">

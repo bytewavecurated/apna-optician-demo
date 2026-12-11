@@ -26,13 +26,25 @@ const mount = () =>
 describe('HeroCarousel render contract', () => {
   beforeEach(() => banners.getActive.mockReset());
 
-  it('shows labelled sample creatives when no campaign exists (this used to CRASH)', async () => {
+  /*
+   * The fallback is four PHOTOGRAPHS with no caption of ours (owner: "we'll add
+   * our own images with text in them"), each linking to a real page. This used
+   * to assert three labelled SVG placeholders; the shape of the contract is the
+   * same - the strip must render something watchable with an empty banner board
+   * - so it is asserted against the new creatives rather than deleted.
+   */
+  it('shows photo creatives with no overlay when no campaign exists (this used to CRASH)', async () => {
     banners.getActive.mockResolvedValue({ data: { success: true, banners: [] } });
     mount();
     const strip = await waitFor(() => screen.getByRole('region', { name: 'Featured' }));
     const links = strip.querySelectorAll('a');
-    expect(links).toHaveLength(3);
-    expect(links[0]).toHaveAttribute('href', '/products');
+    expect(links).toHaveLength(4);
+    expect(links[0]).toHaveAttribute('href', '/category/sunglasses');
+    const sources = [...strip.querySelectorAll('img')].map((img) => img.getAttribute('src') || '');
+    expect(sources).toHaveLength(4);
+    sources.forEach((src) => expect(src.startsWith('https://images.unsplash.com/')).toBe(true));
+    // no caption text: the artwork carries the words
+    expect(strip.textContent.trim()).toBe('');
   });
 
   it('survives API junk (missing fields, null entries) without throwing', async () => {

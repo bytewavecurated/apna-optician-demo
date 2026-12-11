@@ -83,7 +83,7 @@ const TermsOfUse = () => {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '32px' }}>
             {sections.map((section, idx) => (
-              <div key={idx} className="card" style={{ padding: '24px' }}>
+              <div key={idx} className="card" style={{ padding: 'var(--content-pad)' }}>
                 <h2 style={{ fontSize: '17px', fontWeight: 600, marginBottom: '12px', color: 'var(--text-primary)' }}>
                   {section.title}
                 </h2>
@@ -92,7 +92,10 @@ const TermsOfUse = () => {
             ))}
           </div>
 
-          <div className="card" style={{ padding: '24px', background: 'var(--primary-light)', marginBottom: '32px' }}>
+          <div
+            className="card"
+            style={{ padding: 'var(--content-pad)', background: 'var(--primary-light)', marginBottom: '32px' }}
+          >
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
               <FiGlobe style={{ color: 'var(--primary)', flexShrink: 0, marginTop: '2px' }} />
               <div>

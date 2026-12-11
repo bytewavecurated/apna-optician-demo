@@ -138,7 +138,7 @@ const Commissions = () => {
               marginBottom: '24px',
             }}
           >
-            <div className="card" style={{ padding: '20px', borderLeft: '4px solid var(--brand)' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', borderLeft: '4px solid var(--brand)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 8px 0' }}>
@@ -151,7 +151,7 @@ const Commissions = () => {
                 <FiDollarSign size={32} style={{ color: 'var(--brand)', opacity: 0.3 }} />
               </div>
             </div>
-            <div className="card" style={{ padding: '20px', borderLeft: '4px solid var(--warning)' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', borderLeft: '4px solid var(--warning)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 8px 0' }}>Total Orders</p>
@@ -162,7 +162,7 @@ const Commissions = () => {
                 <FiPackage size={32} style={{ color: 'var(--warning)', opacity: 0.3 }} />
               </div>
             </div>
-            <div className="card" style={{ padding: '20px', borderLeft: '4px solid #26a541' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', borderLeft: '4px solid #26a541' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 8px 0' }}>
@@ -175,7 +175,7 @@ const Commissions = () => {
                 <FiTrendingUp size={32} style={{ color: 'var(--success)', opacity: 0.3 }} />
               </div>
             </div>
-            <div className="card" style={{ padding: '20px', borderLeft: '4px solid #ff6161' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', borderLeft: '4px solid #ff6161' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: '0 0 8px 0' }}>

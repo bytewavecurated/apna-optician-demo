@@ -75,7 +75,7 @@ const SellerReturnAnalytics = () => {
         </div>
 
         {/* Date Range Filter */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <div style={{ display: 'flex', gap: '16px', alignItems: 'end', flexWrap: 'wrap' }}>
             <div>
               <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginBottom: '8px' }}>
@@ -114,7 +114,7 @@ const SellerReturnAnalytics = () => {
             marginBottom: '24px',
           }}
         >
-          <div className="card" style={{ padding: '20px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
               <FiPackage size={24} color="var(--primary)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Returns</span>
@@ -124,7 +124,7 @@ const SellerReturnAnalytics = () => {
             </div>
           </div>
 
-          <div className="card" style={{ padding: '20px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
               <FiTrendingUp size={24} color="var(--warning)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Return Rate</span>
@@ -134,7 +134,7 @@ const SellerReturnAnalytics = () => {
             </div>
           </div>
 
-          <div className="card" style={{ padding: '20px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
               <FiDollarSign size={24} color="var(--success)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Refunded</span>
@@ -144,7 +144,7 @@ const SellerReturnAnalytics = () => {
             </div>
           </div>
 
-          <div className="card" style={{ padding: '20px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
               <FiAlertTriangle size={24} color="var(--danger)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Pending Refunds</span>
@@ -156,7 +156,7 @@ const SellerReturnAnalytics = () => {
         </div>
 
         {/* Status Distribution */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Return Status Distribution</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px' }}>
             {Object.entries(statusDistribution).map(([status, count]) => (
@@ -179,7 +179,7 @@ const SellerReturnAnalytics = () => {
         </div>
 
         {/* Top Return Reasons */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Top Return Reasons</h3>
           {topReasons.length === 0 ? (
             <p style={{ color: 'var(--text-secondary)', textAlign: 'center', padding: '20px' }}>
@@ -211,7 +211,7 @@ const SellerReturnAnalytics = () => {
         </div>
 
         {/* Category-wise Return Rates */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Category-wise Return Rates</h3>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -247,7 +247,7 @@ const SellerReturnAnalytics = () => {
         </div>
 
         {/* Top Return Products */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Top Return Products</h3>
           {topReturnProducts.length === 0 ? (
             <p style={{ color: 'var(--text-secondary)', textAlign: 'center', padding: '20px' }}>
@@ -291,7 +291,7 @@ const SellerReturnAnalytics = () => {
         </div>
 
         {/* Return Trend */}
-        <div className="card" style={{ padding: '20px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Return Trend (Last 30 Days)</h3>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>

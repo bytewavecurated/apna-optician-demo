@@ -103,27 +103,39 @@ export default function HeroCarousel() {
    * previous doctrine; the owner has overridden it for visibility during
    * setup — audit rules updated to match this exact contract.
    */
+  /*
+   * Fallback creatives, used only when the Banner board is empty.
+   *
+   * They are PHOTOGRAPHS with no text of any kind: the campaign copy belongs in
+   * the artwork the owner uploads, and an overlay we invented on top of a photo
+   * would double up on whatever the image already says. Each one links to a real
+   * page, and the same four are seeded as Banner rows so the admin console can
+   * edit or delete them like any other campaign.
+   */
   const SAMPLE_SLIDES = [
     {
-      key: 'sample-frames',
-      img: '/assets/hero/placeholder-frames.svg',
-      alt: 'Sample creative — frames',
+      key: 'sample-round',
+      img: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1600&q=80',
+      alt: 'Round gold-framed sunglasses',
+      href: '/category/sunglasses',
+    },
+    {
+      key: 'sample-tortoise',
+      img: 'https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=1600&q=80',
+      alt: 'Tortoiseshell eyeglasses on a book',
+      href: '/category/eyeglasses',
+    },
+    {
+      key: 'sample-wayfarer',
+      img: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=1600&q=80',
+      alt: 'Black wayfarer sunglasses',
+      href: '/category/sunglasses',
+    },
+    {
+      key: 'sample-beach',
+      img: 'https://images.unsplash.com/photo-1473496169904-658ba7c44d8a?auto=format&fit=crop&w=1600&q=80',
+      alt: 'Sunglasses on a sandy beach',
       href: '/products',
-      caption: 'Sample creative',
-    },
-    {
-      key: 'sample-lenses',
-      img: '/assets/hero/placeholder-lenses.svg',
-      alt: 'Sample creative — lenses',
-      href: '/prescription',
-      caption: 'Sample creative',
-    },
-    {
-      key: 'sample-care',
-      img: '/assets/hero/placeholder-care.svg',
-      alt: 'Sample creative — care',
-      href: '/help',
-      caption: 'Sample creative',
     },
   ];
   /*
@@ -138,7 +150,7 @@ export default function HeroCarousel() {
     : SAMPLE_SLIDES.map((x) => ({
         kind: 'sample',
         key: x.key,
-        data: { title: x.caption, linkUrl: x.href, image: x.img, alt: x.alt },
+        data: { linkUrl: x.href, image: x.img, alt: x.alt },
       }));
 
   const cards = perView === 1 ? 1 : Math.min(3, slides.length);

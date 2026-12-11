@@ -66,7 +66,7 @@ const AdminReturnAnalytics = () => {
         </div>
 
         {/* Date Range Filter */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <div style={{ display: 'flex', gap: '16px', alignItems: 'end', flexWrap: 'wrap' }}>
             <div>
               <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginBottom: '8px' }}>
@@ -105,7 +105,7 @@ const AdminReturnAnalytics = () => {
             marginBottom: '24px',
           }}
         >
-          <div className="card" style={{ padding: '20px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
               <FiPackage size={24} color="var(--primary)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Returns</span>
@@ -115,7 +115,7 @@ const AdminReturnAnalytics = () => {
             </div>
           </div>
 
-          <div className="card" style={{ padding: '20px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
               <FiTrendingUp size={24} color="var(--warning)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Overall Return Rate</span>
@@ -125,7 +125,7 @@ const AdminReturnAnalytics = () => {
             </div>
           </div>
 
-          <div className="card" style={{ padding: '20px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
               <FiDollarSign size={24} color="var(--success)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Refunded</span>
@@ -137,7 +137,7 @@ const AdminReturnAnalytics = () => {
         </div>
 
         {/* Seller-wise Analytics */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Seller-wise Return Analytics</h3>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -175,7 +175,7 @@ const AdminReturnAnalytics = () => {
         </div>
 
         {/* State-wise Analytics */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>State-wise Return Analytics</h3>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -211,7 +211,7 @@ const AdminReturnAnalytics = () => {
         </div>
 
         {/* Reason Distribution */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Return Reason Distribution</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {reasonDistribution.slice(0, 8).map((item, index) => (
@@ -237,7 +237,7 @@ const AdminReturnAnalytics = () => {
         </div>
 
         {/* Status Distribution */}
-        <div className="card" style={{ padding: '20px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Return Status Distribution</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px' }}>
             {Object.entries(statusDistribution).map(([status, count]) => (

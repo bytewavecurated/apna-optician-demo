@@ -66,7 +66,7 @@ const ReportInfringement = () => {
                 </h2>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   {guidelines.map((item, idx) => (
-                    <div key={idx} className="card" style={{ padding: '16px' }}>
+                    <div key={idx} className="card" style={{ padding: 'var(--content-pad)' }}>
                       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
                         <FiAlertTriangle style={{ color: 'var(--warning)', flexShrink: 0, marginTop: '2px' }} />
                         <div>
@@ -81,7 +81,7 @@ const ReportInfringement = () => {
                 </div>
               </div>
 
-              <div className="card" style={{ padding: '20px', background: 'var(--primary-light)' }}>
+              <div className="card" style={{ padding: 'var(--content-pad)', background: 'var(--primary-light)' }}>
                 <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '8px' }}>Need Help?</h3>
                 <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '12px' }}>
                   If you're unsure whether your case qualifies as IP infringement, contact our legal team for guidance.
@@ -98,7 +98,7 @@ const ReportInfringement = () => {
               </div>
             </div>
 
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '20px' }}>Report Form</h2>
               <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div className="input-group">

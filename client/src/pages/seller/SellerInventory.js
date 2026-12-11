@@ -289,25 +289,25 @@ const SellerInventory = () => {
             className="inv-summary-grid"
             style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '20px' }}
           >
-            <div className="card" style={{ padding: '20px', textAlign: 'center' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', textAlign: 'center' }}>
               <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--primary)' }}>{stats.totalProducts}</div>
               <div style={{ fontSize: '13px', color: 'var(--text-light)', marginTop: '4px' }}>Total Products</div>
             </div>
-            <div className="card" style={{ padding: '20px', textAlign: 'center' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', textAlign: 'center' }}>
               <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--primary)' }}>{stats.totalStock}</div>
               <div style={{ fontSize: '13px', color: 'var(--text-light)', marginTop: '4px' }}>Total Stock</div>
             </div>
-            <div className="card" style={{ padding: '20px', textAlign: 'center' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', textAlign: 'center' }}>
               <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--warning)' }}>{stats.lowStock}</div>
               <div style={{ fontSize: '13px', color: 'var(--text-light)', marginTop: '4px' }}>Low Stock Items</div>
             </div>
-            <div className="card" style={{ padding: '20px', textAlign: 'center' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', textAlign: 'center' }}>
               <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--danger)' }}>{stats.outOfStock}</div>
               <div style={{ fontSize: '13px', color: 'var(--text-light)', marginTop: '4px' }}>Out of Stock</div>
             </div>
           </div>
 
-          <div className="card" style={{ padding: '16px', marginBottom: '20px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '20px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
               <FiFilter size={16} style={{ color: 'var(--primary)' }} />
               <span style={{ fontSize: '14px', fontWeight: 600 }}>Filters</span>
@@ -682,7 +682,7 @@ const SellerInventory = () => {
         >
           <div
             className="card inv-modal-content"
-            style={{ padding: '24px', maxWidth: '520px', width: '100%', position: 'relative' }}
+            style={{ padding: 'var(--card-pad)', maxWidth: '520px', width: '100%', position: 'relative' }}
           >
             <button
               onClick={() => setShowVariantModal(false)}
@@ -801,7 +801,10 @@ const SellerInventory = () => {
             padding: '16px',
           }}
         >
-          <div className="card" style={{ padding: '24px', maxWidth: '400px', width: '100%', position: 'relative' }}>
+          <div
+            className="card"
+            style={{ padding: 'var(--card-pad)', maxWidth: '400px', width: '100%', position: 'relative' }}
+          >
             <button
               onClick={() => setShowBulkUpdate(false)}
               style={{

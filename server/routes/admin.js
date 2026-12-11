@@ -2,6 +2,7 @@ import express from 'express';
 import { validateBrandListOwnership, clashMessage } from '../services/brandOwnership.js';
 import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
+import AuthEvent from '../models/AuthEvent.js';
 import Seller from '../models/Seller.js';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
@@ -1864,5 +1865,60 @@ router.get('/cash-reconciliation', verifyToken, verifyAdmin, async (req, res) =>
     }
   });
 }
+
+/*
+ * Sign-in audit, for the console.
+ *
+ * Every attempt the authAudit middleware recorded, newest first, with the four
+ * filters an operator actually uses during an incident: which console, did it
+ * work, what was attempted, and a search over the address. The summary counts
+ * ride along so the page does not have to make four round trips to draw its
+ * header cards.
+ */
+router.get('/auth-events', verifyToken, verifyAdmin, async (req, res) => {
+  try {
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
+    const filter = {};
+
+    if (req.query.role) filter.role = String(req.query.role);
+    if (req.query.outcome) filter.outcome = String(req.query.outcome);
+    if (req.query.action) filter.action = String(req.query.action);
+    if (req.query.search) {
+      filter.email = new RegExp(String(req.query.search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    }
+    if (req.query.from || req.query.to) {
+      filter.at = {};
+      if (req.query.from) filter.at.$gte = new Date(String(req.query.from));
+      if (req.query.to) filter.at.$lte = new Date(String(req.query.to));
+    }
+
+    const [events, total, byRole, byOutcome, last24h] = await Promise.all([
+      AuthEvent.find(filter)
+        .sort({ at: -1 })
+        .limit(limit)
+        .skip((page - 1) * limit)
+        .lean(),
+      AuthEvent.countDocuments(filter),
+      AuthEvent.aggregate([{ $group: { _id: '$role', n: { $sum: 1 } } }, { $sort: { n: -1 } }]),
+      AuthEvent.aggregate([{ $group: { _id: '$outcome', n: { $sum: 1 } } }, { $sort: { n: -1 } }]),
+      AuthEvent.countDocuments({ at: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } }),
+    ]);
+
+    res.json({
+      success: true,
+      events,
+      pagination: { total, page, limit, pages: Math.max(1, Math.ceil(total / limit)) },
+      summary: {
+        byRole: byRole.map((r) => ({ role: r._id, count: r.n })),
+        byOutcome: byOutcome.map((o) => ({ outcome: o._id, count: o.n })),
+        last24h,
+      },
+    });
+  } catch (error) {
+    console.error('Auth events error:', error);
+    res.status(500).json({ success: false, message: 'Could not read the sign-in audit.' });
+  }
+});
 
 export default router;

@@ -70,7 +70,7 @@ const ExecutiveDashboard = () => {
               marginBottom: '32px',
             }}
           >
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                 <div style={{ padding: '12px', background: 'var(--primary-light)', borderRadius: 'var(--radius-md)' }}>
                   <FiPackage size={24} color="var(--primary)" />
@@ -84,7 +84,7 @@ const ExecutiveDashboard = () => {
               </div>
             </div>
 
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                 <div
                   style={{
@@ -104,7 +104,7 @@ const ExecutiveDashboard = () => {
               </div>
             </div>
 
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                 <div
                   style={{
@@ -124,7 +124,7 @@ const ExecutiveDashboard = () => {
               </div>
             </div>
 
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                 <div
                   style={{
@@ -146,7 +146,7 @@ const ExecutiveDashboard = () => {
           </div>
 
           {/* Quick Actions */}
-          <div className="card" style={{ padding: '24px', marginBottom: '32px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '32px' }}>
             <h2 style={{ fontFamily: 'var(--font-heading)', marginBottom: '16px' }}>Quick Actions</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
               <Link to="/executive/deliveries" className="btn btn-primary">
@@ -165,7 +165,7 @@ const ExecutiveDashboard = () => {
           </div>
 
           {/* Recent Deliveries */}
-          <div className="card" style={{ padding: '24px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <h2 style={{ fontFamily: 'var(--font-heading)', marginBottom: '16px' }}>Recent Deliveries</h2>
             {deliveries.length === 0 ? (
               <p style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '40px' }}>

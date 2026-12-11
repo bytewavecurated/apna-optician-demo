@@ -73,7 +73,7 @@ const Security = () => {
               className="security-grid"
             >
               {securityFeatures.map((feature, idx) => (
-                <div key={idx} className="card" style={{ padding: '24px' }}>
+                <div key={idx} className="card" style={{ padding: 'var(--content-pad)' }}>
                   <div
                     style={{
                       width: '48px',
@@ -98,7 +98,7 @@ const Security = () => {
 
           <div style={{ marginBottom: '40px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Secure Payment Processing</h2>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <div
                 style={{
                   display: 'flex',
@@ -149,7 +149,7 @@ const Security = () => {
 
           <div style={{ marginBottom: '40px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Privacy Practices Overview</h2>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <div
                 style={{
                   display: 'flex',
@@ -175,7 +175,7 @@ const Security = () => {
 
           <div style={{ marginBottom: '32px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>How We Protect Your Data</h2>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <div
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}
                 className="protection-grid"

@@ -84,7 +84,7 @@ const SellerInventoryAnalytics = () => {
         </div>
 
         {/* Date Range Filter */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <div style={{ display: 'flex', gap: '16px', alignItems: 'end', flexWrap: 'wrap' }}>
             <div>
               <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginBottom: '8px' }}>
@@ -123,7 +123,7 @@ const SellerInventoryAnalytics = () => {
             marginBottom: '24px',
           }}
         >
-          <div className="card" style={{ padding: '20px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
               <FiPackage size={24} color="var(--primary)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Products</span>
@@ -133,7 +133,7 @@ const SellerInventoryAnalytics = () => {
             </div>
           </div>
 
-          <div className="card" style={{ padding: '20px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
               <FiBarChart2 size={24} color="var(--primary)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Stock</span>
@@ -143,7 +143,7 @@ const SellerInventoryAnalytics = () => {
             </div>
           </div>
 
-          <div className="card" style={{ padding: '20px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
               <FiTrendingUp size={24} color="var(--success)" />
               <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Stock Value</span>
@@ -154,7 +154,7 @@ const SellerInventoryAnalytics = () => {
           </div>
 
           {healthScore && (
-            <div className="card" style={{ padding: '20px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                 <FiCheckCircle
                   size={24}
@@ -184,7 +184,7 @@ const SellerInventoryAnalytics = () => {
             marginBottom: '24px',
           }}
         >
-          <div className="card" style={{ padding: '20px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Stock Distribution</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -208,7 +208,7 @@ const SellerInventoryAnalytics = () => {
             </div>
           </div>
 
-          <div className="card" style={{ padding: '20px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Category Distribution</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {Object.entries(categoryDistribution)
@@ -235,7 +235,7 @@ const SellerInventoryAnalytics = () => {
             marginBottom: '24px',
           }}
         >
-          <div className="card" style={{ padding: '20px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px', color: 'var(--success)' }}>
               <FiTrendingUp style={{ marginRight: '8px' }} />
               Fast Moving Items
@@ -261,7 +261,7 @@ const SellerInventoryAnalytics = () => {
             )}
           </div>
 
-          <div className="card" style={{ padding: '20px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px', color: 'var(--warning)' }}>
               <FiAlertTriangle style={{ marginRight: '8px' }} />
               Slow Moving Items
@@ -290,7 +290,7 @@ const SellerInventoryAnalytics = () => {
 
         {/* Dead Stock */}
         {deadStock.length > 0 && (
-          <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+          <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px', color: 'var(--danger)' }}>
               <FiXCircle style={{ marginRight: '8px' }} />
               Dead Stock (No Sales)
@@ -312,7 +312,7 @@ const SellerInventoryAnalytics = () => {
         )}
 
         {/* Stock Trend */}
-        <div className="card" style={{ padding: '20px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Stock Trend (Last 30 Days)</h3>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>

@@ -1,6 +1,7 @@
 import rateLimit from 'express-rate-limit';
 import { recordSecurityEvent } from '../services/securityEvents.js';
 import { ipKeyGenerator } from 'express-rate-limit';
+import { AUTH_WINDOW_MINUTES, AUTH_WINDOW_MAX, OTP_WINDOW_MINUTES, OTP_WINDOW_MAX } from '../config/authPolicy.js';
 /*
  * A custom express-rate-limit handler REPLACES the default one - including its
  * "only count failures" behaviour. The site-wide philosophy for the auth doors is
@@ -106,13 +107,13 @@ export function redisLimiterStore() {
 }
 
 export const authLimiter = rateLimit({
-  windowMs: 5 * 60 * 1000,
-  max: 10,
+  windowMs: AUTH_WINDOW_MINUTES * 60 * 1000,
+  max: AUTH_WINDOW_MAX,
   store: redisLimiterStore(),
   keyGenerator: identifyAttempt,
   message: {
     success: false,
-    message: 'Too many sign-in attempts. Please try again in a few minutes.',
+    message: `Too many sign-in attempts. Please try again in ${AUTH_WINDOW_MINUTES} minutes.`,
   },
   standardHeaders: true,
   legacyHeaders: false,
@@ -150,7 +151,7 @@ export const otpLimiter = rateLimit({
   keyGenerator: identifyAttempt,
   message: {
     success: false,
-    message: 'Too many OTP requests. Please try again after 5 minutes.',
+    message: `Too many OTP requests. Please try again after ${OTP_WINDOW_MINUTES} minutes.`,
   },
   standardHeaders: true,
   legacyHeaders: false,

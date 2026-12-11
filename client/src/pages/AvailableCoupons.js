@@ -45,7 +45,7 @@ const AvailableCoupons = () => {
           {loading ? (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="card skeleton" style={{ height: '150px' }} />
+                <div key={i} className="card card-flush skeleton" style={{ height: '150px' }} />
               ))}
             </div>
           ) : couponList.length === 0 ? (
@@ -61,7 +61,7 @@ const AvailableCoupons = () => {
                   key={coupon._id}
                   className="card"
                   style={{
-                    padding: '20px',
+                    padding: 'var(--card-pad)',
                     borderLeft: '4px solid var(--primary)',
                     position: 'relative',
                     overflow: 'hidden',

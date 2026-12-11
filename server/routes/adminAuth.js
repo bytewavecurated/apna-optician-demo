@@ -6,7 +6,7 @@ import { signSession, logoutHandler } from '../services/session.js';
 import jwt from 'jsonwebtoken';
 import otpGenerator from 'otp-generator';
 import User from '../models/User.js';
-import { describeOtpDelivery, sendOTP } from '../services/email.js';
+import { describeOtpDelivery, sendOTP, sendOtpBounded } from '../services/email.js';
 import { otpBypassAllowed } from '../config/authMode.js';
 import { consoleSecondFactor } from '../services/consoleGuard.js';
 import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES } from '../config/authPolicy.js';
@@ -71,15 +71,25 @@ router.post('/login', authLimiter, async (req, res) => {
       // Increment failed login attempts
       admin.failedLoginAttempts = (admin.failedLoginAttempts || 0) + 1;
 
-      // Lock account after 2 failed attempts for 5 minutes (admin specific)
-      if (admin.failedLoginAttempts >= 2) {
+      /*
+       * The threshold is the CONFIGURED one, not a private 2.
+       *
+       * An admin console that locks after two attempts while every other
+       * console uses LOGIN_LOCK_ATTEMPTS (5 by default here) is a rule nobody
+       * can predict from the env file - and the message then claimed "5
+       * minutes" for a lock that ran for LOGIN_LOCK_MINUTES (15). Both halves
+       * were wrong in the same block.
+       */
+      if (admin.failedLoginAttempts >= LOGIN_LOCK_ATTEMPTS) {
         admin.lockUntil = new Date(Date.now() + LOGIN_LOCK_MINUTES * 60 * 1000);
         admin.failedLoginAttempts = 0; // Reset after locking
         await admin.save();
 
         return res.status(423).json({
           success: false,
-          message: 'Too many failed attempts. Account locked for 5 minutes.',
+          message:
+            `Too many failed attempts. Account locked for ${LOGIN_LOCK_MINUTES} ` +
+            `minute${LOGIN_LOCK_MINUTES === 1 ? '' : 's'}.`,
           locked: true,
           lockUntil: admin.lockUntil,
         });
@@ -143,20 +153,28 @@ router.post('/login', authLimiter, async (req, res) => {
       await admin.save();
 
       // Send OTP to email
-      const delivery = describeOtpDelivery(await sendOTP(admin.email, otp, 'login'), { purpose: 'admin sign-in' });
+      const delivery = describeOtpDelivery(await sendOtpBounded(admin.email, otp, 'login'), {
+        purpose: 'admin sign-in',
+      });
       if (!delivery.ok) {
         /*
-         * Mail-less production box, bootstrap account, no authenticator yet.
-         * consoleGuard already documents and audits a break-glass for exactly
-         * this account ("a step-up on a machine where NO mail transport is
-         * configured would strand even the platform's own founder"). The
-         * sign-in OTP branch had no such door, so the founder could be locked
-         * out of a correctly-configured deployment by a missing SMTP host.
-         * It is narrow on purpose: bootstrap address only, no TOTP enrolled,
-         * smtp-unconfigured only, and every use writes a SecurityAudit row.
+         * A mailer that cannot deliver, on a platform-provisioned account.
+         *
+         * This used to fire only for `smtp-unconfigured` on the ADMIN_EMAIL
+         * address. Both halves were too narrow: a transport that is CONFIGURED
+         * and failing (wrong credentials, blocked port, dead relay) strands the
+         * owner just as completely, and the first administrator the app creates
+         * from BOOTSTRAP_ADMIN_EMAIL is equally the platform's own account.
+         * Same door consoleGuard uses for step-up, same audit trail.
          */
-        const bootstrap = String(process.env.ADMIN_EMAIL || 'admin@apnaoptician.in').toLowerCase();
-        if (delivery.reason === 'smtp-unconfigured' && String(admin.email || '').toLowerCase() === bootstrap) {
+        const owners = [
+          String(process.env.ADMIN_EMAIL || 'admin@apnaoptician.in'),
+          String(process.env.BOOTSTRAP_ADMIN_EMAIL || ''),
+        ]
+          .map((e) => e.trim().toLowerCase())
+          .filter(Boolean);
+        const { stepUpBreakGlassAllowed } = await import('../config/authMode.js');
+        if (stepUpBreakGlassAllowed() && owners.includes(String(admin.email || '').toLowerCase())) {
           const factor = await consoleSecondFactor('admin', admin);
           if (!factor.allow) return res.json({ success: true, ...factor.challenge });
           const token = generateAdminToken(admin._id);
@@ -165,7 +183,9 @@ router.post('/login', authLimiter, async (req, res) => {
           await admin.save();
           return res.json({
             success: true,
-            message: 'Signed in with the bootstrap break-glass (no mail transport on this server).',
+            message:
+              'Signed in with the break-glass: this server could not deliver the sign-in code. ' +
+              `Fix the mail transport (${delivery.error || delivery.reason}) or enroll TOTP.`,
             token,
             admin: admin.toJSON(),
             breakGlass: true,
@@ -183,8 +203,12 @@ router.post('/login', authLimiter, async (req, res) => {
       });
     }
   } catch (error) {
-    console.error('Admin login error:', error);
-    res.status(500).json({ success: false, message: 'Server error during login.', error: error.message });
+    /* `String(error)` and the stack, because a non-Error throw has no .message
+       and the response then carried no diagnosis at all. */
+    console.error('Admin login error:', error?.stack || error);
+    res
+      .status(500)
+      .json({ success: false, message: 'Server error during login.', error: String(error?.message || error) });
   }
 });
 

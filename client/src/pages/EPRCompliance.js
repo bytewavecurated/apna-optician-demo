@@ -46,7 +46,7 @@ const EPRCompliance = () => {
 
           <div style={{ marginBottom: '40px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>EPR Registration Details</h2>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }} className="epr-grid">
                 {[
                   { label: 'EPR Registration Number (Plastic)', value: 'EPR-PW-2023-KA-04567' },
@@ -106,7 +106,7 @@ const EPRCompliance = () => {
                   desc: 'We exceed the annual plastic waste collection targets set by CPCB. In FY 2025-26, we collected and recycled 125% of our target plastic waste volume.',
                 },
               ].map((item, idx) => (
-                <div key={idx} className="card" style={{ padding: '24px' }}>
+                <div key={idx} className="card" style={{ padding: 'var(--content-pad)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                     <div
                       style={{
@@ -133,7 +133,7 @@ const EPRCompliance = () => {
 
           <div style={{ marginBottom: '40px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '20px' }}>Recycling Information</h2>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <div
                 style={{
                   display: 'flex',
@@ -184,7 +184,7 @@ const EPRCompliance = () => {
           </div>
 
           <div style={{ marginBottom: '32px' }}>
-            <div className="card" style={{ padding: '24px' }}>
+            <div className="card" style={{ padding: 'var(--content-pad)' }}>
               <h2 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '16px' }}>Compliance Documents</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {[
@@ -216,7 +216,7 @@ const EPRCompliance = () => {
             </div>
           </div>
 
-          <div className="card" style={{ padding: '24px', background: 'var(--primary-light)' }}>
+          <div className="card" style={{ padding: 'var(--content-pad)', background: 'var(--primary-light)' }}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
               <FiAlertTriangle style={{ color: 'var(--primary)', flexShrink: 0, marginTop: '2px' }} />
               <div>

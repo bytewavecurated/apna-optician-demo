@@ -102,15 +102,9 @@ check(
 
 /* 5 · env docs safe defaults */
 const ex = read('server', '.env.example') || '';
-/*
- * DEMO REPO. The production template must ship the bypass OFF; this clone is
- * the opposite by design - it is the no-second-factor sandbox. What still has
- * to be true is that the switch is explicit and documented, so nobody mistakes
- * this template for a production one.
- */
 check(
-  '.env.example states its second-factor posture explicitly',
-  /DEMO_MODE=true/.test(ex) && /AUTH_OTP_BYPASS=true/.test(ex)
+  '.env.example no longer ships OTP bypass enabled',
+  /AUTH_OTP_BYPASS=false/.test(ex) && !/AUTH_OTP_BYPASS=true/.test(ex)
 );
 check(
   '.env.example documents the new knobs',

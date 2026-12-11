@@ -21,7 +21,7 @@ import {
   resetSendAllowed,
 } from '../services/securityNet.js';
 import { uploadPrescription } from '../middleware/upload.js';
-import { describeOtpDelivery, sendOTP, sendPasswordReset } from '../services/email.js';
+import { describeOtpDelivery, sendOTP, sendPasswordReset, sendOtpBounded } from '../services/email.js';
 import { otpBypassAllowed } from '../config/authMode.js';
 import { idleWindowMinutes, sessionState, CONTROLLED_ROLES } from '../services/sessionActivity.js';
 import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES, CUSTOMER_TOKEN_DAYS } from '../config/authPolicy.js';
@@ -235,7 +235,9 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
 
         return res.status(423).json({
           success: false,
-          message: 'Too many failed attempts. Account locked for 3 minutes.',
+          message:
+            `Too many failed attempts. Account locked for ${LOGIN_LOCK_MINUTES} ` +
+            `minute${LOGIN_LOCK_MINUTES === 1 ? '' : 's'}.`,
           locked: true,
           lockUntil: user.lockUntil,
         });
@@ -299,7 +301,7 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
        * unconfigured mailer produced a page telling people to check an inbox that
        * would never receive anything.
        */
-      const delivery = describeOtpDelivery(await sendOTP(user.email, otp, 'login'), { purpose: 'sign-in' });
+      const delivery = describeOtpDelivery(await sendOtpBounded(user.email, otp, 'login'), { purpose: 'sign-in' });
       if (!delivery.ok) {
         return res.status(delivery.status).json({ success: false, message: delivery.message, reason: delivery.reason });
       }
@@ -372,7 +374,7 @@ router.post('/send-otp', otpLimiter, otpProbeLimiter, async (req, res) => {
      * loudly, and a failure now answers 503 with "there is nothing to wait for in
      * your inbox" instead of a promise.
      */
-    const delivery = describeOtpDelivery(await sendOTP(user.email, otp, 'reset'), { purpose: 'verification' });
+    const delivery = describeOtpDelivery(await sendOtpBounded(user.email, otp, 'reset'), { purpose: 'verification' });
     if (!delivery.ok) {
       /*
        * Nothing was delivered, so the stored code is cleared rather than left

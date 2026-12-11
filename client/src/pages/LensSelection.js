@@ -200,7 +200,7 @@ const LensSelection = () => {
                       onClick={() => setSelectedLensType(lens)}
                       className="card"
                       style={{
-                        padding: '20px',
+                        padding: 'var(--card-pad)',
                         cursor: 'pointer',
                         border: selectedLensType?.id === lens.id ? '2px solid var(--primary)' : '2px solid transparent',
                         transition: 'all 0.2s',
@@ -240,7 +240,7 @@ const LensSelection = () => {
                       onClick={() => setSelectedMaterial(material)}
                       className="card"
                       style={{
-                        padding: '20px',
+                        padding: 'var(--card-pad)',
                         cursor: 'pointer',
                         border:
                           selectedMaterial?.id === material.id ? '2px solid var(--primary)' : '2px solid transparent',
@@ -288,7 +288,7 @@ const LensSelection = () => {
                       onClick={() => setSelectedCoating(coating)}
                       className="card"
                       style={{
-                        padding: '20px',
+                        padding: 'var(--card-pad)',
                         cursor: 'pointer',
                         border:
                           selectedCoating?.id === coating.id ? '2px solid var(--primary)' : '2px solid transparent',
@@ -335,7 +335,7 @@ const LensSelection = () => {
                     onClick={() => setPrescriptionMethod('manual')}
                     className="card"
                     style={{
-                      padding: '20px',
+                      padding: 'var(--card-pad)',
                       cursor: 'pointer',
                       border: prescriptionMethod === 'manual' ? '2px solid var(--primary)' : '2px solid transparent',
                       textAlign: 'center',
@@ -350,7 +350,7 @@ const LensSelection = () => {
                     onClick={() => setPrescriptionMethod('upload')}
                     className="card"
                     style={{
-                      padding: '20px',
+                      padding: 'var(--card-pad)',
                       cursor: 'pointer',
                       border: prescriptionMethod === 'upload' ? '2px solid var(--primary)' : '2px solid transparent',
                       textAlign: 'center',
@@ -366,7 +366,7 @@ const LensSelection = () => {
 
                 {prescriptionMethod === 'manual' && (
                   <div style={{ display: 'grid', gap: '16px' }}>
-                    <div className="card" style={{ padding: '20px' }}>
+                    <div className="card" style={{ padding: 'var(--card-pad)' }}>
                       <h3 style={{ fontSize: '16px', fontFamily: 'var(--font-heading)', marginBottom: '16px' }}>
                         Right Eye (OD)
                       </h3>
@@ -434,7 +434,7 @@ const LensSelection = () => {
                       </div>
                     </div>
 
-                    <div className="card" style={{ padding: '20px' }}>
+                    <div className="card" style={{ padding: 'var(--card-pad)' }}>
                       <h3 style={{ fontSize: '16px', fontFamily: 'var(--font-heading)', marginBottom: '16px' }}>
                         Left Eye (OS)
                       </h3>
@@ -516,7 +516,7 @@ const LensSelection = () => {
                 )}
 
                 {prescriptionMethod === 'upload' && (
-                  <div className="card" style={{ padding: '20px' }}>
+                  <div className="card" style={{ padding: 'var(--card-pad)' }}>
                     <input
                       type="file"
                       accept="image/*,.pdf"
@@ -545,7 +545,7 @@ const LensSelection = () => {
 
           {/* Order Summary Sidebar */}
           <div>
-            <div className="card" style={{ padding: '24px', position: 'sticky', top: '100px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', position: 'sticky', top: '100px' }}>
               <h3 style={{ fontFamily: 'var(--font-heading)', marginBottom: '20px' }}>Order Summary</h3>
 
               <img

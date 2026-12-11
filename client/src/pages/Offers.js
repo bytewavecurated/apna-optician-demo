@@ -92,7 +92,7 @@ export default function Offers() {
               justifyContent: 'space-between',
               gap: 12,
               flexWrap: 'wrap',
-              marginBottom: 18,
+              marginBottom: 26,
             }}
           >
             <span className="eyebrow">Price drops that state their terms</span>
@@ -103,7 +103,7 @@ export default function Offers() {
           </div>
 
           {campaigns.length > 0 && (
-            <section style={{ marginBottom: 30 }}>
+            <section style={{ marginBottom: 34 }}>
               <h2
                 style={{
                   fontSize: 15,

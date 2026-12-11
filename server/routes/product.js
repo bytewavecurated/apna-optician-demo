@@ -277,13 +277,53 @@ router.get('/', optionalAuth, async (req, res) => {
       query[`contactLens.${k}`] = v;
     });
 
+    /*
+     * Sort vocabulary, with the aliases the search screen used to send.
+     *
+     * The browse grid sent `price_asc`; the search page sent `priceLow`. The
+     * server only knew the first, so "Price: Low to High" on a search results
+     * page was a control that did nothing at all - silently, because an unknown
+     * sort falls through to the default. Both spellings are understood now, so
+     * neither screen can drift back into a dead control.
+     */
+    const SORT_ALIASES = {
+      priceLow: 'price_asc',
+      priceHigh: 'price_desc',
+      priceAsc: 'price_asc',
+      priceDesc: 'price_desc',
+      topRated: 'rating',
+    };
+    const sortKey = SORT_ALIASES[sort] || sort;
     let sortOption = { createdAt: -1 };
-    if (sort === 'price_asc') sortOption = { price: 1 };
-    else if (sort === 'price_desc') sortOption = { price: -1 };
-    else if (sort === 'rating') sortOption = { totalRatings: -1 };
-    else if (sort === 'newest') sortOption = { createdAt: -1 };
-    else if (sort === 'popularity') sortOption = { viewCount: -1 };
-    else if (sort === 'discount') sortOption = { discountedPrice: 1 };
+    if (sortKey === 'price_asc') sortOption = { price: 1 };
+    else if (sortKey === 'price_desc') sortOption = { price: -1 };
+    else if (sortKey === 'rating') sortOption = { totalRatings: -1 };
+    else if (sortKey === 'newest') sortOption = { createdAt: -1 };
+    else if (sortKey === 'popularity') sortOption = { viewCount: -1 };
+    else if (sortKey === 'discount') sortOption = { discountedPrice: 1 };
+
+    /*
+     * Partial matches, because a text index only finds whole words.
+     *
+     * `$text` is the right tool for relevance, and the wrong one for the way
+     * people actually type into a search box: "sungl", "ray b", "titan f" all
+     * return nothing from it, so the shopper concludes the shop does not stock
+     * what they are looking at. When the text search finds NOTHING, the same
+     * term is retried as an escaped, case-insensitive substring across the
+     * fields a shopper would name a product by. Only the empty case falls back,
+     * so relevance ranking is never diluted by it.
+     */
+    if (search) {
+      const found = await Product.countDocuments(query);
+      if (found === 0) {
+        const term = String(search).trim().slice(0, 60);
+        if (term) {
+          const rx = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+          delete query.$text;
+          query.$or = [{ title: rx }, { brand: rx }, { tags: rx }, { description: rx }, { modelNumber: rx }];
+        }
+      }
+    }
 
     // Get sponsored products first (only 1 per search)
     if (process.env.DEBUG_QUERIES) console.log('LIST QUERY:', JSON.stringify(query));

@@ -164,7 +164,7 @@ const SellerDashboard = () => {
                       key={card.label}
                       to={card.link}
                       className="card"
-                      style={{ padding: '20px', transition: 'box-shadow 0.2s' }}
+                      style={{ padding: 'var(--card-pad)', transition: 'box-shadow 0.2s' }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                         <div>

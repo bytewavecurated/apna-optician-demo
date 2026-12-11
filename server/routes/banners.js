@@ -53,6 +53,25 @@ const bodyHasTargeting = (body = {}) =>
   body.targetingCategory !== undefined ||
   body.targetingProducts !== undefined;
 
+/*
+ * An image may arrive two ways: as an uploaded file (the original path) or as a
+ * pasted https URL. The second exists because a campaign creative often already
+ * lives somewhere - the owner's CDN, an Unsplash photo they picked - and forcing
+ * a download-then-upload round trip for it is friction that ends in "I'll do it
+ * later". Only http(s) is accepted: a data: or javascript: URL here would be a
+ * stored XSS vector rendered straight into an <img src>.
+ */
+const remoteImageUrl = (value) => {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  try {
+    const u = new URL(raw);
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.toString() : '';
+  } catch {
+    return '';
+  }
+};
+
 // Build the per-device image object saved on the banner.
 const buildImages = (url) => ({
   desktop: { url: url || '', aspectRatio: '1:1' },
@@ -154,11 +173,15 @@ router.post('/', verifyToken, verifyAdmin, uploadSingleImage, async (req, res) =
     if (!title || !String(title).trim()) {
       return res.status(400).json({ success: false, message: 'Title is required.' });
     }
-    if (!req.file) {
-      return res.status(400).json({ success: false, message: 'A banner image file is required.' });
+    const pastedUrl = remoteImageUrl(req.body.imageUrl);
+    if (!req.file && !pastedUrl) {
+      return res.status(400).json({ success: false, message: 'Upload a banner image, or paste an https image URL.' });
+    }
+    if (!req.file && req.body.imageUrl && !pastedUrl) {
+      return res.status(400).json({ success: false, message: 'That image URL is not a valid http(s) address.' });
     }
 
-    const imageUrl = await persistMulterFile(req.file, 'banners');
+    const imageUrl = req.file ? await persistMulterFile(req.file, 'banners') : pastedUrl;
 
     const banner = await Banner.create({
       title: String(title).trim(),
@@ -215,7 +238,8 @@ router.put('/:id', verifyToken, verifyAdmin, uploadSingleImage, async (req, res)
     }
 
     const existingUrl = banner.images?.desktop?.url || '';
-    const nextUrl = req.file ? await persistMulterFile(req.file, 'banners') : existingUrl;
+    const pastedUrl = remoteImageUrl(req.body.imageUrl);
+    const nextUrl = req.file ? await persistMulterFile(req.file, 'banners') : pastedUrl || existingUrl;
 
     banner.title = title || banner.title;
     banner.subtitle = subtitle ?? banner.subtitle;

@@ -207,7 +207,7 @@ const UserProfile = () => {
             className="profile-grid"
           >
             {/* Sidebar */}
-            <div className="card" style={{ padding: '20px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)' }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '20px' }}>
                 <div
                   style={{
@@ -301,7 +301,7 @@ const UserProfile = () => {
             <div>
               {/* Profile Tab */}
               {activeTab === 'profile' && (
-                <div className="card" style={{ padding: '24px' }}>
+                <div className="card" style={{ padding: 'var(--card-pad)' }}>
                   <div
                     style={{
                       display: 'flex',
@@ -396,7 +396,7 @@ const UserProfile = () => {
 
               {/* Addresses Tab */}
               {activeTab === 'addresses' && (
-                <div className="card" style={{ padding: '24px' }}>
+                <div className="card" style={{ padding: 'var(--card-pad)' }}>
                   <div
                     style={{
                       display: 'flex',

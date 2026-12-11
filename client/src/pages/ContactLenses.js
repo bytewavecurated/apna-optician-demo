@@ -196,7 +196,7 @@ const ContactLenses = () => {
                   key={type.id}
                   onClick={() => handleTypeSelect(type.id)}
                   className="card"
-                  style={{ padding: '24px', cursor: 'pointer', transition: 'all 0.2s' }}
+                  style={{ padding: 'var(--card-pad)', cursor: 'pointer', transition: 'all 0.2s' }}
                 >
                   <div style={{ fontSize: '48px', marginBottom: '16px', textAlign: 'center' }}>{type.icon}</div>
                   <h3
@@ -282,14 +282,14 @@ const ContactLenses = () => {
 
             {/* Power Selection */}
             {flowConfig.allowZero && flowConfig.allowPower && (
-              <div className="card" style={{ padding: '24px', marginBottom: '24px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
                 <h3 style={{ fontFamily: 'var(--font-heading)', marginBottom: '16px' }}>Do you have power?</h3>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                   <div
                     onClick={() => setFilters({ ...filters, power: 'with-power' })}
                     className="card"
                     style={{
-                      padding: '20px',
+                      padding: 'var(--card-pad)',
                       cursor: 'pointer',
                       border: filters.power === 'with-power' ? '2px solid var(--primary)' : '2px solid transparent',
                     }}
@@ -301,7 +301,7 @@ const ContactLenses = () => {
                     onClick={() => setFilters({ ...filters, power: 'zero-power' })}
                     className="card"
                     style={{
-                      padding: '20px',
+                      padding: 'var(--card-pad)',
                       cursor: 'pointer',
                       border: filters.power === 'zero-power' ? '2px solid var(--primary)' : '2px solid transparent',
                     }}
@@ -315,7 +315,7 @@ const ContactLenses = () => {
 
             {/* Prescription Entry */}
             {filters.power === 'with-power' && (
-              <div className="card" style={{ padding: '24px', marginBottom: '24px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
                 <h3 style={{ fontFamily: 'var(--font-heading)', marginBottom: '16px' }}>Enter Your Prescription</h3>
                 <p
                   style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '-8px', marginBottom: '16px' }}
@@ -374,7 +374,7 @@ const ContactLenses = () => {
             )}
 
             {/* Box Quantity Selection */}
-            <div className="card" style={{ padding: '24px', marginBottom: '24px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
               <h3 style={{ fontFamily: 'var(--font-heading)', marginBottom: '16px' }}>Box Quantity</h3>
               <div
                 style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px' }}
@@ -385,7 +385,7 @@ const ContactLenses = () => {
                     onClick={() => setFilters({ ...filters, boxQuantity: qty })}
                     className="card"
                     style={{
-                      padding: '16px',
+                      padding: 'var(--card-pad)',
                       cursor: 'pointer',
                       textAlign: 'center',
                       border: filters.boxQuantity === qty ? '2px solid var(--primary)' : '2px solid transparent',
@@ -398,7 +398,7 @@ const ContactLenses = () => {
             </div>
 
             {/* Brand Filter */}
-            <div className="card" style={{ padding: '24px', marginBottom: '24px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
               <h3 style={{ fontFamily: 'var(--font-heading)', marginBottom: '16px' }}>Brand</h3>
               <select
                 className="input"

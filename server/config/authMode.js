@@ -11,14 +11,30 @@
  * may skip it come from one list rather than from a list per role.
  */
 
-import { isDemoMode } from './demoMode.js';
-
 const truthy = (value) =>
   ['1', 'true', 'yes', 'on'].includes(
     String(value ?? '')
       .trim()
       .toLowerCase()
   );
+
+/**
+ * The step-up break-glass switch.
+ *
+ * Default OFF, and it must stay that way for a deployment that has not asked:
+ * the pilot drill asserts that a production box with no deliverable mail
+ * refuses a console sign-in outright, and that assertion is the contract - an
+ * automatic door would mean a broken mailer silently downgrades every console to
+ * password-only.
+ *
+ * But a self-hosted install whose mailer is misconfigured is then locked out of
+ * its own admin panel with no way in, which is the failure the owner reported.
+ * So the door exists, it is opened by a human who typed a line into the env
+ * file, it only ever admits the accounts the platform itself provisioned
+ * (ADMIN_EMAIL / BOOTSTRAP_ADMIN_EMAIL), and every use writes a SecurityAudit
+ * row the Security Desk shows. Turn it back off once the mailer works.
+ */
+export const stepUpBreakGlassAllowed = () => truthy(process.env.STEPUP_BREAK_GLASS);
 
 export const isProduction = () =>
   String(process.env.NODE_ENV || '')
@@ -45,9 +61,7 @@ export const otpBypassAllowed = (allowedEmails = [], email = '') => {
  * production without SMTP is a lockout waiting to happen rather than a working
  * deployment. Checked at boot where it can be said out loud.
  */
-export const smtpConfigured = () =>
-  Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) ||
-  Boolean(process.env.RESEND_API_KEY);
+export const smtpConfigured = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
 /*
  * The seed gate, in one decision.
@@ -117,15 +131,13 @@ export const productionBootErrors = ({ seedForced, seedAcknowledged = false }) =
     errors.push('JWT_SECRET must be a unique value of at least 32 characters before serving real sessions.');
   }
   /*
-   * The mail requirement exists because every console sign-in demands an emailed
-   * OTP: no mailer means no way back in. DEMO_MODE removes the OTP entirely, so
-   * on this clone the requirement protects nothing and only stops a public demo
-   * from booting on a host with no SMTP credentials. It is skipped here, and
-   * only here.
+   * Demo clone: the mail requirement exists because every console sign-in
+   * demands an emailed OTP. DEMO_MODE removes the OTP entirely, so here the rule
+   * protects nothing and only stops a public demo booting on a host with no SMTP.
    */
   if (!smtpConfigured() && !isDemoMode()) {
     errors.push(
-      'Mail delivery is required in production: set SMTP_HOST/SMTP_USER/SMTP_PASS or a Resend RESEND_API_KEY - every role sign-in demands an emailed OTP, and without mail no account can be reached again.'
+      'Mail delivery is required in production: set SMTP_HOST/SMTP_USER/SMTP_PASS - every role sign-in demands an emailed OTP, and without mail no account can be reached again.'
     );
   }
   return errors;
@@ -172,7 +184,6 @@ export const DEMO_CONSOLE_EMAILS = [
   'rayban.manufacturer@apnaoptician.in',
 ];
 export const demoConsoleBlocked = (email) =>
-  !isDemoMode() &&
   isProduction() &&
   String(process.env.ALLOW_DEMO_SEED || '').toLowerCase() !== 'true' &&
   DEMO_CONSOLE_EMAILS.includes(

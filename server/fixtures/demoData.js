@@ -17,6 +17,7 @@ import Seller from '../models/Seller.js';
 import Product from '../models/Product.js';
 import Coupon from '../models/Coupon.js';
 import HelpArticle from '../models/HelpArticle.js';
+import Banner from '../models/Banner.js';
 import Executive from '../models/Executive.js';
 import Manufacturer from '../models/Manufacturer.js';
 import ManufacturerSeller from '../models/ManufacturerSeller.js';
@@ -1187,6 +1188,51 @@ const writeDemoData = async () => {
         frameSize: 'small',
       },
     ].map(enrichProduct);
+    /*
+     * Demo photography.
+     *
+     * The rows pointed at /uploads/products/*.jpg, which this repository does
+     * not ship - so every card on a freshly seeded demo showed a broken image.
+     * These are real Unsplash photos, one pool per category, checked to return
+     * 200 before they were written here. Each product takes two, offset by its
+     * index so a grid never repeats a picture side by side.
+     */
+    const UNSPLASH = (id) => `https://images.unsplash.com/photo-${id}?w=900&q=75&auto=format&fit=crop`;
+    const PHOTOS = {
+      sunglasses: [
+        '1572635196237-14b3f281503f',
+        '1511499767150-a48a237f0083',
+        '1611222777277-61319d63ca94',
+        '1488203602058-8db2ce840718',
+        '1603475513352-21236608ac3e',
+        '1665700301987-b2a5f789f6d5',
+        '1662806407570-938eca1178fa',
+        '1611416274901-faef46b63128',
+      ],
+      eyeglasses: [
+        '1509475826633-fed577a2c71b',
+        '1488994038434-e995b7a4ba35',
+        '1517948430535-1e2469d314fe',
+        '1552768577-0d693b265ba0',
+        '1574258495973-f010dfbb5371',
+        '1473496169904-658ba7c44d8a',
+      ],
+    };
+    PHOTOS.kids = PHOTOS.eyeglasses;
+    PHOTOS.readingglasses = PHOTOS.eyeglasses;
+    PHOTOS.sportseyewear = PHOTOS.sunglasses;
+    PHOTOS.contactlenses = PHOTOS.eyeglasses;
+    PHOTOS.solution = PHOTOS.eyeglasses;
+    PHOTOS.accessories = PHOTOS.eyeglasses;
+    PHOTOS['eye-care'] = PHOTOS.eyeglasses;
+
+    productDocs.forEach((doc, index) => {
+      const pool = PHOTOS[doc.category] || PHOTOS.eyeglasses;
+      const needsPhoto = !Array.isArray(doc.images) || doc.images.some((src) => String(src).startsWith('/uploads'));
+      if (!needsPhoto) return;
+      doc.images = [UNSPLASH(pool[index % pool.length]), UNSPLASH(pool[(index + 1) % pool.length])];
+    });
+
     const products = await Product.create(productDocs);
     console.log(`${products.length} products created`);
 
@@ -1850,6 +1896,62 @@ const writeDemoData = async () => {
       },
     ]);
     console.log(`${coupons.length} coupons created`);
+
+    /*
+     * Carousel creatives, as real Banner rows.
+     *
+     * The home strip is a white stage with no overlay of ours: whatever the
+     * picture says is what the shopper reads. These four are photographs with no
+     * baked-in copy, they exist so the strip is never empty on a fresh demo, and
+     * - the point of seeding them rather than hard-coding them in the component
+     * - they show up on Admin -> Banners, where they can be edited, reordered or
+     * deleted like any campaign the owner uploads later.
+     */
+    const bannerImage = (url) => ({
+      desktop: { url, aspectRatio: '21:9' },
+      tablet: { url, aspectRatio: '16:9' },
+      mobile: { url, aspectRatio: '4:5' },
+    });
+    const demoBanners = [
+      {
+        title: 'Round gold frames',
+        subtitle: '',
+        linkUrl: '/category/sunglasses',
+        url: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1600&q=80',
+      },
+      {
+        title: 'Tortoiseshell eyeglasses',
+        subtitle: '',
+        linkUrl: '/category/eyeglasses',
+        url: 'https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=1600&q=80',
+      },
+      {
+        title: 'Black wayfarers',
+        subtitle: '',
+        linkUrl: '/category/sunglasses',
+        url: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=1600&q=80',
+      },
+      {
+        title: 'Sunglasses on the sand',
+        subtitle: '',
+        linkUrl: '/products',
+        url: 'https://images.unsplash.com/photo-1473496169904-658ba7c44d8a?auto=format&fit=crop&w=1600&q=80',
+      },
+    ];
+    await Banner.deleteMany({ dataOrigin: 'demo' });
+    const banners = await Banner.create(
+      demoBanners.map((b, i) => ({
+        title: b.title,
+        subtitle: b.subtitle,
+        images: bannerImage(b.url),
+        linkUrl: b.linkUrl,
+        order: i + 1,
+        isActive: true,
+        dataOrigin: 'demo',
+        createdBy: admin._id,
+      }))
+    );
+    console.log('Carousel banners seeded:', banners.length);
 
     const helpArticles = await HelpArticle.create([
       {

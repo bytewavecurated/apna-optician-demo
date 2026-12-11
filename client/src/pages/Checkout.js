@@ -454,7 +454,7 @@ const Checkout = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   className="card"
-                  style={{ padding: '24px' }}
+                  style={{ padding: 'var(--card-pad)' }}
                 >
                   <h2
                     style={{
@@ -697,7 +697,7 @@ const Checkout = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   className="card"
-                  style={{ padding: '24px' }}
+                  style={{ padding: 'var(--card-pad)' }}
                 >
                   <h2
                     style={{
@@ -764,7 +764,7 @@ const Checkout = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   className="card receipt-card"
-                  style={{ padding: '24px' }}
+                  style={{ padding: 'var(--card-pad)' }}
                 >
                   <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '20px' }}>Order Summary</h2>
                   <div

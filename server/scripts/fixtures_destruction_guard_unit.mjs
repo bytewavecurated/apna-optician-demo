@@ -3,7 +3,7 @@
  * The fixture destruction guard.
  *
  * What is under test is the property that made Batch F worth doing: the demo
- * dataset's first act is deleting eleven collections plus seller stock, and until
+ * dataset's first act is deleting a dozen collections plus seller stock, and until
  * this change that happened inside `server.js`'s boot sequence whenever the
  * database looked empty. "Looks empty" is also what a mistyped MONGODB_URI and a
  * staging box pointed at the wrong cluster look like, so the wipe path was
@@ -124,7 +124,7 @@ try {
     check('and the dataset really still performs it', /SellerStock\.deleteMany\(\{\}\)/.test(dataset));
     check(
       'the wipe list is the one the guard counts',
-      WIPABLE.length === 12 && typeof clearWipable === 'function',
+      WIPABLE.length === 13 && typeof clearWipable === 'function',
       `${WIPABLE.length} collections`
     );
 
@@ -154,7 +154,7 @@ try {
     }
     check(
       'every listed entry is a registered model with a name',
-      inventoryLabels.every(Boolean) && inventoryLabels.length === 12,
+      inventoryLabels.every(Boolean) && inventoryLabels.length === 13,
       inventoryLabels.join(',')
     );
     check(

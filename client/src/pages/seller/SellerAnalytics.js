@@ -114,7 +114,7 @@ const SellerAnalytics = () => {
                       bg: 'var(--brand-tint)',
                     },
                   ].map((card) => (
-                    <div key={card.label} className="card" style={{ padding: '20px' }}>
+                    <div key={card.label} className="card" style={{ padding: 'var(--card-pad)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                         <div>
                           <p style={{ fontSize: '13px', color: 'var(--text-light)', marginBottom: '4px' }}>
@@ -148,7 +148,7 @@ const SellerAnalytics = () => {
                   style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}
                   className="analytics-grid"
                 >
-                  <div className="card" style={{ padding: '20px' }}>
+                  <div className="card" style={{ padding: 'var(--card-pad)' }}>
                     <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px' }}>Top Selling Products</h3>
                     {analytics?.topProducts?.length > 0 ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -194,7 +194,7 @@ const SellerAnalytics = () => {
                     )}
                   </div>
 
-                  <div className="card" style={{ padding: '20px' }}>
+                  <div className="card" style={{ padding: 'var(--card-pad)' }}>
                     <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px' }}>Recent Activity</h3>
                     {analytics?.recentActivity?.length > 0 ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

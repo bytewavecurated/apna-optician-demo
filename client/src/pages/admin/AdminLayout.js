@@ -61,6 +61,7 @@ const AdminLayout = () => {
     { label: 'Storefront Content', path: '/admin/site-content', icon: <FiImage /> },
     { label: 'Footer & Nav', path: '/admin/site-footer', icon: <FiImage /> },
     { label: 'Security Desk', path: '/admin/security', icon: <FiShield /> },
+    { label: 'Sign-in Audit', path: '/admin/auth-events', icon: <FiShield /> },
     { label: 'Threat Watch', path: '/admin/threats', icon: <FiShield /> },
     { label: 'Minor Governance', path: '/admin/governance', icon: <FiShield /> },
   ];

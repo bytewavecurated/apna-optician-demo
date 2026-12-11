@@ -82,7 +82,7 @@ const BrandPage = () => {
           {loading ? (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '16px' }}>
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="card" style={{ height: '280px' }}>
+                <div key={i} className="card card-flush" style={{ height: '280px' }}>
                   <div className="skeleton" style={{ height: '200px' }} />
                   <div style={{ padding: '12px' }}>
                     <div className="skeleton" style={{ height: '14px', width: '80%', marginBottom: '8px' }} />

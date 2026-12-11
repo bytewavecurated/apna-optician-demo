@@ -2,6 +2,7 @@ import User from '../models/User.js';
 import Seller from '../models/Seller.js';
 import Product from '../models/Product.js';
 import Coupon from '../models/Coupon.js';
+import Banner from '../models/Banner.js';
 import HelpArticle from '../models/HelpArticle.js';
 import Blog from '../models/Blog.js';
 import Executive from '../models/Executive.js';
@@ -40,6 +41,7 @@ export const WIPABLE = [
   { label: 'seller stock rows', model: SellerStock, deferred: true },
   { label: 'products', model: Product },
   { label: 'coupons', model: Coupon },
+  { label: 'carousel banners', model: Banner },
   { label: 'help articles', model: HelpArticle },
   { label: 'blog posts', model: Blog },
   { label: 'executives', model: Executive },

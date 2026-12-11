@@ -77,7 +77,7 @@ const HelpCenter = () => {
             style={{
               background: 'var(--brand)',
               borderRadius: 'var(--radius-lg)',
-              padding: 'clamp(28px, 4vw, 48px) clamp(16px, 3vw, 32px)',
+              padding: 'clamp(28px, 4vw, 48px) clamp(20px, 3.4vw, 40px)',
               textAlign: 'center',
             }}
           >
@@ -116,7 +116,10 @@ const HelpCenter = () => {
           </div>
         </div>
 
-        <div className="container page-wrapper" style={{ paddingTop: 0 }}>
+        {/* paddingTop was 0 here, so the first row of cards began immediately
+            under the banner with no gap at all. The band and the content are two
+            separate objects and need air between them. */}
+        <div className="container page-wrapper" style={{ paddingTop: 'clamp(24px, 3.4vw, 40px)' }}>
           {searchQuery && filteredArticles.length > 0 && (
             <div style={{ marginBottom: '32px' }}>
               <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Search Results</h2>
@@ -126,7 +129,12 @@ const HelpCenter = () => {
                     key={article._id}
                     to={`/help/${article.category}`}
                     className="card"
-                    style={{ padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                    style={{
+                      padding: 'var(--card-pad)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
                   >
                     <div>
                       <h4 style={{ fontSize: '15px', fontWeight: 500 }}>{article.title}</h4>
@@ -156,7 +164,7 @@ const HelpCenter = () => {
                 to={`/help/${cat.id}`}
                 className="card"
                 style={{
-                  padding: '20px',
+                  padding: 'var(--card-pad)',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '16px',
@@ -172,7 +180,10 @@ const HelpCenter = () => {
             ))}
           </div>
 
-          <div className="card" style={{ padding: '24px', textAlign: 'center', background: 'var(--primary-light)' }}>
+          <div
+            className="card"
+            style={{ padding: 'var(--content-pad)', textAlign: 'center', background: 'var(--primary-light)' }}
+          >
             <FiHelpCircle size={32} style={{ color: 'var(--primary)', marginBottom: '12px' }} />
             <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '8px' }}>Still need help?</h3>
             <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '16px' }}>

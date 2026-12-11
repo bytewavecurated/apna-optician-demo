@@ -54,7 +54,7 @@ const SellerCommission = () => {
         </div>
 
         {/* Date Range Filter */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <div style={{ display: 'flex', gap: '16px', alignItems: 'end', flexWrap: 'wrap' }}>
             <div>
               <label style={{ display: 'block', fontSize: '14px', fontWeight: 600, marginBottom: '8px' }}>
@@ -95,7 +95,7 @@ const SellerCommission = () => {
                 marginBottom: '24px',
               }}
             >
-              <div className="card" style={{ padding: '20px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                   <FiCheckCircle size={24} color="var(--primary)" />
                   <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Orders</span>
@@ -103,7 +103,7 @@ const SellerCommission = () => {
                 <div style={{ fontSize: '32px', fontWeight: 700 }}>{summary.totalOrders}</div>
               </div>
 
-              <div className="card" style={{ padding: '20px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                   <FiTrendingUp size={24} color="var(--success)" />
                   <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Total Sales</span>
@@ -111,7 +111,7 @@ const SellerCommission = () => {
                 <div style={{ fontSize: '32px', fontWeight: 700 }}>₹{summary.totalOrderAmount?.toLocaleString()}</div>
               </div>
 
-              <div className="card" style={{ padding: '20px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                   <FiDollarSign size={24} color="var(--warning)" />
                   <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Commission Paid</span>
@@ -119,7 +119,7 @@ const SellerCommission = () => {
                 <div style={{ fontSize: '32px', fontWeight: 700 }}>₹{summary.totalCommission?.toLocaleString()}</div>
               </div>
 
-              <div className="card" style={{ padding: '20px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                   <FiDollarSign size={24} color="var(--success)" />
                   <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Net Earnings</span>
@@ -132,7 +132,7 @@ const SellerCommission = () => {
 
             {/* Recent Orders */}
             {summary.recentOrders && summary.recentOrders.length > 0 && (
-              <div className="card" style={{ padding: '20px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)' }}>
                 <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Recent Orders</h3>
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse' }}>

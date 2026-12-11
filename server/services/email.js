@@ -6,12 +6,12 @@ import { isProduction } from '../config/authMode.js';
  * One from-line for the whole platform. The module previously hard-coded
  * `"Eyewear Platform" <SMTP_USER>` in twelve places - a pre-rebrand ghost
  * that made transactional mail look like spam from a different company and
- * silently required SMTP_USER even on Resend. Resolution order: explicit
- * MAIL_FROM, then RESEND_FROM, then the SMTP account; brand name comes from
+ * silently required SMTP_USER. Resolution order: explicit
+ * MAIL_FROM, then the SMTP account; brand name comes from
  * config so a rename is one edit, not twelve.
  */
 export const mailFrom = (label) => {
-  const raw = process.env.MAIL_FROM || process.env.RESEND_FROM || process.env.SMTP_USER || '';
+  const raw = process.env.MAIL_FROM || process.env.SMTP_USER || '';
   if (raw.includes('<')) return raw; // caller wrote the full display form already
   const name = String(label || process.env.MAIL_FROM_NAME || BRAND_NAME).replace(/["\\]/g, '');
   const addr = raw || `no-reply@${(process.env.PUBLIC_DOMAIN || 'apnaoptician.in').replace(/^https?:\/\//, '')}`;
@@ -37,29 +37,40 @@ export const mailFrom = (label) => {
  * status is now something the caller can act on.
  */
 
+/**
+ * Ask the mail server whether these credentials work, without sending anything.
+ *
+ * The sign-in page is the worst place to discover that a password is wrong:
+ * the operator gets a spinner, then no mail, and no idea which of the two
+ * broke. This runs at boot and prints the answer - Gmail's own words, not ours
+ * - so a bad app password is a startup warning instead of a support ticket.
+ */
+export async function verifyMailTransport({ timeoutMs = 8000 } = {}) {
+  const transport = mailTransport();
+  if (!transport)
+    return { ok: false, reason: 'smtp-unconfigured', error: 'SMTP_HOST/SMTP_USER/SMTP_PASS are not all set' };
+  try {
+    await Promise.race([
+      transport.verify(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error(`no answer within ${timeoutMs}ms`)), timeoutMs)),
+    ]);
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, reason: 'verify-failed', error: String(error?.message || error).slice(0, 300) };
+  }
+}
+
 /** True only when a working SMTP account has been supplied. */
-export const isResendConfigured = () => Boolean(process.env.RESEND_API_KEY);
-const resendSend = async (mailOptions) => {
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    signal: AbortSignal.timeout(15000),
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: mailOptions.from || mailFrom(),
-      to: mailOptions.to,
-      subject: mailOptions.subject,
-      html: mailOptions.html,
-      text: mailOptions.text,
-      attachments: mailOptions.attachments,
-    }),
-  });
-  if (!res.ok) throw new Error(`resend ${res.status}: ${(await res.text()).slice(0, 160)}`);
-  const j = await res.json().catch(() => ({}));
-  return { messageId: j.id || 'resend' };
-};
 export const isSmtpConfigured = () => Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
+/*
+ * One pooled transporter for the process. It was declared inside the block that
+ * was removed with Resend, which left the module referencing a binding that no
+ * longer existed - a ReferenceError at the first send, reported as a 500 on the
+ * sign-in page.
+ */
 let transporter;
+
 const mailTransport = () => {
   if (!isSmtpConfigured()) return null;
   if (!transporter) {
@@ -68,9 +79,22 @@ const mailTransport = () => {
       port: Number(process.env.SMTP_PORT) || 587,
       secure: String(process.env.SMTP_SECURE).toLowerCase() === 'true',
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-      connectionTimeout: 8000,
-      greetingTimeout: 6000,
-      socketTimeout: 20000,
+      /*
+       * Pooled, because the sign-in page waits on this. Without pooling every
+       * OTP pays a fresh TCP + TLS + AUTH handshake with Gmail - several
+       * hundred milliseconds of pure overhead per code, on top of the send.
+       * With it, the first one pays and the rest reuse the connection.
+       *
+       * The timeouts are also deliberately short now: a mail server that has
+       * not greeted us in three seconds is not going to make this sign-in feel
+       * fast, and the caller no longer waits for it anyway (sendOtpBounded).
+       */
+      pool: true,
+      maxConnections: 3,
+      maxMessages: 50,
+      connectionTimeout: 4000,
+      greetingTimeout: 3000,
+      socketTimeout: 10000,
     });
   }
   return transporter;
@@ -107,22 +131,15 @@ const undeliverable = (otp, email) => {
  * Delivery is still reported, never assumed: callers that ignore this result are
  * the remaining half of the fix and are tracked as such.
  */
+/*
+ * One provider, and it is SMTP.
+ *
+ * This briefly tried Resend first and fell back to SMTP. Resend was removed
+ * outright: it needs a domain you have verified, and every failure it produced
+ * here was a sender rejection that read like a mail outage. One transport, one
+ * place to look.
+ */
 async function deliver(mailOptions, what = 'email') {
-  if (isResendConfigured()) {
-    try {
-      const info = await resendSend(mailOptions);
-      return { success: true, delivered: true, via: 'resend', messageId: info.messageId };
-    } catch (error) {
-      console.error(`[mail] ${what} via resend failed:`, String(error?.message || error).slice(0, 160));
-      if (!isSmtpConfigured())
-        return {
-          success: false,
-          delivered: false,
-          reason: 'resend-failed',
-          error: String(error?.message || error).slice(0, 200),
-        };
-    }
-  }
   const transport = mailTransport();
   if (!transport) {
     if (isProduction()) {
@@ -133,17 +150,59 @@ async function deliver(mailOptions, what = 'email') {
     return { success: false, delivered: false, reason: 'dev-no-smtp' };
   }
   try {
-    const info = isResendConfigured() ? await resendSend(mailOptions) : await mailTransport().sendMail(mailOptions);
-    return { success: true, delivered: true, messageId: info.messageId };
+    const info = await transport.sendMail(mailOptions);
+    return { success: true, delivered: true, via: 'smtp', messageId: info?.messageId };
   } catch (error) {
-    console.error(`[mail] ${what} failed:`, String(error?.message || error).slice(0, 160));
-    return {
-      success: false,
-      delivered: false,
-      reason: 'send-failed',
-      error: String(error?.message || error).slice(0, 200),
-    };
+    const message = String(error?.message || error).slice(0, 200);
+    console.error(`[mail] ${what} via smtp failed:`, message.slice(0, 160));
+    return { success: false, delivered: false, reason: 'send-failed', error: message };
   }
+}
+
+/**
+ * Send the code, but never make the sign-in page wait for the mail server.
+ *
+ * The whole SMTP round trip used to sit in front of the HTTP response: the
+ * button spun for as long as Gmail took to accept the message. Nobody needs the
+ * delivery receipt to be told "a code is on its way", and the code is already
+ * armed in the database before this is called.
+ *
+ * So: wait at most OTP_SEND_WAIT_MS (default 1200). If the send finishes inside
+ * that window the caller gets the real result - which is what keeps the
+ * no-transport devCode path honest. If it is still going, the response goes out
+ * now and the send finishes in the background; a failure there is logged rather
+ * than lost.
+ */
+export async function sendOtpBounded(email, otp, type = 'login', waitMs) {
+  /*
+   * Production only.
+   *
+   * Bounding the wait is right where a real user is staring at a button and the
+   * mail will either arrive or not - they cannot act on the difference. It is
+   * WRONG on a development box, where the response is also how the operator
+   * learns the code (devCode) and sees the mailer's own error. There, answering
+   * "sent" after 1.2 seconds while the send is still failing in the background
+   * leaves them with no code and no message: exactly the dead end this file is
+   * supposed to avoid.
+   */
+  if (!isProduction()) return sendOTP(email, otp, type);
+
+  const deadline = Number(waitMs ?? process.env.OTP_SEND_WAIT_MS ?? 1200);
+  const send = sendOTP(email, otp, type);
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(null), deadline);
+  });
+  const result = await Promise.race([send, timeout]);
+  clearTimeout(timer);
+  if (result) return result;
+
+  send
+    .then((r) => {
+      if (!r?.success) console.error(`[mail] OTP to ${email} failed after the response: ${r?.error || r?.reason}`);
+    })
+    .catch(() => {});
+  return { success: true, delivered: true, pending: true };
 }
 
 /**
@@ -169,12 +228,24 @@ export function describeOtpDelivery(result, { purpose = 'sign-in' } = {}) {
   if (result && result.success && result.delivered) {
     return { ok: true, status: 200, message: `A verification code is on its way to your email.`, devCode: null };
   }
-  if (result && result.success && result.devCode) {
+  /*
+   * `devCode` present means the code exists but could not be posted - either no
+   * transport, or a transport that refused the send (wrong SMTP credentials,
+   * blocked port, dead relay). Both are the same situation from the operator's
+   * seat, so both are handled the same way. The key is only ever set outside
+   * production (see sendOTP and undeliverable), so this branch cannot be reached
+   * by a production process.
+   */
+  if (result && result.devCode) {
+    const why =
+      result.reason === 'dev-no-smtp'
+        ? 'Email is not configured on this server'
+        : 'Email could not be delivered on this server';
     return {
       ok: true,
       status: 200,
       message:
-        `Email is not configured on this server, so the ${purpose} code could not be posted to your inbox - ` +
+        `${why}, so the ${purpose} code could not be posted to your inbox - ` +
         'it is included as devCode instead. This never happens in production.',
       devCode: String(result.devCode),
     };
@@ -186,6 +257,11 @@ export function describeOtpDelivery(result, { purpose = 'sign-in' } = {}) {
       `We could not send the ${purpose} code, because email delivery is not working on this server. ` +
       'No code has been issued, so there is nothing to wait for in your inbox.',
     reason: (result && result.reason) || 'send-failed',
+    /* the transport's own words: "Invalid login", "ECONNREFUSED", "getaddrinfo".
+       The operator is the only reader of this sentence and they are the one who
+       can fix it; withholding the reason turned a two-minute SMTP fix into a
+       support ticket that said "email is not working". */
+    error: (result && result.error) || '',
     devCode: null,
   };
 }
@@ -220,23 +296,18 @@ export const sendOTP = async (email, otp, type = 'login') => {
   };
 
   if (!mailUsable()) return undeliverable(otp, email);
-  try {
-    const info = isResendConfigured() ? await resendSend(mailOptions) : await mailTransport().sendMail(mailOptions);
-    return { success: true, delivered: true, messageId: info.messageId };
-  } catch (error) {
-    /*
-     * Reported, not hidden. A route that ignores this return value is the bug
-     * described above; the fix at the call sites is tracked separately, but the
-     * service can no longer pretend a failed send succeeded.
-     */
-    console.error('OTP email failed:', String(error?.message || error).slice(0, 160));
-    return {
-      success: false,
-      delivered: false,
-      reason: 'send-failed',
-      error: String(error?.message || error).slice(0, 200),
-    };
-  }
+  /* Through deliver(), not around it: one send path, one place to change. */
+  const result = await deliver(mailOptions, 'OTP email');
+  if (result.success) return result;
+  /*
+   * Outside production the code is still handed back, exactly as the
+   * no-transport path does. A dev or staging box whose SMTP credentials are
+   * wrong is in the same position as one with no SMTP at all - the operator is
+   * standing in front of the server - and refusing it only made the console look
+   * broken instead of the mailer. In production this key is absent, so the
+   * refusal there is unchanged.
+   */
+  return { ...result, ...(isProduction() ? {} : { devCode: String(otp) }) };
 };
 
 /*
@@ -794,36 +865,10 @@ export const sendOrderStatusNotification = async (email, order, status) => {
 export const sendInvoiceMail = async ({ to, subject, introLines = [], pdfBuffer, filename, kind }) => {
   if (!to) return { success: false, delivered: false, reason: 'no-recipient' };
   if (!pdfBuffer || !pdfBuffer.length) return { success: false, delivered: false, reason: 'no-document' };
-  if (isResendConfigured()) {
-    try {
-      const info = await resendSend({
-        to,
-        subject,
-        html: `
-      <div style="font-family: 'Gotham', 'Inter', Arial, sans-serif; color:#20242e; max-width:640px; line-height:1.55">
-        ${introLines.map((l) => `<p style="margin:6px 0">${String(l)}</p>`).join('')}
-        <p style="margin:14px 0 4px;color:#5b6272;font-size:12px">Your document is attached (PDF, ${Math.ceil((pdfBuffer.length / 1024) * 10) / 10} KB). Keep this copy for your records; it is also always available in your ${kind === 'seller' ? 'seller console' : 'account'}.</p>
-      </div>`,
-        attachments: [{ filename, content: pdfBuffer.toString('base64'), contentType: 'application/pdf' }],
-      });
-      return { success: true, delivered: true, via: 'resend', messageId: info.messageId };
-    } catch (error) {
-      console.error(`[mail] ${kind} invoice via resend failed:`, String(error?.message || error).slice(0, 160));
-      if (!isSmtpConfigured())
-        return {
-          success: false,
-          delivered: false,
-          reason: 'resend-failed',
-          error: String(error?.message || error).slice(0, 200),
-        };
-    }
-  }
   const transport = mailTransport();
   if (!transport) {
     if (isProduction()) {
-      console.error(
-        `Invoice mail impossible: no mail transport (SMTP or Resend) configured in production (${kind} to ${to}).`
-      );
+      console.error(`Invoice mail impossible: no SMTP configured in production (${kind} to ${to}).`);
       return { success: false, delivered: false, reason: 'smtp-unconfigured' };
     }
     console.warn(`[dev mail] SMTP unconfigured; ${kind} invoice for ${to} NOT sent (generated + stored only).`);
@@ -855,4 +900,4 @@ export const sendInvoiceMail = async ({ to, subject, introLines = [], pdfBuffer,
 };
 
 /** Is ANY real mail path configured? (break-glass logic asks this question) */
-export const mailUsable = () => isSmtpConfigured() || isResendConfigured();
+export const mailUsable = () => isSmtpConfigured();

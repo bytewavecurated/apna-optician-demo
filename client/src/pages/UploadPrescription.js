@@ -217,7 +217,7 @@ const UploadPrescription = () => {
 
             {/* Upload/Edit Form */}
             {showUploadForm && (
-              <div className="card" style={{ padding: '24px', marginBottom: '24px' }}>
+              <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
                 <div
                   style={{
                     display: 'flex',
@@ -462,7 +462,7 @@ const UploadPrescription = () => {
                     key={rx._id}
                     className="card"
                     style={{
-                      padding: '16px',
+                      padding: 'var(--card-pad)',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'flex-start',
@@ -609,7 +609,7 @@ const UploadPrescription = () => {
             ) : null}
 
             {/* Info Card */}
-            <div className="card" style={{ padding: '20px', marginTop: '24px' }}>
+            <div className="card" style={{ padding: 'var(--card-pad)', marginTop: '24px' }}>
               <h3 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '12px' }}>
                 What to include in your prescription
               </h3>

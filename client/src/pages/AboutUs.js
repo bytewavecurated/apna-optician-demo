@@ -129,7 +129,7 @@ const AboutUs = () => {
               </p>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div className="card" style={{ padding: '24px', flex: 1 }}>
+              <div className="card" style={{ padding: 'var(--content-pad)', flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                   <div
                     style={{
@@ -152,7 +152,7 @@ const AboutUs = () => {
                   affordable pricing in a seamless online experience.
                 </p>
               </div>
-              <div className="card" style={{ padding: '24px', flex: 1 }}>
+              <div className="card" style={{ padding: 'var(--content-pad)', flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                   <div
                     style={{
@@ -183,7 +183,7 @@ const AboutUs = () => {
             className="stats-grid"
           >
             {stats.map((stat, idx) => (
-              <div key={idx} className="card" style={{ padding: '24px', textAlign: 'center' }}>
+              <div key={idx} className="card" style={{ padding: 'var(--content-pad)', textAlign: 'center' }}>
                 <div style={{ color: 'var(--primary)', marginBottom: '12px' }}>{stat.icon}</div>
                 <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px' }}>
                   {stat.value}
@@ -199,7 +199,7 @@ const AboutUs = () => {
             </h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }} className="team-grid">
               {team.map((member, idx) => (
-                <div key={idx} className="card" style={{ padding: '24px', textAlign: 'center' }}>
+                <div key={idx} className="card" style={{ padding: 'var(--content-pad)', textAlign: 'center' }}>
                   <div
                     style={{
                       width: '64px',
@@ -239,7 +239,7 @@ const AboutUs = () => {
               className="reasons-grid"
             >
               {reasons.map((reason, idx) => (
-                <div key={idx} className="card" style={{ padding: '24px', textAlign: 'center' }}>
+                <div key={idx} className="card" style={{ padding: 'var(--content-pad)', textAlign: 'center' }}>
                   <div
                     style={{
                       width: '48px',

@@ -7,10 +7,15 @@
  *   ENV_FILE=server/.env node scripts/mail_probe.mjs me@gmail.com
  *
  * It sends one real OTP-shaped mail through exactly the code every OTP in the
- * app uses (Resend if RESEND_API_KEY exists, else SMTP), and prints WHAT
+ * app uses (SMTP), and prints WHAT
  * happened with a reason: delivered (message id), refused (the honest dev
  * fallback), or failed (provider error text, truncated). No log spelunking,
  * no triggering step-up four times just to test a key.
+ *
+ * scripts/mail_check.mjs is the newer sibling and the one to reach for: it also
+ * verifies the credentials WITHOUT sending, which is what you want when the
+ * question is "is the app password right". This one stays because it sends a
+ * real message end to end.
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,11 +32,11 @@ if (!to || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) {
 
 const email = await import('../server/services/email.js');
 console.log(
-  `transport: ${email.isResendConfigured() ? 'RESEND (api.resend.com)' : email.isSmtpConfigured() ? `SMTP (${process.env.SMTP_HOST})` : 'NONE configured'}`
+  `transport: ${email.isSmtpConfigured() ? `SMTP (${process.env.SMTP_HOST}:${process.env.SMTP_PORT || 587})` : 'NONE configured'}`
 );
 if (!email.mailUsable()) {
   console.log(
-    'mailUsable=false - OTP flows will answer with the honest refusal (or devCode outside production). Set RESEND_API_KEY or SMTP_* to fix.'
+    'mailUsable=false - OTP flows will answer with the honest refusal (or devCode outside production). Set SMTP_HOST, SMTP_USER and SMTP_PASS to fix.'
   );
   process.exit(1);
 }

@@ -9,7 +9,7 @@ import ManufacturerSeller from '../models/ManufacturerSeller.js';
 import Product from '../models/Product.js';
 import { consoleSecondFactor } from '../services/consoleGuard.js';
 import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES } from '../config/authPolicy.js';
-import { describeOtpDelivery, sendOTP } from '../services/email.js';
+import { describeOtpDelivery, sendOTP, sendOtpBounded } from '../services/email.js';
 import { verifyManufacturerSeller } from '../middleware/auth.js';
 import { otpBypassAllowed } from '../config/authMode.js';
 import { demoConsoleBlocked } from '../config/authMode.js';
@@ -144,7 +144,9 @@ router.post('/login', authLimiter, async (req, res) => {
 
         return res.status(423).json({
           success: false,
-          message: 'Too many failed attempts. Account locked for 3 minutes.',
+          message:
+            `Too many failed attempts. Account locked for ${LOGIN_LOCK_MINUTES} ` +
+            `minute${LOGIN_LOCK_MINUTES === 1 ? '' : 's'}.`,
           locked: true,
           lockUntil: seller.lockUntil,
         });
@@ -195,7 +197,9 @@ router.post('/login', authLimiter, async (req, res) => {
       seller.loginOtpExpiry = new Date(Date.now() + 10 * 60 * 1000);
       await seller.save();
 
-      const delivery = describeOtpDelivery(await sendOTP(email, loginOtp, 'login'), { purpose: 'retailer sign-in' });
+      const delivery = describeOtpDelivery(await sendOtpBounded(email, loginOtp, 'login'), {
+        purpose: 'retailer sign-in',
+      });
       if (!delivery.ok) {
         return res.status(delivery.status).json({ success: false, message: delivery.message, reason: delivery.reason });
       }

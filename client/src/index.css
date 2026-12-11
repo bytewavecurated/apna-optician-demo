@@ -80,6 +80,15 @@
      declared, so the bar fell back to content height and read cramped against
      the search field and the logo. */
   --header-height: 68px;
+  /* Inner padding for long-form content cards (help, legal, policy pages).
+     The page already sits inside the shell frame and the container gutter; this
+     is the third layer, the one between the card's border and the words, and it
+     is what stops body text from hugging the box on a wide screen. */
+  --content-pad: clamp(24px, 3.2vw, 44px);
+  /* Inner padding for ordinary cards and panels: the boxes that hold a table, a
+     form, a summary, a list. The same reasoning as --content-pad, one step
+     smaller, because a card that wraps a dense table does not want 44px of air. */
+  --card-pad: clamp(20px, 2.4vw, 30px);
   --header-pad-block: 12px;
   --radius-sm: 8px;
   --radius: 14px;
@@ -153,9 +162,44 @@ h6 {
   padding: 0 clamp(20px, 4vw, 44px);
 }
 
+/*
+ * Vertical rhythm ONLY - and that word is doing real work.
+ *
+ * This used the shorthand `padding: X 0 Y`, whose zero is the horizontal
+ * padding. It is declared after `.container`, at the same specificity, so on
+ * every page written `className="container page-wrapper"` it WON and wiped the
+ * container's gutter: the body ran to the left and right edges of the shell
+ * while the page's own hero band kept its margin. Longhand properties leave the
+ * horizontal padding to `.container`, which is where it belongs.
+ */
 .page-wrapper {
   min-height: calc(100vh - 200px);
-  padding: clamp(22px, 3vw, 34px) 0 clamp(40px, 5vw, 64px);
+  padding-top: clamp(22px, 3vw, 34px);
+  padding-bottom: clamp(40px, 5vw, 64px);
+}
+
+/* The floating header is sticky, so nothing overlaps - but on a phone the first
+   line of a page sat hard against the bar. A little more air below it. */
+@media (max-width: 640px) {
+  .page-wrapper {
+    padding-top: 32px;
+  }
+}
+
+/*
+ * Pages written `<main className="container">` instead of `page-wrapper` had
+ * NO top padding at all - the container shorthand only supplies the horizontal
+ * gutter - so their first heading started flush under the header. Same rhythm,
+ * whichever class a page happens to use.
+ */
+main.container {
+  padding-top: clamp(22px, 3vw, 34px);
+  padding-bottom: clamp(40px, 5vw, 64px);
+}
+@media (max-width: 640px) {
+  main.container {
+    padding-top: 32px;
+  }
 }
 
 .card {
@@ -164,6 +208,18 @@ h6 {
   box-shadow: var(--shadow-sm);
   overflow: hidden;
   transition: box-shadow 0.2s;
+  /*
+   * A card with no padding puts its content against the border. 130 of them
+   * shipped that way - every one a box whose text touched the edge - because the
+   * padding was expected to arrive inline and often did not. The default lives
+   * here now; an inline `padding` still wins where a component needs its own.
+   */
+  padding: var(--card-pad);
+}
+
+/* Opt out for a card that is genuinely edge-to-edge (a full-bleed gallery). */
+.card-flush {
+  padding: 0;
 }
 
 .card:hover {
@@ -722,9 +778,15 @@ textarea:focus {
   letter-spacing: -0.01em;
 }
 
-/* Eyebrow: small caps instrument label above a section title. */
+/* Eyebrow: small caps instrument label above a section title.
+ *
+ * `flex`, not `inline-flex`. As an inline box it shared a line with whatever
+ * came before it, so a page that renders a Back control and then an eyebrow got
+ * "Back GOVERNANCE" running together. In a flex or grid parent nothing changes
+ * (children are blockified either way); in normal flow it now takes its own
+ * line, which is what a label is. */
 .eyebrow {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
@@ -1219,7 +1281,14 @@ textarea:focus {
 .hide-on-small-mobile {
   display: flex;
 }
-.show-on-small-mobile {
+/*
+ * Scoped to .hdr-actions so it beats `.hdr-icon-btn { display: inline-flex }`,
+ * which is declared further down this file at the same specificity and was
+ * therefore winning - the mobile-only search icon showed on desktop and pushed
+ * the navbar out of shape. The media query below carries !important, so the
+ * phone side of the pair was never the broken half.
+ */
+.hdr-actions .show-on-small-mobile {
   display: none;
 }
 @media (max-width: 900px) {
@@ -1584,6 +1653,21 @@ textarea:focus {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 14px;
+}
+/*
+ * .hdr-icon-btn is drawn for the dark floating bar (pale #c6d6dc glyphs). Inside
+ * the drawer the surface is light, so the same colour made the close X almost
+ * invisible - present, clickable, and impossible to find. Dark glyphs and a
+ * visible chip on the light surface.
+ */
+.hdr-drawer .hdr-icon-btn {
+  color: var(--text-primary);
+  background: rgba(10, 23, 31, 0.07);
+}
+.hdr-drawer .hdr-icon-btn:hover,
+.hdr-drawer .hdr-icon-btn:focus-visible {
+  color: var(--text-primary);
+  background: rgba(10, 23, 31, 0.14);
 }
 /* The drawer carries a SEARCH LINK, not a text field: a keyboard-less tap
    target that hands the shopper to /search, where the real input, the
@@ -2376,6 +2460,17 @@ p {
 /* ═══ Dedicated search page (/search) ═══════════════════════════════════
    The mobile header hands the shopper here, so the input must be the first
    thing on the page, full width, and comfortable to tap. */
+/* The search page sits directly under the floating header, and the input was
+   hugging it. Its own top padding, one step larger than the generic wrapper. */
+.page-wrapper.search-page {
+  padding-top: clamp(30px, 4.2vw, 48px);
+}
+@media (max-width: 640px) {
+  .page-wrapper.search-page {
+    padding-top: 22px;
+  }
+}
+
 .search-page-form {
   display: flex;
   align-items: center;

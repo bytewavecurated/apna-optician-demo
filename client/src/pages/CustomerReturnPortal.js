@@ -205,7 +205,10 @@ const CustomerReturnPortal = () => {
         </div>
 
         {/* Eligibility Info */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px', background: 'var(--bg-secondary)' }}>
+        <div
+          className="card"
+          style={{ padding: 'var(--card-pad)', marginBottom: '24px', background: 'var(--bg-secondary)' }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
             <FiCheckCircle size={24} color="var(--success)" />
             <div>
@@ -218,7 +221,7 @@ const CustomerReturnPortal = () => {
         </div>
 
         {/* Select Items */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Select Items to Return</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {eligibility.items.map((item, index) => (
@@ -270,7 +273,7 @@ const CustomerReturnPortal = () => {
         </div>
 
         {/* Return Reason */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Return Reason</h3>
           <select
             className="input"
@@ -365,7 +368,7 @@ const CustomerReturnPortal = () => {
         </div>
 
         {/* Upload Images */}
-        <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>
+        <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '24px' }}>
           <h3 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>Upload Images (Optional)</h3>
           <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '12px' }}>
             Upload up to 5 images showing the product condition
