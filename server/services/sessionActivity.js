@@ -75,7 +75,7 @@ export const logSessionIdlePolicy = () => {
           : '(from SESSION_IDLE_MINUTES)';
   /* One line. The operator wants the two numbers, not the policy essay. */
   console.log(
-    `Sessions: consoles idle-out after ${minutes === 0 ? 'never' : `${minutes}m`} ${note} · hard cap ${absoluteCapHours()}h · customers unaffected`
+    `Console session idle-out: ${minutes === 0 ? 'never' : `${minutes}m`} ${note} · hard cap ${absoluteCapHours()}h · customers unaffected`
   );
   return minutes;
 };
