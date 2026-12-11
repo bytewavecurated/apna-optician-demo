@@ -34,6 +34,7 @@ const truthy = (value) =>
  * (ADMIN_EMAIL / BOOTSTRAP_ADMIN_EMAIL), and every use writes a SecurityAudit
  * row the Security Desk shows. Turn it back off once the mailer works.
  */
+import { isDemoMode } from './demoMode.js';
 export const stepUpBreakGlassAllowed = () => truthy(process.env.STEPUP_BREAK_GLASS);
 
 export const isProduction = () =>
