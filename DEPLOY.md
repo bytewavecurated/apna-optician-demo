@@ -71,6 +71,18 @@ Render's free web service is the least friction: 512 MB, no card, HTTPS and a
 1. Push this repository to GitHub (already done).
 2. [render.com](https://render.com) → **New → Blueprint** → pick the repo.
    `render.yaml` in the root supplies the build and start commands.
+
+   > If the blueprint ever fails to sync, create the service by hand instead —
+   > **New → Web Service** — and use these two commands:
+   >
+   > ```
+   > build: npm install --include=dev --prefix server && npm install --include=dev --prefix client && CI=false GENERATE_SOURCEMAP=false NODE_OPTIONS=--max-old-space-size=460 npm run build --prefix client
+   > start: cd server && npm run demo
+   > ```
+   >
+   > `--include=dev` matters: `NODE_ENV=production` is set on the service, and
+   > npm reads that as `--omit=dev`, so the client's build toolchain never
+   > installs and the build dies with `react-app-rewired: not found`.
 3. It prompts for the secrets marked `sync: false`. Fill in:
 
 | Variable                                             | Value                                    |

@@ -15,7 +15,11 @@ services:
     runtime: node
     plan: free
     region: singapore # closest free region to India
-    buildCommand: npm install --prefix server && npm install --prefix client && CI=false NODE_OPTIONS=--max-old-space-size=1400 npm run build --prefix client
+    # --include=dev is not optional. NODE_ENV=production is set on this service,
+    # and npm treats that as --omit=dev, so the client's build toolchain
+    # (react-app-rewired, react-scripts) never installed and the build died on
+    # "react-app-rewired: not found" after installing 77 packages instead of 1300.
+    buildCommand: npm install --include=dev --prefix server && npm install --include=dev --prefix client && CI=false GENERATE_SOURCEMAP=false NODE_OPTIONS=--max-old-space-size=460 npm run build --prefix client
     startCommand: cd server && npm run demo
     healthCheckPath: /api/health
     envVars:
