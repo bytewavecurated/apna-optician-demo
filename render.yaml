@@ -15,11 +15,12 @@ services:
     runtime: node
     plan: free
     region: singapore # closest free region to India
-    # --include=dev is not optional. NODE_ENV=production is set on this service,
-    # and npm treats that as --omit=dev, so the client's build toolchain
-    # (react-app-rewired, react-scripts) never installed and the build died on
-    # "react-app-rewired: not found" after installing 77 packages instead of 1300.
-    buildCommand: npm install --include=dev --prefix server && npm install --include=dev --prefix client && CI=false GENERATE_SOURCEMAP=false NODE_OPTIONS=--max-old-space-size=460 npm run build --prefix client
+    # The client is PRE-BUILT and committed (client/build). Render's free instance
+    # has 512 MB in total; a CRA build of this app needs 1-2 GB and dies with
+    # "Reached heap limit" long before it finishes. Building it here and shipping
+    # the output costs 3.5 MB and removes the whole failure mode.
+    # To refresh it: cd client && npm run build && commit client/build.
+    buildCommand: npm install --include=dev --prefix server
     startCommand: cd server && npm run demo
     healthCheckPath: /api/health
     envVars:

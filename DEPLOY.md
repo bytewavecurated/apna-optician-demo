@@ -73,16 +73,23 @@ Render's free web service is the least friction: 512 MB, no card, HTTPS and a
    `render.yaml` in the root supplies the build and start commands.
 
    > If the blueprint ever fails to sync, create the service by hand instead —
-   > **New → Web Service** — and use these two commands:
+   > **New → Web Service** — with these two commands:
    >
    > ```
-   > build: npm install --include=dev --prefix server && npm install --include=dev --prefix client && CI=false GENERATE_SOURCEMAP=false NODE_OPTIONS=--max-old-space-size=460 npm run build --prefix client
+   > build: npm install --include=dev --prefix server
    > start: cd server && npm run demo
    > ```
    >
-   > `--include=dev` matters: `NODE_ENV=production` is set on the service, and
-   > npm reads that as `--omit=dev`, so the client's build toolchain never
-   > installs and the build dies with `react-app-rewired: not found`.
+   > The client is already built and committed (`client/build`, 3.5 MB), so the
+   > host never runs a React build. That is deliberate: a CRA build of this app
+   > needs 1–2 GB and Render's free instance has 512 MB, which ends in
+   > `Reached heap limit` rather than a deploy.
+   >
+   > **After changing anything in `client/src`**, rebuild and commit it:
+   >
+   > ```bash
+   > cd client && npm run build && cd .. && git add client/build && git commit -m "Rebuild client"
+   > ```
 3. It prompts for the secrets marked `sync: false`. Fill in:
 
 | Variable                                             | Value                                    |

@@ -4,6 +4,10 @@ node_modules/
 
 # Build output
 client/build/
+# ...except the demo repo ships a pre-built client on purpose: Render's free
+# instance has 512 MB and a CRA build of this size needs 1-2 GB, so the build is
+# made here and committed rather than compiled on the host. See DEPLOY.md.
+!client/build/
 
 # Environment variables
 .env
