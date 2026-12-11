@@ -90,6 +90,7 @@ Render's free web service is the least friction: 512 MB, no card, HTTPS and a
    > ```bash
    > cd client && npm run build && cd .. && git add client/build && git commit -m "Rebuild client"
    > ```
+
 3. It prompts for the secrets marked `sync: false`. Fill in:
 
 | Variable                                             | Value                                    |
