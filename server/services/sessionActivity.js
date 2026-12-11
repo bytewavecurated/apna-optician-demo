@@ -73,8 +73,9 @@ export const logSessionIdlePolicy = () => {
         : minutes < 1
           ? '(sub-minute window: testing configuration, not a production setting)'
           : '(from SESSION_IDLE_MINUTES)';
+  /* One line. The operator wants the two numbers, not the policy essay. */
   console.log(
-    `Idle sign-out: ${minutes === 0 ? 'disabled' : `${minutes} minute(s) of inactivity`} for console roles ${note} · absolute cap ${absoluteCapHours()}h (SESSION_ABSOLUTE_HOURS; 0 disables). Customer sessions are unaffected.`
+    `Sessions: consoles idle-out after ${minutes === 0 ? 'never' : `${minutes}m`} ${note} · hard cap ${absoluteCapHours()}h · customers unaffected`
   );
   return minutes;
 };

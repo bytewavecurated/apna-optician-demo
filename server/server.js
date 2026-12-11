@@ -531,6 +531,17 @@ app.get('*', (req, res) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ success: false, message: 'API route not found.' });
   }
+  /*
+   * A missing FILE is a 404, not "the frontend is not built".
+   *
+   * Browsers re-request a registered service worker (/sw.js) forever, and this
+   * answered every such request with a 503 HTML page - which the request logger
+   * prints, so one stale registration filled the console with 503s. Anything
+   * with a file extension is an asset: it either exists or it does not.
+   */
+  if (/\.(js|mjs|css|map|png|jpe?g|svg|webp|ico|woff2?|ttf|json|txt|xml|webmanifest)$/i.test(req.path)) {
+    return res.status(404).type('text/plain').send('Not found');
+  }
   if (!fs.existsSync(clientIndex)) {
     return res
       .status(503)
@@ -639,12 +650,10 @@ const ensureBootstrapAdmin = async () => {
        * backdoor. Say so, and name the one-off command instead.
        */
       const matches = password ? await byEmail.comparePassword(password).catch(() => false) : false;
-      console.warn(
-        `Bootstrap skipped: ${email} is already an administrator and its password was NOT changed by BOOTSTRAP_ADMIN_PASSWORD. ` +
-          (matches
-            ? 'The configured password does match - if sign-in still fails, the account is locked: '
-            : 'The configured password does NOT match the stored one. To set it deliberately: ') +
-          `${resetHint} --password "<new password>"`
+      console.log(
+        `Admin ${email} already exists; BOOTSTRAP_ADMIN_PASSWORD not applied (${
+          matches ? 'password matches' : 'password differs'
+        }). Reset: ${resetHint} --password "<new>"`
       );
       return null;
     }
@@ -782,9 +791,7 @@ const startServer = async () => {
        * longer loads anything, rather than concluding the data arrived.
        */
       console.warn(
-        'SEED_ON_BOOT is set but no longer has any effect: boot-time seeding was removed because the demo ' +
-          'dataset wipes the collections it owns. For a THROWAWAY local database run "node fixtures/apply.mjs" ' +
-          '(--force to overwrite, --expect-database=<name> to be certain which one).'
+        'SEED_ON_BOOT is ignored (boot seeding was removed). Seed explicitly: node fixtures/apply.mjs [--force]'
       );
     } else if (isProduction()) {
       const { default: User } = await import('./models/User.js');
@@ -796,9 +803,9 @@ const startServer = async () => {
         );
       }
     }
-    console.log(
-      'Seeding: never, from any environment. Demo fixtures live in server/fixtures/ and are applied explicitly.'
-    );
+    if (process.env.SEED_ON_BOOT) {
+      console.log('Seeding: never automatically. Demo fixtures live in server/fixtures/ and are applied explicitly.');
+    }
 
     /*
      * Mail health, out loud, at boot.

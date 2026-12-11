@@ -36,7 +36,12 @@ const comparisonListSchema = new mongoose.Schema({
 });
 
 comparisonListSchema.index({ user: 1, createdAt: -1 });
-comparisonListSchema.index({ shareToken: 1 });
+/*
+ * shareToken already carries `unique: true, sparse: true` on the field, which
+ * creates this index. Declaring it again here produced a duplicate - mongoose
+ * warns at boot, MongoDB refuses to create it, and the options on whichever
+ * definition loses are silently dropped.
+ */
 
 const ComparisonList = mongoose.model('ComparisonList', comparisonListSchema);
 

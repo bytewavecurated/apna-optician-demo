@@ -401,8 +401,14 @@ router.get('/revenue', verifyToken, verifyAdmin, async (req, res) => {
           orders: { $sum: 1 },
           platformFees: { $sum: '$platformFee' },
           deliveryCharges: { $sum: '$deliveryCharge' },
-          demo: { dataOrigin: 'demo' },
-          live: { dataOrigin: 'live' },
+          /*
+           * `{ dataOrigin: 'demo' }` is not an accumulator - it is a plain object
+           * literal in a $group stage, which the server rejects outright with
+           * "The field 'demo' must be an accumulator object" and a 500 on the
+           * whole revenue page. Counting the two origins is what was meant.
+           */
+          demo: { $sum: { $cond: [{ $eq: ['$dataOrigin', 'demo'] }, 1, 0] } },
+          live: { $sum: { $cond: [{ $eq: ['$dataOrigin', 'live'] }, 1, 0] } },
         },
       },
       { $sort: { _id: 1 } },

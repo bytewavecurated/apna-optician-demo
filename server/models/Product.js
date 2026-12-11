@@ -464,7 +464,10 @@ productSchema.post('init', function backfillMissingName(doc) {
 productSchema.statics.fillMissingNames = async function fillMissingNames() {
   const res = await this.updateMany(
     { title: { $exists: true, $nin: [null, ''] }, $or: [{ name: { $exists: false } }, { name: null }, { name: '' }] },
-    [{ $set: { name: '$title' } }]
+    [{ $set: { name: '$title' } }],
+    /* mongoose 9 refuses an array update without this: an array is otherwise
+       read as a list of update operators, not as an aggregation pipeline. */
+    { updatePipeline: true }
   );
   return res.modifiedCount ?? 0;
 };
