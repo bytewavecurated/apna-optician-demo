@@ -715,7 +715,27 @@ const startServer = async () => {
       process.exit(1);
     }
 
-    console.log('Connecting to MongoDB Atlas...');
+    /*
+     * Name the target, never the credentials.
+     *
+     * "bad auth" on a hosted box gives the operator nothing to work with: is the
+     * password wrong, or is the URI pointing at a cluster that no longer has that
+     * user? The host and database answer the second question instantly and
+     * neither is a secret.
+     */
+    const described = (() => {
+      try {
+        const rest = mongoUri.replace(/^mongodb(\+srv)?:\/\//, '');
+        const [creds, tail] = rest.split('@');
+        const user = creds.includes(':') ? creds.split(':')[0] : '';
+        const [hostPart, query] = tail.split('?');
+        const [host, db] = hostPart.split('/');
+        return `${host || '(no host)'} · database ${db || '(none: mongosh uses "test")'} · user ${user || '(none)'}`;
+      } catch {
+        return '(unparseable MONGODB_URI)';
+      }
+    })();
+    console.log(`Connecting to MongoDB: ${described}`);
 
     await mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 30000,
@@ -1013,10 +1033,12 @@ const startServer = async () => {
   } catch (err) {
     console.error('❌ Startup error:', err.message);
     console.error('\n🔧 Troubleshooting:');
-    console.error('1. Check your MONGODB_URI in server/.env file');
-    console.error('2. Make sure MongoDB Atlas IP whitelist includes 0.0.0.0/0');
-    console.error('3. Verify your MongoDB Atlas username and password');
-    console.error('4. Wait 1-2 minutes after updating IP whitelist');
+    console.error('1. Check MONGODB_URI - in server/.env locally, in the environment variables on a host');
+    console.error('2. "bad auth" means the USERNAME or PASSWORD is wrong, not the network:');
+    console.error("   reset that database user's password in Atlas -> Database Access, then rebuild the URI");
+    console.error('   (a password containing @ : / ? # % & must be percent-encoded)');
+    console.error('3. A TIMEOUT instead means the host is not allowed: Atlas -> Network Access -> 0.0.0.0/0');
+    console.error('4. The database name is the path segment: ...mongodb.net/apnaoptician-demo?retryWrites=true');
     process.exit(1);
   }
 };
