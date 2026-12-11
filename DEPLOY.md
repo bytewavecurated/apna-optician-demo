@@ -15,7 +15,7 @@ Test mode is a full sandbox of your account. It needs no KYC and no activation.
 1. Log in at [dashboard.razorpay.com](https://dashboard.razorpay.com).
 2. Flip the **Test Mode** toggle at the top of the dashboard. The header turns
    orange — you are now in the sandbox, not your real account.
-3. **Account & Settings → API Keys** (under *Website and app settings*).
+3. **Account & Settings → API Keys** (under _Website and app settings_).
 4. **Generate Test Key**. You get a Key ID and a Key Secret.
    - Key ID starts with `rzp_test_` — if it starts with `rzp_live_` you are in
      the wrong mode.
@@ -30,12 +30,12 @@ Test mode is a full sandbox of your account. It needs no KYC and no activation.
 
 Any future expiry, any CVV, any 4–10 digit OTP on the mock bank page approves.
 
-| Card | Number |
-|---|---|
-| Visa credit (success) | `4072 0000 0000 1003` |
-| Visa debit (success) | `4100 2800 0000 1007` |
+| Card                        | Number                |
+| --------------------------- | --------------------- |
+| Visa credit (success)       | `4072 0000 0000 1003` |
+| Visa debit (success)        | `4100 2800 0000 1007` |
 | Mastercard credit (success) | `5320 0000 0000 1000` |
-| RuPay credit (success) | `6527 6589 0000 1005` |
+| RuPay credit (success)      | `6527 6589 0000 1005` |
 
 For a failure, pay with a success card and choose **Failure** on the mock bank
 page. Test-mode UPI works too: use any test VPA, and `success@razorpay` /
@@ -73,15 +73,15 @@ Render's free web service is the least friction: 512 MB, no card, HTTPS and a
    `render.yaml` in the root supplies the build and start commands.
 3. It prompts for the secrets marked `sync: false`. Fill in:
 
-| Variable | Value |
-|---|---|
-| `MONGODB_URI` | the `/apnaoptician-demo` URI from step 2 |
-| `BOOTSTRAP_ADMIN_EMAIL` | your address |
-| `BOOTSTRAP_ADMIN_PASSWORD` | 12+ characters |
-| `ADMIN_EMAIL` | same as the bootstrap email |
-| `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | from cloudinary.com → Dashboard |
-| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | the `rzp_test_…` pair from step 1 |
-| `RAZORPAY_WEBHOOK_SECRET` | the string you chose in step 1 |
+| Variable                                             | Value                                    |
+| ---------------------------------------------------- | ---------------------------------------- |
+| `MONGODB_URI`                                        | the `/apnaoptician-demo` URI from step 2 |
+| `BOOTSTRAP_ADMIN_EMAIL`                              | your address                             |
+| `BOOTSTRAP_ADMIN_PASSWORD`                           | 12+ characters                           |
+| `ADMIN_EMAIL`                                        | same as the bootstrap email              |
+| `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | from cloudinary.com → Dashboard          |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET`            | the `rzp_test_…` pair from step 1        |
+| `RAZORPAY_WEBHOOK_SECRET`                            | the string you chose in step 1           |
 
 4. **Create Web Service**. First build takes 5–10 minutes (the React build is
    the slow part).
@@ -100,14 +100,14 @@ is refused.
 
 ## 4. What the free plan does and does not do
 
-| | Reality | What it means for the demo |
-|---|---|---|
-| Idle sleep | sleeps after 15 min, ~1 min to wake | the first visit after a quiet spell shows a loading page — normal, not broken |
-| Filesystem | ephemeral | uploads must go to Cloudinary (`STORAGE_BACKEND=cloudinary`); anything written to disk is lost on restart |
-| Outbound SMTP | ports **25/465/587 blocked** | no sign-in codes (DEMO_MODE needs none) and invoice mail will not send; both are reported, not silent |
-| Hours | 750 instance-hours/month | one service, all month — enough |
-| Restarts | can happen any time | the seed skips a non-empty database, so a restart does not wipe your demo data |
-| WebSockets | supported | live order and notification updates work |
+|               | Reality                             | What it means for the demo                                                                                |
+| ------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Idle sleep    | sleeps after 15 min, ~1 min to wake | the first visit after a quiet spell shows a loading page — normal, not broken                             |
+| Filesystem    | ephemeral                           | uploads must go to Cloudinary (`STORAGE_BACKEND=cloudinary`); anything written to disk is lost on restart |
+| Outbound SMTP | ports **25/465/587 blocked**        | no sign-in codes (DEMO_MODE needs none) and invoice mail will not send; both are reported, not silent     |
+| Hours         | 750 instance-hours/month            | one service, all month — enough                                                                           |
+| Restarts      | can happen any time                 | the seed skips a non-empty database, so a restart does not wipe your demo data                            |
+| WebSockets    | supported                           | live order and notification updates work                                                                  |
 
 ---
 
