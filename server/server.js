@@ -782,6 +782,37 @@ const startServer = async () => {
     await ensureBootstrapAdmin();
 
     /*
+     * The demo's way back in when the administrator password is lost.
+     *
+     * A free host has no shell, so scripts/reset_operator.mjs cannot be run on
+     * one. DEMO_ADMIN_RESET_PASSWORD=<new> plus a redeploy sets the password for
+     * BOOTSTRAP_ADMIN_EMAIL (or ADMIN_EMAIL) at boot. DEMO_MODE only - on a real
+     * deployment this would be a permanent backdoor sitting in an env file.
+     */
+    const { demoAdminReset } = await import('./config/demoMode.js');
+    const reset = demoAdminReset();
+    if (reset) {
+      try {
+        const { default: User } = await import('./models/User.js');
+        const target = await User.findOne({ email: reset.email }).select('+password');
+        if (!target) {
+          console.warn(`DEMO_ADMIN_RESET_PASSWORD is set but there is no account for ${reset.email}.`);
+        } else {
+          target.password = reset.password; // re-hashed by the model's pre-save hook
+          target.failedLoginAttempts = 0;
+          target.lockUntil = null;
+          await target.save();
+          console.log(
+            `Administrator password for ${reset.email} was reset from DEMO_ADMIN_RESET_PASSWORD. ` +
+              'Remove that variable now - it is not a place to keep a password.'
+          );
+        }
+      } catch (error) {
+        console.error('DEMO_ADMIN_RESET_PASSWORD could not be applied:', error.message);
+      }
+    }
+
+    /*
      * No seeding, in any environment.
      *
      * This block called the demo dataset on boot whenever the database looked empty. The

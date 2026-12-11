@@ -1,6 +1,7 @@
 import { BRAND_NAME, contacts } from '../config/brand.js';
 import nodemailer from 'nodemailer';
 import { isProduction } from '../config/authMode.js';
+import { isDemoMode } from '../config/demoMode.js';
 
 /*
  * One from-line for the whole platform. The module previously hard-coded
@@ -105,8 +106,20 @@ const mailTransport = () => {
  * deliberately no mail account, the code is handed back so the caller can be
  * honest about it instead of shipping a "check your inbox" dead end.
  */
+/*
+ * May this process hand the code back in the HTTP response?
+ *
+ * Outside production, yes - that is the developer convenience that keeps a
+ * broken mailer from locking the operator out. The demo needs the same thing for
+ * a different reason: a free host blocks outbound SMTP ports, so the OTP screen
+ * could be shown but never satisfied. In DEMO_MODE the code is displayed and the
+ * flow can be walked end to end. It is a public sandbox; the code protects
+ * nothing there that DEMO_MODE has not already opened.
+ */
+const mayShowCode = () => !isProduction() || isDemoMode();
+
 const undeliverable = (otp, email) => {
-  if (isProduction()) {
+  if (!mayShowCode()) {
     console.error(`OTP delivery is impossible: SMTP is not configured in production (subject account ${email}).`);
     return { success: false, delivered: false, reason: 'smtp-unconfigured' };
   }
@@ -185,7 +198,7 @@ export async function sendOtpBounded(email, otp, type = 'login', waitMs) {
    * leaves them with no code and no message: exactly the dead end this file is
    * supposed to avoid.
    */
-  if (!isProduction()) return sendOTP(email, otp, type);
+  if (!isProduction() || isDemoMode()) return sendOTP(email, otp, type);
 
   const deadline = Number(waitMs ?? process.env.OTP_SEND_WAIT_MS ?? 1200);
   const send = sendOTP(email, otp, type);
@@ -307,7 +320,7 @@ export const sendOTP = async (email, otp, type = 'login') => {
    * broken instead of the mailer. In production this key is absent, so the
    * refusal there is unchanged.
    */
-  return { ...result, ...(isProduction() ? {} : { devCode: String(otp) }) };
+  return { ...result, ...(mayShowCode() ? { devCode: String(otp) } : {}) };
 };
 
 /*

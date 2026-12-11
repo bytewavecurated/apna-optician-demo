@@ -34,7 +34,7 @@ const truthy = (value) =>
  * (ADMIN_EMAIL / BOOTSTRAP_ADMIN_EMAIL), and every use writes a SecurityAudit
  * row the Security Desk shows. Turn it back off once the mailer works.
  */
-import { isDemoMode } from './demoMode.js';
+import { isDemoMode, demoOtpRequired } from './demoMode.js';
 export const stepUpBreakGlassAllowed = () => truthy(process.env.STEPUP_BREAK_GLASS);
 
 export const isProduction = () =>
@@ -44,8 +44,9 @@ export const isProduction = () =>
 
 /** Out of production, bypass is on unless explicitly switched off. In production it never happens. */
 export const otpBypassAllowed = (allowedEmails = [], email = '') => {
-  // Demo clone: no second factor for anybody. See config/demoMode.js.
-  if (isDemoMode()) return true;
+  // Demo clone: no second factor for anybody, unless DEMO_REQUIRE_OTP says the
+  // OTP screen is what is being shown. See config/demoMode.js.
+  if (isDemoMode() && !demoOtpRequired()) return true;
   if (isProduction()) return false;
   const flag = String(process.env.AUTH_OTP_BYPASS ?? '')
     .trim()

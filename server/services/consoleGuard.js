@@ -9,11 +9,12 @@ import { createChallenge } from '../routes/mfa.js';
 import { mailUsable } from './email.js';
 import SecurityAudit from '../models/SecurityAudit.js';
 import { stepUpBreakGlassAllowed } from '../config/authMode.js';
-import { isDemoMode } from '../config/demoMode.js';
+import { isDemoMode, demoOtpRequired } from '../config/demoMode.js';
 
 export async function consoleSecondFactor(type, doc) {
-  // Demo clone: the password is the whole door. See config/demoMode.js.
-  if (isDemoMode()) return { allow: true };
+  // Demo clone: the password is the whole door - unless DEMO_REQUIRE_OTP asks
+  // for the second factor to be demonstrated. See config/demoMode.js.
+  if (isDemoMode() && !demoOtpRequired()) return { allow: true };
   const verdict = await evaluateLogin(type, doc._id, doc);
   if (verdict.kind === 'none') return { allow: true };
   const via = verdict.kind === 'totp' ? 'totp' : verdict.channel === 'phone' ? 'phone' : 'email';

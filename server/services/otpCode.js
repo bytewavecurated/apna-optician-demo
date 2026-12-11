@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { isDemoMode } from '../config/demoMode.js';
+import { isDemoMode, demoOtpRequired } from '../config/demoMode.js';
 
 /**
  * OTP codes, stored as keyed digests instead of the code itself.
@@ -39,8 +39,9 @@ export const stampOtp = (doc, field, code) => {
 
 /** True when `code` is the still-live value for that document field. */
 export const matchOtp = (doc, field, code) => {
-  // Demo clone: the OTP screen, where one is still shown, accepts any code.
-  if (isDemoMode()) return true;
+  // Demo clone: the OTP screen accepts any code - unless DEMO_REQUIRE_OTP is on,
+  // where the flow is the thing being demonstrated and a wrong code must fail.
+  if (isDemoMode() && !demoOtpRequired()) return true;
   if (!doc) return false;
   const stored = doc[field];
   if (typeof stored !== 'string' || !stored) return false;

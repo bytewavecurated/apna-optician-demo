@@ -46,3 +46,38 @@ export const isDemoMode = () => {
   if (falsy(raw)) return false;
   return truthy(raw);
 };
+
+/**
+ * Keep the second factor ON in the demo, for one role or all of them.
+ *
+ * The clone's default is "no OTP anywhere" so a tester can walk the consoles
+ * without a mail server. That is the wrong default when the thing you want to
+ * demonstrate IS the OTP screen: `DEMO_REQUIRE_OTP=true` puts it back, and the
+ * code is shown on the page because a free host cannot open an outbound SMTP
+ * port (Render blocks 25/465/587) and this clone has no HTTP mail provider.
+ *
+ * It is still a demo: the code is on screen, so it proves the flow and protects
+ * nothing. Never enable this on anything holding real accounts.
+ */
+export const demoOtpRequired = () => isDemoMode() && truthy(process.env.DEMO_REQUIRE_OTP);
+
+/**
+ * The demo's escape hatch for a forgotten administrator password.
+ *
+ * Free hosts have no shell, so `scripts/reset_operator.mjs` cannot be run on
+ * one. Setting DEMO_ADMIN_RESET_PASSWORD=<new password> and redeploying sets it
+ * at boot for the account named in BOOTSTRAP_ADMIN_EMAIL (or ADMIN_EMAIL), then
+ * says so in the log and asks you to remove the variable.
+ *
+ * DEMO_MODE only. On a real deployment the same convenience would be a
+ * permanent backdoor in an environment file.
+ */
+export const demoAdminReset = () => {
+  if (!isDemoMode()) return null;
+  const password = String(process.env.DEMO_ADMIN_RESET_PASSWORD || '');
+  const email = String(process.env.BOOTSTRAP_ADMIN_EMAIL || process.env.ADMIN_EMAIL || '')
+    .trim()
+    .toLowerCase();
+  if (!password || !email) return null;
+  return { email, password };
+};

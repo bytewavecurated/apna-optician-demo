@@ -87,6 +87,32 @@ why the seed does not apply the bootstrap's 12-character minimum: this is the
 demo clone, and refusing a short password would strand the owner the same way.
 Use 12+ characters anywhere real.
 
+### Forgot the administrator password?
+
+Free hosts give you no shell, so `scripts/reset_operator.mjs` cannot run on one.
+Set these two on the host and redeploy:
+
+```dotenv
+DEMO_ADMIN_RESET_PASSWORD=<the new password>
+BOOTSTRAP_ADMIN_EMAIL=<the account to reset>
+```
+
+The boot log confirms it, and you should remove `DEMO_ADMIN_RESET_PASSWORD`
+straight afterwards — it is a one-off, not a place to keep a password.
+
+### Want the OTP screen in the demo?
+
+The clone normally skips every second factor. To demonstrate the real flow:
+
+```dotenv
+DEMO_REQUIRE_OTP=true
+```
+
+Sign-in then goes password → OTP screen, exactly as in production. Because a
+free host blocks outbound SMTP (Render blocks ports 25/465/587) and this clone
+has no HTTP mail provider, **the code is shown on the page** instead of being
+emailed. The flow is real; the delivery is not.
+
 ## 4. What the demo data contains
 
 - 4 sellers with published stock of every eyewear product they can fulfil
