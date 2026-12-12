@@ -490,8 +490,17 @@ const ProductDetails = () => {
                 autoPlay={false}
                 selectedItem={activeImage}
                 onChange={setActiveImage}
+                /* Both ways of moving through the photos: drag/swipe on touch and
+                   with a mouse (emulateTouch), and the arrows for anyone who
+                   does not want to drag. The tolerance stops a vertical page
+                   scroll from being read as a sideways swipe. */
                 swipeable={images.length > 1}
                 emulateTouch
+                useKeyboardArrows
+                swipeScrollTolerance={40}
+                preventMovementUntilSwipeScrollTolerance
+                dynamicHeight={false}
+                transitionTime={220}
               >
                 {images.map((img, idx) => (
                   <div

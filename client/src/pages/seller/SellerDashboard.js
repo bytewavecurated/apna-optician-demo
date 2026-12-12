@@ -12,6 +12,7 @@ import {
   FiRefreshCw,
   FiBarChart2,
   FiTag,
+  FiFileText,
 } from 'react-icons/fi';
 import { useAuth } from '../../contexts/AuthContext';
 import { seller as sellerApi, notifications } from '../../services/api';

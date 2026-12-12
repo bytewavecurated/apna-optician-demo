@@ -1027,6 +1027,55 @@ textarea:focus {
   outline-offset: 2px;
 }
 
+/*
+ * Nothing overflows the gallery.
+ *
+ * The carousel's track is wider than its frame by design, so without a clip on
+ * the wrapper the neighbouring slides bleed out sideways and the page grows a
+ * horizontal scrollbar. The frame, the track and the slide all stay inside the
+ * card.
+ */
+.pd-gallery .carousel {
+  width: 100%;
+  overflow: hidden;
+}
+.pd-gallery .carousel .slider-wrapper,
+.pd-gallery .carousel .slider {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+.pd-gallery .carousel .slide {
+  min-width: 100%;
+  max-width: 100%;
+}
+.pd-gallery .carousel .slide > div {
+  width: 100%;
+}
+/* The thumbnail strip scrolls sideways on its own when there are many photos,
+   which is the "scroll" half of browsing them; the arrows are the other. */
+.pd-thumbs {
+  scrollbar-color: var(--border) transparent;
+}
+.pd-thumbs::-webkit-scrollbar {
+  height: 6px;
+}
+.pd-thumbs::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+@media (max-width: 640px) {
+  .pd-gallery .carousel .control-arrow {
+    width: 30px;
+    height: 30px;
+    margin: 0 4px;
+  }
+  .pd-thumb {
+    width: 54px;
+    height: 54px;
+  }
+}
+
 /* Carousel arrows, sized for a product photo rather than the default 15%. */
 .pd-gallery .carousel .control-arrow {
   background: rgba(10, 23, 31, 0.35);

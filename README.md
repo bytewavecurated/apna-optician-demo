@@ -72,9 +72,9 @@ asked for.
 | Staff               | `/staff/login`               | `priya.staff@apnaoptician.in`         | `Staff123@`                |
 | Staff               | `/staff/login`               | `meera.staff@apnaoptician.in`         | `Staff123@`                |
 | Executive           | `/executive/login`           | `executive.delivery@apnaoptician.in`  | `Executive123@`            |
-| Delivery partner    | `/partner/login`             | `anjali.partner@apnaoptician.in`      | `Partner123@`              |
-| Delivery partner    | `/partner/login`             | `suresh.partner@apnaoptician.in`      | `Partner123@`              |
-| Delivery partner    | `/partner/login`             | `settlements.partner@apnaoptician.in` | `Partner123@`              |
+| Delivery partner    | `/delivery-partner/login`    | `anjali.partner@apnaoptician.in`      | `Partner123@`              |
+| Delivery partner    | `/delivery-partner/login`    | `suresh.partner@apnaoptician.in`      | `Partner123@`              |
+| Delivery partner    | `/delivery-partner/login`    | `settlements.partner@apnaoptician.in` | `Partner123@`              |
 | Manufacturer        | `/manufacturer/login`        | `rayban.manufacturer@apnaoptician.in` | `Manufacturer123@`         |
 | Manufacturer seller | `/manufacturer-seller/login` | `rayban.retailer1@apnaoptician.in`    | `Retailer123@`             |
 

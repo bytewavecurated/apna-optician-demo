@@ -98,6 +98,7 @@ const ManufacturerLogin = lazy(() => import('./pages/manufacturer/ManufacturerLo
 const ManufacturerOnboarding = lazy(() => import('./pages/ManufacturerOnboarding'));
 const ManufacturerDashboard = lazy(() => import('./pages/manufacturer/ManufacturerDashboard'));
 const ManufacturerSellerLogin = lazy(() => import('./pages/manufacturerSeller/ManufacturerSellerLogin'));
+const ConsoleOtpVerify = lazy(() => import('./pages/ConsoleOtpVerify'));
 const ManufacturerSellerDashboard = lazy(() => import('./pages/manufacturerSeller/ManufacturerSellerDashboard'));
 const FaceShapeGuide = lazy(() => import('./pages/FaceShapeGuide'));
 const SellerInventory = lazy(() => import('./pages/seller/SellerInventory'));
@@ -505,6 +506,11 @@ function App() {
           <Route path="/face-shape-guide" element={<FaceShapeGuide />} />
           <Route path="/lens-configuration/:productId" element={<LensConfiguration />} />
           <Route path="/delivery-partner/login" element={<DeliveryPartnerLogin />} />
+          {/* The README and the demo account table call this console "partner",
+              and /partner/login opened nothing at all - the catch-all sent the
+              visitor to the storefront. Both spellings now land on the same
+              screen; the canonical one stays /delivery-partner. */}
+          <Route path="/partner/login" element={<DeliveryPartnerLogin />} />
           <Route
             path="/delivery-partner/dashboard"
             element={
@@ -546,6 +552,7 @@ function App() {
           <Route path="/policy/privacy" element={<PrivacyPolicy />} />
           <Route path="/policy/epr" element={<EPRCompliance />} />
           <Route path="/executive/login" element={<ExecutiveLogin />} />
+          <Route path="/executive/verify-otp" element={<ConsoleOtpVerify console="executive" />} />
           <Route
             path="/executive/dashboard"
             element={
@@ -595,6 +602,7 @@ function App() {
             }
           />
           <Route path="/manufacturer/login" element={<ManufacturerLogin />} />
+          <Route path="/manufacturer/verify-otp" element={<ConsoleOtpVerify console="manufacturer" />} />
           <Route path="/manufacturer/onboarding/:token" element={<ManufacturerOnboarding />} />
           <Route
             path="/manufacturer/dashboard"
@@ -605,6 +613,7 @@ function App() {
             }
           />
           <Route path="/manufacturer-seller/login" element={<ManufacturerSellerLogin />} />
+          <Route path="/manufacturer-seller/verify-otp" element={<ConsoleOtpVerify console="manufacturer-seller" />} />
           <Route
             path="/manufacturer-seller/dashboard"
             element={
