@@ -111,6 +111,7 @@ const AUDITS = [
   ['weekly partner ranking (frozen clock)', 'scripts/partner_ranking_unit.mjs'],
   ['product upload requirements', 'scripts/product_requirements_unit.mjs'],
   ['entity code generation', 'server/scripts/entity_ids_unit.mjs'],
+  ['pricing: charges, GST, blocks, margin', 'server/scripts/pricing_unit.mjs'],
   ['storage guards and asset inventory', 'server/scripts/storage_upload_guards_unit.mjs'],
   ['harness disk guard', 'scripts/disk_headroom_unit.mjs'],
   ['fixture destruction guard', 'server/scripts/fixtures_destruction_guard_unit.mjs'],
