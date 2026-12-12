@@ -3,7 +3,6 @@ import { FiDollarSign, FiClock, FiCheckCircle, FiAlertCircle, FiTruck } from 're
 import api from '../../services/api';
 import { toastError } from '../../services/errors.js';
 import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import BackButton from '../../components/BackButton';
 import PortalFrame from '../../components/PortalFrame';
 import { SELLER_NAV as NAV } from '../../utils/portalNav';
@@ -97,7 +96,6 @@ export default function SellerPayouts() {
             <div className="spinner spinner-lg" />
           </div>
         </main>
-        <Footer />
       </div>
     );
   }
@@ -365,7 +363,6 @@ export default function SellerPayouts() {
             )}
           </div>
         </main>
-        <Footer />
       </div>
     </PortalFrame>
   );

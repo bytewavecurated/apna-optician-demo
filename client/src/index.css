@@ -2283,9 +2283,28 @@ textarea:focus {
   font-size: 15px;
   color: var(--text-primary);
 }
+/*
+ * The content column must be allowed to SHRINK.
+ *
+ * A flex item's default `min-width` is `auto`, which means "never narrower than
+ * my content" - so one wide table or a long unbroken string pushed the column
+ * past the rail instead of scrolling inside itself, and the whole page grew a
+ * horizontal scrollbar with the sidebar sliding out of view. `min-width: 0` lets
+ * the column be as narrow as the space it has; `overflow-x: auto` then gives any
+ * oversized table somewhere to go that is not the page.
+ */
 .pf-content {
   flex: 1;
+  min-width: 0;
   padding: 18px;
+  overflow-x: auto;
+}
+/* The rail stays put while a long console page scrolls past it. */
+.pf-rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
 }
 .pf-burger {
   display: none;

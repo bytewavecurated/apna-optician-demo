@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { seller as sellerApi } from '../../services/api';
-import Header from '../../components/Header';
-import Footer from '../../components/Footer';
+import PortalFrame from '../../components/PortalFrame.jsx';
+import { SELLER_NAV as NAV } from '../../utils/portalNav';
 import { FiPackage, FiTrendingUp, FiAlertTriangle, FiCheckCircle, FiXCircle, FiBarChart2 } from 'react-icons/fi';
 import { oneOf } from '../../services/apiResponse.js';
 import { toastError } from '../../services/errors.js';
@@ -42,38 +42,33 @@ const SellerInventoryAnalytics = () => {
 
   if (loading) {
     return (
-      <>
-        <Header />
+      <PortalFrame role="seller" items={NAV}>
         <div className="container page-wrapper">
           <div style={{ textAlign: 'center', padding: '60px 20px' }}>
             <div className="spinner"></div>
             <p style={{ marginTop: '16px', color: 'var(--text-secondary)' }}>Loading analytics...</p>
           </div>
         </div>
-        <Footer />
-      </>
+      </PortalFrame>
     );
   }
 
   if (!analytics) {
     return (
-      <>
-        <Header />
+      <PortalFrame role="seller" items={NAV}>
         <div className="container page-wrapper">
           <div style={{ textAlign: 'center', padding: '60px 20px' }}>
             <p>No analytics data available</p>
           </div>
         </div>
-        <Footer />
-      </>
+      </PortalFrame>
     );
   }
 
   const { summary, stockDistribution, categoryDistribution, fastMoving, slowMoving, deadStock, stockTrend } = analytics;
 
   return (
-    <>
-      <Header />
+    <PortalFrame role="seller" items={NAV}>
       <div className="container page-wrapper">
         <div style={{ marginBottom: '24px' }}>
           <span className="eyebrow">Stock position</span>
@@ -334,8 +329,7 @@ const SellerInventoryAnalytics = () => {
           </div>
         </div>
       </div>
-      <Footer />
-    </>
+    </PortalFrame>
   );
 };
 

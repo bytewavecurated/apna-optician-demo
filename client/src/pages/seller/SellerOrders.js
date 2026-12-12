@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { FiPackage, FiSearch, FiChevronLeft, FiChevronRight, FiTruck } from 'react-icons/fi';
 import { seller as sellerApi } from '../../services/api';
 import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import toast from 'react-hot-toast';
 import { listOf, paginationOf } from '../../services/apiResponse.js';
 import { toastError } from '../../services/errors.js';
@@ -386,7 +385,6 @@ const SellerOrders = () => {
             )}
           </div>
         </main>
-        <Footer />
       </div>
     </PortalFrame>
   );

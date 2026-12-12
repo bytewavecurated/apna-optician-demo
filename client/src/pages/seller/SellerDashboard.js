@@ -18,7 +18,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { seller as sellerApi, notifications } from '../../services/api';
 import { onNewOrder, offNewOrder } from '../../services/socket';
 import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import toast from 'react-hot-toast';
 import { listOf, oneOf } from '../../services/apiResponse.js';
 import PortalFrame from '../../components/PortalFrame';
@@ -259,7 +258,6 @@ const SellerDashboard = () => {
             )}
           </div>
         </main>
-        <Footer />
       </div>
     </PortalFrame>
   );

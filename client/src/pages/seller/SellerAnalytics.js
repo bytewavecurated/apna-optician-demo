@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { FiTrendingUp, FiDollarSign, FiShoppingBag, FiPackage } from 'react-icons/fi';
 import { seller as sellerApi } from '../../services/api';
 import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import { oneOf } from '../../services/apiResponse.js';
 import PortalFrame from '../../components/PortalFrame';
 import { SELLER_NAV as NAV } from '../../utils/portalNav';
@@ -236,7 +235,6 @@ const SellerAnalytics = () => {
             )}
           </div>
         </main>
-        <Footer />
         <style>{`@media (max-width: 768px) { .analytics-grid { grid-template-columns: 1fr !important; } }`}</style>
       </div>
     </PortalFrame>

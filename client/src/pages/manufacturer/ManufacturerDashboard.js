@@ -18,6 +18,13 @@ const ManufacturerDashboard = () => {
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [showAddSeller, setShowAddSeller] = useState(false);
   const [editingSeller, setEditingSeller] = useState(null);
+  /* The view and edit buttons in the product table were drawn and inert - no
+     onClick at all. View goes to the storefront page for that product; edit
+     opens this sheet, which posts to the same update endpoint the seller console
+     uses. */
+  const [editingProduct, setEditingProduct] = useState(null);
+  const [editForm, setEditForm] = useState({});
+  const [savingEdit, setSavingEdit] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [profile, setProfile] = useState({ companyName: '', phone: '', gstNumber: '', brands: [] });
   const [brandDraft, setBrandDraft] = useState('');
@@ -326,6 +333,46 @@ const ManufacturerDashboard = () => {
   const handleLogout = () => {
     manufacturerLogout();
     navigate('/manufacturer/login');
+  };
+
+  const openProductEditor = (product) => {
+    setEditingProduct(product);
+    setEditForm({
+      title: product.title || product.name || '',
+      brand: product.brand || '',
+      category: product.category || '',
+      price: product.price ?? '',
+      discountedPrice: product.discountedPrice ?? '',
+      stock: product.stock ?? '',
+      description: product.description || '',
+    });
+  };
+
+  const saveProductEdit = async () => {
+    if (!editingProduct) return;
+    const price = Number(editForm.price);
+    if (!editForm.title.trim()) return toast.error('A product needs a title.');
+    if (!Number.isFinite(price) || price <= 0) return toast.error('Price must be a positive number.');
+
+    setSavingEdit(true);
+    try {
+      await api.put(`/products/${editingProduct._id}`, {
+        title: editForm.title.trim(),
+        brand: editForm.brand.trim(),
+        category: editForm.category,
+        price,
+        discountedPrice: editForm.discountedPrice === '' ? undefined : Number(editForm.discountedPrice),
+        stock: editForm.stock === '' ? undefined : Number(editForm.stock),
+        description: editForm.description,
+      });
+      toast.success('Product updated');
+      setEditingProduct(null);
+      fetchProducts();
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not save the product.');
+    } finally {
+      setSavingEdit(false);
+    }
   };
 
   const handleDiscontinue = async (productId) => {
@@ -865,6 +912,10 @@ const ManufacturerDashboard = () => {
                         <td style={{ padding: '12px' }}>
                           <div style={{ display: 'flex', gap: '8px' }}>
                             <button
+                              type="button"
+                              title="View on the storefront"
+                              aria-label={`View ${product.title || 'product'}`}
+                              onClick={() => navigate(`/product/${product._id}`)}
                               style={{
                                 padding: '6px',
                                 background: 'var(--brand)',
@@ -877,6 +928,10 @@ const ManufacturerDashboard = () => {
                               <FiEye size={16} />
                             </button>
                             <button
+                              type="button"
+                              title="Edit this product"
+                              aria-label={`Edit ${product.title || 'product'}`}
+                              onClick={() => openProductEditor(product)}
                               style={{
                                 padding: '6px',
                                 background: 'var(--warning)',
@@ -2455,6 +2510,88 @@ const ManufacturerDashboard = () => {
           }
         `}
         </style>
+
+        {editingProduct && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Edit product"
+            onClick={() => !savingEdit && setEditingProduct(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(10,23,31,0.55)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 16,
+              zIndex: 200,
+            }}
+          >
+            <div
+              className="card"
+              onClick={(e) => e.stopPropagation()}
+              style={{ width: '100%', maxWidth: 560, maxHeight: '88vh', overflowY: 'auto', padding: 'var(--card-pad)' }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0 }}>Edit product</h2>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => setEditingProduct(null)}
+                  disabled={savingEdit}
+                >
+                  <FiX size={14} /> Close
+                </button>
+              </div>
+
+              {[
+                ['title', 'Title', 'text'],
+                ['brand', 'Brand', 'text'],
+                ['category', 'Category', 'text'],
+                ['price', 'Price (₹)', 'number'],
+                ['discountedPrice', 'Discounted price (₹)', 'number'],
+                ['stock', 'Stock', 'number'],
+              ].map(([key, label, type]) => (
+                <label key={key} style={{ display: 'block', marginBottom: 12 }}>
+                  <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>{label}</span>
+                  <input
+                    className="input"
+                    type={type}
+                    style={{ marginTop: 4 }}
+                    value={editForm[key] ?? ''}
+                    onChange={(e) => setEditForm((f) => ({ ...f, [key]: e.target.value }))}
+                  />
+                </label>
+              ))}
+
+              <label style={{ display: 'block', marginBottom: 16 }}>
+                <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}>Description</span>
+                <textarea
+                  className="input"
+                  rows={4}
+                  style={{ marginTop: 4 }}
+                  value={editForm.description ?? ''}
+                  onChange={(e) => setEditForm((f) => ({ ...f, description: e.target.value }))}
+                />
+              </label>
+
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={() => setEditingProduct(null)}
+                  disabled={savingEdit}
+                >
+                  Cancel
+                </button>
+                <button type="button" className="btn btn-primary" onClick={saveProductEdit} disabled={savingEdit}>
+                  {savingEdit ? 'Saving…' : 'Save changes'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </PortalFrame>
   );

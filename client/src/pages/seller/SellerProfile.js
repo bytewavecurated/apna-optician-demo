@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { FiSave } from 'react-icons/fi';
 import { useAuth } from '../../contexts/AuthContext';
 import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import PortalFrame from '../../components/PortalFrame';
 import { SELLER_NAV as NAV } from '../../utils/portalNav';
 
@@ -148,7 +147,6 @@ const SellerProfile = () => {
             </div>
           </div>
         </main>
-        <Footer />
       </div>
     </PortalFrame>
   );

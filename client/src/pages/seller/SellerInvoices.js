@@ -3,7 +3,6 @@ import { FiFileText, FiDownload } from 'react-icons/fi';
 import { invoices as invoicesApi } from '../../services/api';
 import { toastError } from '../../services/errors.js';
 import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import BackButton from '../../components/BackButton';
 import { downloadInvoicePdf } from '../../components/InvoiceDownload.js';
 import PortalFrame from '../../components/PortalFrame';
@@ -164,7 +163,6 @@ export default function SellerInvoices() {
             </div>
           ) : null}
         </main>
-        <Footer />
       </div>
     </PortalFrame>
   );

@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { FiPackage, FiSearch, FiFilter, FiCheck, FiX, FiEye, FiChevronDown } from 'react-icons/fi';
 import { seller as sellerApi, returns as returnsApi } from '../../services/api';
 import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import toast from 'react-hot-toast';
 import { listOf } from '../../services/apiResponse.js';
 import { toastError } from '../../services/errors.js';
@@ -1040,8 +1039,6 @@ const SellerReturns = () => {
             </div>
           </div>
         )}
-
-        <Footer />
       </div>
     </PortalFrame>
   );

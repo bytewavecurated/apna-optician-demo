@@ -5,7 +5,6 @@ import SupplyDeclaration from '../../components/SupplyDeclaration';
 import { Link } from 'react-router-dom';
 import { seller as sellerApi, listOf } from '../../services/apiBridge';
 import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import BackButton from '../../components/BackButton';
 import toast from 'react-hot-toast';
 import { toastError } from '../../services/errors';
@@ -839,7 +838,6 @@ export default function SellerStock() {
             </>
           )}
         </main>
-        <Footer />
       </div>
     </PortalFrame>
   );

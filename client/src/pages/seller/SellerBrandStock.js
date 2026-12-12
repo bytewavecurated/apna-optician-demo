@@ -6,7 +6,6 @@ import { toast } from '../../services/api';
 import { toastError } from '../../services/errors';
 import SupplyDeclaration from '../../components/SupplyDeclaration';
 import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import PortalFrame from '../../components/PortalFrame';
 import { SELLER_NAV as NAV } from '../../utils/portalNav';
 
@@ -470,7 +469,6 @@ const SellerBrandStock = () => {
             })}
           </div>
         </main>
-        <Footer />
       </div>
     </PortalFrame>
   );

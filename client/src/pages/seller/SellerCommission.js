@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { seller as sellerApi } from '../../services/api';
-import Header from '../../components/Header';
-import Footer from '../../components/Footer';
+import PortalFrame from '../../components/PortalFrame.jsx';
+import { SELLER_NAV as NAV } from '../../utils/portalNav';
 import { FiDollarSign, FiTrendingUp, FiCheckCircle } from 'react-icons/fi';
 import { toastError } from '../../services/errors.js';
 
@@ -31,22 +31,19 @@ const SellerCommission = () => {
 
   if (loading) {
     return (
-      <>
-        <Header />
+      <PortalFrame role="seller" items={NAV}>
         <div className="container page-wrapper">
           <div style={{ textAlign: 'center', padding: '60px 20px' }}>
             <div className="spinner"></div>
             <p style={{ marginTop: '16px', color: 'var(--text-secondary)' }}>Loading commission data...</p>
           </div>
         </div>
-        <Footer />
-      </>
+      </PortalFrame>
     );
   }
 
   return (
-    <>
-      <Header />
+    <PortalFrame role="seller" items={NAV}>
       <div className="container page-wrapper">
         <div style={{ marginBottom: '24px' }}>
           <h1 style={{ fontSize: '28px', fontWeight: 700, marginBottom: '8px' }}>My Commission</h1>
@@ -169,8 +166,7 @@ const SellerCommission = () => {
           </>
         )}
       </div>
-      <Footer />
-    </>
+    </PortalFrame>
   );
 };
 
