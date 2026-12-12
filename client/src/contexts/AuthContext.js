@@ -223,7 +223,7 @@ export const AuthProvider = ({ children }) => {
       const data = response.data;
 
       if (data.requiresOTP) {
-        return { success: true, requiresOTP: true, email: data.email };
+        return { success: true, requiresOTP: true, email: data.email, devCode: data.devCode || null };
       }
 
       if (data.token) {
@@ -296,7 +296,7 @@ export const AuthProvider = ({ children }) => {
       const data = response.data;
 
       if (data.requiresOTP) {
-        return { success: true, requiresOTP: true, email: data.email };
+        return { success: true, requiresOTP: true, email: data.email, devCode: data.devCode || null };
       }
 
       if (data.token) {
@@ -388,7 +388,12 @@ export const AuthProvider = ({ children }) => {
         const response = await api.post('/delivery-partner/login', { email, password });
         const data = response.data;
         if (data.requiresOTP) {
-          return { success: true, requiresOTP: true, partnerId: data.partnerId || data.id };
+          return {
+            success: true,
+            requiresOTP: true,
+            partnerId: data.partnerId || data.id,
+            devCode: data.devCode || null,
+          };
         }
         if (!data.token) return { success: false, message: 'Unexpected response from the server.' };
         return { success: true, partner: partnerSession(data) };
@@ -501,7 +506,13 @@ export const AuthProvider = ({ children }) => {
       const data = response.data;
 
       if (data.requiresOTP) {
-        return { success: true, requiresOTP: true, email: data.email, sellerId: data.sellerId };
+        return {
+          success: true,
+          requiresOTP: true,
+          email: data.email,
+          sellerId: data.sellerId,
+          devCode: data.devCode || null,
+        };
       }
 
       if (data.token) {
@@ -674,7 +685,13 @@ export const AuthProvider = ({ children }) => {
       const data = response.data;
 
       if (data.requiresOTP) {
-        return { success: true, requiresOTP: true, email: data.email, executiveId: data.executiveId };
+        return {
+          success: true,
+          requiresOTP: true,
+          email: data.email,
+          executiveId: data.executiveId,
+          devCode: data.devCode || null,
+        };
       }
 
       if (data.token) {
@@ -729,7 +746,13 @@ export const AuthProvider = ({ children }) => {
       const data = response.data;
 
       if (data.requiresOTP) {
-        return { success: true, requiresOTP: true, email: data.email, manufacturerId: data.manufacturerId };
+        return {
+          success: true,
+          requiresOTP: true,
+          email: data.email,
+          manufacturerId: data.manufacturerId,
+          devCode: data.devCode || null,
+        };
       }
 
       if (data.token) {
@@ -784,7 +807,13 @@ export const AuthProvider = ({ children }) => {
       const data = response.data;
 
       if (data.requiresOTP) {
-        return { success: true, requiresOTP: true, email: data.email, sellerId: data.sellerId };
+        return {
+          success: true,
+          requiresOTP: true,
+          email: data.email,
+          sellerId: data.sellerId,
+          devCode: data.devCode || null,
+        };
       }
 
       if (data.token) {
