@@ -470,6 +470,11 @@ export const AuthProvider = ({ children }) => {
         sellerId: payload.sellerId,
         message: payload.message,
         needsPhoneVerify: true,
+        /* The server returns the code when it could not send it - no mailer, or
+           the demo clone on a host that blocks SMTP. Passing it through is what
+           lets the registration screen show it instead of asking for a code
+           nobody received. */
+        devCode: payload.phoneVerification?.devCode || null,
       };
     } catch (error) {
       const message = error.response?.data?.message || 'Registration failed';

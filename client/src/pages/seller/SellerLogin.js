@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import DevCodeNotice from '../../components/DevCodeNotice';
 import { Link, useNavigate } from 'react-router-dom';
 import { FiMail, FiLock, FiEye, FiEyeOff, FiKey } from 'react-icons/fi';
 import { motion } from 'framer-motion';
@@ -8,6 +9,7 @@ import Logo from '../../components/Logo';
 
 const SellerLogin = () => {
   const [step, setStep] = useState(1); // 1: email/password, 2: OTP
+  const [devCode, setDevCode] = useState(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
@@ -38,6 +40,7 @@ const SellerLogin = () => {
       if (result.success) {
         if (result.requiresOTP) {
           setMfaTicket(result.mfaTicket || null);
+          setDevCode(result.devCode || null);
           setStep(2);
           setSellerId(result.sellerId);
           toast.success('OTP sent to your email');
@@ -213,6 +216,7 @@ const SellerLogin = () => {
           </form>
         ) : (
           <form onSubmit={handleOTPSubmit} style={{ padding: '32px' }}>
+            <DevCodeNotice code={devCode} />
             <div style={{ marginBottom: '24px' }}>
               <label
                 style={{

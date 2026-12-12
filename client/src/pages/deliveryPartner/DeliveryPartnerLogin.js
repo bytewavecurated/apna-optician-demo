@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import DevCodeNotice from '../../components/DevCodeNotice';
 import { useNavigate, Link } from 'react-router-dom';
 import { deliveryPartner as deliveryApi } from '../../services/api';
 import toast from 'react-hot-toast';
@@ -9,6 +10,7 @@ import { useAuth } from '../../contexts/AuthContext';
 
 const DeliveryPartnerLogin = () => {
   const [step, setStep] = useState(1);
+  const [devCode, setDevCode] = useState(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
@@ -42,6 +44,7 @@ const DeliveryPartnerLogin = () => {
         const result = await partnerLogin(email, password);
         if (result.requiresOTP) {
           setPartnerId(result.partnerId);
+          setDevCode(result.devCode || null);
           setStep(2);
           toast.success('OTP sent to your email');
         } else if (result.success) {
@@ -251,6 +254,7 @@ const DeliveryPartnerLogin = () => {
           </form>
         ) : (
           <form onSubmit={handleOTPSubmit} style={{ padding: '32px' }}>
+            <DevCodeNotice code={devCode} />
             <div style={{ marginBottom: '24px' }}>
               <label
                 style={{

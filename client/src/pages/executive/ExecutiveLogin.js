@@ -20,7 +20,9 @@ const ExecutiveLogin = () => {
 
     if (result.success) {
       if (result.requiresOTP) {
-        navigate('/executive/verify-otp', { state: { executiveId: result.executiveId, email } });
+        navigate('/executive/verify-otp', {
+          state: { executiveId: result.executiveId, email, devCode: result.devCode },
+        });
       } else {
         navigate('/executive/dashboard');
       }

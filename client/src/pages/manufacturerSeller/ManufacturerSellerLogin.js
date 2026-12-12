@@ -20,7 +20,9 @@ const ManufacturerSellerLogin = () => {
 
     if (result.success) {
       if (result.requiresOTP) {
-        navigate('/manufacturer-seller/verify-otp', { state: { sellerId: result.sellerId, email } });
+        navigate('/manufacturer-seller/verify-otp', {
+          state: { sellerId: result.sellerId, email, devCode: result.devCode },
+        });
       } else {
         navigate('/manufacturer-seller/dashboard');
       }

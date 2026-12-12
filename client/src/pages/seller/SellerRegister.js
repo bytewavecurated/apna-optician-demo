@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import DevCodeNotice from '../../components/DevCodeNotice';
 import { Link, useNavigate } from 'react-router-dom';
 import { FiMail, FiLock, FiPhone, FiUser, FiHome, FiMapPin, FiChevronsRight } from 'react-icons/fi';
 import { useAuth } from '../../contexts/AuthContext';
@@ -26,6 +27,7 @@ const SellerRegister = () => {
     bankAccount: { accountNumber: '', ifscCode: '', bankName: '', branchName: '' },
   });
   const [verified, setVerified] = useState(null); // { sellerId } after registration
+  const [devCode, setDevCode] = useState(null);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const { sellerRegister, verifySellerPhoneOTP } = useAuth();
@@ -97,6 +99,7 @@ const SellerRegister = () => {
     if (result.success) {
       // Registration issues a phone OTP; the account is usable only after it.
       setVerified({ sellerId: result.sellerId, email: formData.email });
+      setDevCode(result.devCode || null);
     }
   };
 
@@ -142,6 +145,7 @@ const SellerRegister = () => {
             <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: '0 0 18px' }}>
               We sent a 6-digit code to {verified.email}. Your store will appear in the marketplace once it is verified.
             </p>
+            <DevCodeNotice code={devCode} message="This server cannot send the code, so it is shown here instead." />
             <div className="input-group">
               <label>OTP</label>
               <input

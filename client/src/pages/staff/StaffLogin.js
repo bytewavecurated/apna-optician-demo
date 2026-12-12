@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import DevCodeNotice from '../../components/DevCodeNotice';
 import { useNavigate } from 'react-router-dom';
 import { FiMail, FiLock, FiUser, FiKey } from 'react-icons/fi';
 import { motion } from 'framer-motion';
@@ -8,6 +9,7 @@ import Logo from '../../components/Logo';
 
 const StaffLogin = () => {
   const [step, setStep] = useState(1); // 1: email/password, 2: OTP
+  const [devCode, setDevCode] = useState(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
@@ -28,6 +30,7 @@ const StaffLogin = () => {
 
     if (result.success) {
       if (result.requiresOTP) {
+        setDevCode(result.devCode || null);
         setStep(2);
         toast.success('OTP sent to your email');
       } else if (result.token) {
@@ -180,6 +183,7 @@ const StaffLogin = () => {
           </form>
         ) : (
           <form onSubmit={handleOTPSubmit} style={{ padding: '32px' }}>
+            <DevCodeNotice code={devCode} />
             <div style={{ marginBottom: '24px' }}>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 500, marginBottom: '6px' }}>
                 Enter OTP

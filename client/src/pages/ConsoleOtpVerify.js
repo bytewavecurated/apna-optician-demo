@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { FiLock, FiArrowLeft } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
+import DevCodeNotice from '../components/DevCodeNotice';
 
 /*
  * The second half of a console sign-in.
@@ -51,6 +52,7 @@ const ConsoleOtpVerify = ({ console: consoleKey }) => {
   const state = location.state || {};
   const id = state[config.idKey];
   const email = state.email;
+  const devCode = state.devCode;
 
   /* Arriving here without a pending sign-in means a reload or a pasted URL: the
      id lived in router state, which does not survive either. */
@@ -90,6 +92,8 @@ const ConsoleOtpVerify = ({ console: consoleKey }) => {
         <p style={{ fontSize: 13.5, color: 'var(--text-secondary)', margin: '0 0 18px' }}>
           Enter the 6-digit code sent to {email || 'your registered address'}.
         </p>
+
+        <DevCodeNotice code={devCode} />
 
         <form onSubmit={submit}>
           <label htmlFor="otp" style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
