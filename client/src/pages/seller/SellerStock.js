@@ -3,7 +3,7 @@ import PortalFrame from '../../components/PortalFrame';
 import { SELLER_NAV as NAV } from '../../utils/portalNav';
 import SupplyDeclaration from '../../components/SupplyDeclaration';
 import { Link } from 'react-router-dom';
-import { cart as cartApi, listOf } from '../../services/apiBridge';
+import { seller as sellerApi, listOf } from '../../services/apiBridge';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import BackButton from '../../components/BackButton';
@@ -564,9 +564,9 @@ export default function SellerStock() {
     setLoading(true);
     try {
       const [stock, cat, pc] = await Promise.all([
-        cartApi.getMyStock(),
-        cartApi.getStockCatalogue(),
-        cartApi.getMyPriceChanges().catch(() => ({ data: { data: [] } })),
+        sellerApi.getMyStock(),
+        sellerApi.getStockCatalogue(),
+        sellerApi.getMyPriceChanges().catch(() => ({ data: { data: [] } })),
       ]);
       setRows(listOf(stock.data));
       setCatalog(cat.data.brands || []);
@@ -602,7 +602,7 @@ export default function SellerStock() {
   const togglePower = async (row) => {
     setBusy(String(row._id));
     try {
-      await cartApi.updateStock(row._id, { sellsWithPower: !row.sellsWithPower });
+      await sellerApi.updateStock(row._id, { sellsWithPower: !row.sellsWithPower });
       toast.success(!row.sellsWithPower ? 'Buyers can now add prescription lenses to this item' : 'Sold as-is only');
       load();
     } catch (err) {
@@ -628,7 +628,7 @@ export default function SellerStock() {
         return;
       }
 
-      const res = await cartApi.updateStock(row._id, { isListed: goingLive });
+      const res = await sellerApi.updateStock(row._id, { isListed: goingLive });
       if (goingLive) {
         toast.success('Listing shown to buyers.');
       } else {
@@ -649,7 +649,7 @@ export default function SellerStock() {
   const saveListingEdit = async (row, values, done) => {
     setBusy(String(row._id));
     try {
-      await cartApi.updateStock(row._id, {
+      await sellerApi.updateStock(row._id, {
         sellingPrice: Number(values.price),
         variants: (values.variants || []).map((v) => ({
           color: v.color || '',
@@ -672,7 +672,7 @@ export default function SellerStock() {
   const saveNew = async (draft) => {
     setSaving(true);
     try {
-      await cartApi.listStock({
+      await sellerApi.listStock({
         productId: draft.productId,
         sellingPrice: draft.sellingPrice,
         variants: draft.variants.filter((v) => Number(v.stock) >= 0),
@@ -699,7 +699,7 @@ export default function SellerStock() {
   const decide = async (c, decision) => {
     setBusy(c.stockId);
     try {
-      const res = await cartApi.decideMyPriceChange(c.stockId, decision);
+      const res = await sellerApi.decideMyPriceChange(c.stockId, decision);
       toast.success(res.data.message);
       load();
     } catch (err) {

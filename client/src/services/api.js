@@ -131,6 +131,20 @@ export const auth = {
 };
 
 export const seller = {
+  /* Seller stock listings. These sat under `admin` while the only page that
+     calls them - SellerStock - imported `cart`, so every call threw
+     "getMyStock is not a function" and the whole listing screen was dead. */
+  // Seller stock listings
+  getMyStock: (params) => api.get('/seller-stock', { params }),
+  getStockCatalogue: () => api.get('/seller-stock/catalogue'),
+  listStock: (data) => api.post('/seller-stock', data),
+  updateStock: (id, data) => api.put(`/seller-stock/${id}`, data),
+  deleteStock: (id) => api.delete(`/seller-stock/${id}`),
+  // Price-change acceptance: proposals expire after a working-day window.
+  getMyPriceChanges: () => api.get('/seller-stock/price-changes'),
+  decideMyPriceChange: (stockId, decision, token) =>
+    api.post(`/seller-stock/price-changes/${stockId}/decide`, { decision, token }),
+
   register: (data) => api.post('/seller/register', data),
   login: (email, password) => api.post('/seller/login', { email, password }),
   verifyOTP: (sellerId, otp) => api.post('/seller/verify-login-otp', { sellerId, otp }),
@@ -323,16 +337,6 @@ export const admin = {
     api.post(`/order-routing/${orderId}/assign`, { sellerId, adminNotes }),
   sweepRouting: () => api.post('/order-routing/sweep'),
   getRoutingForOrder: (orderId) => api.get(`/order-routing/${orderId}`),
-  // Seller stock listings
-  getMyStock: (params) => api.get('/seller-stock', { params }),
-  getStockCatalogue: () => api.get('/seller-stock/catalogue'),
-  listStock: (data) => api.post('/seller-stock', data),
-  updateStock: (id, data) => api.put(`/seller-stock/${id}`, data),
-  deleteStock: (id) => api.delete(`/seller-stock/${id}`),
-  // Price-change acceptance: proposals expire after a working-day window.
-  getMyPriceChanges: () => api.get('/seller-stock/price-changes'),
-  decideMyPriceChange: (stockId, decision, token) =>
-    api.post(`/seller-stock/price-changes/${stockId}/decide`, { decision, token }),
   decidePriceChangeByToken: (stockId, token, decision) =>
     api.post(`/seller-stock/public/price-changes/${stockId}/decide`, { token, decision }),
   adminPriceChanges: (params) => api.get('/seller-stock/admin/price-changes', { params }),
