@@ -1,28 +1,23 @@
 /**
- * Proximity-Based Order Routing Service
- * Finds sellers within 5-10km of customer location for order assignment
+ * Proximity-based order routing.
+ *
+ * The owner's rule: an order is offered only to sellers who hold that exact
+ * configuration and sit within 3 km of the customer - not the 10 km this used to
+ * use. Ten km in a city is a different delivery entirely: a longer leg, a larger
+ * partner payout and a slower promise. The radius is a variable now, so the
+ * number lives in one place and an operator can move it without a code change.
  */
 
 import Seller from '../models/Seller.js';
 import Order from '../models/Order.js';
 import { sendEmail, notify } from './email.js';
+import { calculateDistance, SELLER_RADIUS_KM, ORDER_ACCEPTANCE_TIMEOUT_MINUTES, MAX_CANDIDATE_SELLERS } from './geo.js';
 
-const DEFAULT_RADIUS_KM = 10;
-const ORDER_ACCEPTANCE_TIMEOUT_MINUTES = 30;
+const DEFAULT_RADIUS_KM = SELLER_RADIUS_KM;
 
 /**
  * Calculate distance between two coordinates using Haversine formula
  */
-const calculateDistance = (lat1, lon1, lat2, lon2) => {
-  const R = 6371; // Earth's radius in km
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
-};
 
 /**
  * Find sellers within radius of customer location
@@ -43,7 +38,7 @@ export const findNearbySellers = async (customerLat, customerLon, radiusKm = DEF
       isActive: true,
       isBanned: false,
       isOnline: true,
-    }).limit(5); // Get top 5 nearest sellers
+    }).limit(MAX_CANDIDATE_SELLERS); // nearest first
 
     // Calculate actual distances
     const sellersWithDistance = sellers.map((seller) => {
@@ -89,7 +84,7 @@ export const assignOrderToNearestSeller = async (orderId, customerLat, customerL
     if (!nearbyResult.success || nearbyResult.count === 0) {
       // No sellers found - mark as admin assignment required
       order.assignmentStatus = 'admin_required';
-      order.assignmentNotes = 'No sellers found within 10km radius';
+      order.assignmentNotes = `No sellers found within ${radiusKm}km radius`;
       await order.save();
 
       return {
