@@ -11,7 +11,7 @@ import {
   SELLER_RADIUS_KM,
   ORDER_ACCEPTANCE_TIMEOUT_MINUTES,
   MAX_CANDIDATE_SELLERS,
-  calculateDistance,
+  haversineKm,
 } from '../services/geo.js';
 
 let pass = 0;
@@ -31,15 +31,18 @@ check('at most 5 sellers are offered an order', MAX_CANDIDATE_SELLERS === 5, `go
 
 /* ── the distance the radius is measured with ─────────────────────────── */
 /* One degree of latitude is about 111.2 km anywhere on the globe. */
-near('1 degree of latitude is ~111 km', calculateDistance(0, 0, 1, 0), 111.19);
+near('1 degree of latitude is ~111 km', haversineKm({ lat: 0, lng: 0 }, { lat: 1, lng: 0 }), 111.19);
 /* Mumbai (19.0760, 72.8777) to Delhi (28.6139, 77.2090) is ~1153 km. */
-near('Mumbai to Delhi', calculateDistance(19.076, 72.8777, 28.6139, 77.209), 1153, 12);
+near('Mumbai to Delhi', haversineKm({ lat: 19.076, lng: 72.8777 }, { lat: 28.6139, lng: 77.209 }), 1153, 12);
 /* Two points 2 km apart must read as under the 3 km radius, and 4 km must not. */
-const twoKm = calculateDistance(19.076, 72.8777, 19.094, 72.8777); // ~2 km north
+const twoKm = haversineKm({ lat: 19.076, lng: 72.8777 }, { lat: 19.094, lng: 72.8777 }); // ~2 km north
 check('a shop 2 km away is inside the radius', twoKm < SELLER_RADIUS_KM, `${twoKm.toFixed(2)} km`);
-const fourKm = calculateDistance(19.076, 72.8777, 19.112, 72.8777); // ~4 km north
+const fourKm = haversineKm({ lat: 19.076, lng: 72.8777 }, { lat: 19.112, lng: 72.8777 }); // ~4 km north
 check('a shop 4 km away is outside the radius', fourKm > SELLER_RADIUS_KM, `${fourKm.toFixed(2)} km`);
-check('the same point is zero distance', calculateDistance(19.076, 72.8777, 19.076, 72.8777) === 0);
+check(
+  'the same point is zero distance',
+  haversineKm({ lat: 19.076, lng: 72.8777 }, { lat: 19.076, lng: 72.8777 }) === 0
+);
 
 const failed = fails.length;
 console.log(`\n${pass}/${pass + failed} routing-rule checks passed`);

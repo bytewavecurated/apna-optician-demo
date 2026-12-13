@@ -11,13 +11,9 @@
 import Seller from '../models/Seller.js';
 import Order from '../models/Order.js';
 import { sendEmail, notify } from './email.js';
-import { calculateDistance, SELLER_RADIUS_KM, ORDER_ACCEPTANCE_TIMEOUT_MINUTES, MAX_CANDIDATE_SELLERS } from './geo.js';
+import { haversineKm, SELLER_RADIUS_KM, ORDER_ACCEPTANCE_TIMEOUT_MINUTES, MAX_CANDIDATE_SELLERS } from './geo.js';
 
 const DEFAULT_RADIUS_KM = SELLER_RADIUS_KM;
-
-/**
- * Calculate distance between two coordinates using Haversine formula
- */
 
 /**
  * Find sellers within radius of customer location
@@ -42,15 +38,16 @@ export const findNearbySellers = async (customerLat, customerLon, radiusKm = DEF
 
     // Calculate actual distances
     const sellersWithDistance = sellers.map((seller) => {
-      const distance = calculateDistance(
-        customerLat,
-        customerLon,
-        seller.location.coordinates[1],
-        seller.location.coordinates[0]
+      /* GeoJSON stores [lng, lat]; haversineKm wants named points, which is the
+         order that is easy to get backwards and silently routes to the wrong
+         shop - so it is named here rather than positional. */
+      const distance = haversineKm(
+        { lat: customerLat, lng: customerLon },
+        { lat: seller.location.coordinates[1], lng: seller.location.coordinates[0] }
       );
       return {
         ...seller.toObject(),
-        distance: Math.round(distance * 100) / 100,
+        distance: distance === null ? null : Math.round(distance * 100) / 100,
       };
     });
 
