@@ -1,0 +1,187 @@
+/**
+ * The seller asks; the owner answers.
+ *
+ * A seller never types an amount. They ask for "everything I have earned" and the
+ * server derives the figure from delivered, paid orders that have not already
+ * been paid out - so a forged request with an amount in the body changes nothing,
+ * because the body is not read for one.
+ *
+ * Every state change goes through the rules in services/payoutRules.js, which is
+ * the same module the admin page and the tests read. A payout that skips a step
+ * is refused here rather than discovered later in a reconciliation.
+ */
+import Order from '../models/Order.js';
+import Seller from '../models/Seller.js';
+import SellerPayout from '../models/SellerPayout.js';
+import SellerBankDetails from '../models/SellerBankDetails.js';
+import { checkPayoutRequest, canTransition, rankForSales, dueDateFor, canSell } from './payoutRules.js';
+import { sendEmail, notify } from './email.js';
+
+/* The commission rate already used by the existing payout service. */
+const COMMISSION_RATE = Number(process.env.SELLER_COMMISSION_RATE) || 0.1;
+
+const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+
+/**
+ * What this seller has earned and not yet been paid, computed from orders.
+ *
+ * Deliberately not a stored balance: a stored one drifts the first time an order
+ * is refunded, cancelled or re-settled, and the drift is money. The orders are
+ * the ledger.
+ */
+export const sellerEarnings = async (sellerId) => {
+  const orders = await Order.find({
+    seller: sellerId,
+    orderStatus: 'delivered',
+    paymentStatus: 'completed',
+    payoutProcessed: { $ne: true },
+  }).lean();
+
+  let totalSales = 0;
+  let platformCommission = 0;
+  let fulfilmentCost = 0;
+
+  for (const order of orders) {
+    const merchandise =
+      Number(order.subtotal) ||
+      (order.items || []).reduce((sum, i) => sum + Number(i.price || 0) * Number(i.quantity || 0), 0);
+    totalSales += merchandise;
+    const booked = Number(order.commissionAmount || 0);
+    platformCommission += booked > 0 ? booked : merchandise * COMMISSION_RATE;
+    fulfilmentCost +=
+      order.deliveryAssignmentMode === 'self'
+        ? Number(order.deliveryFee || 0)
+        : Number(order.shiprocketDeliveryCharge || 0);
+  }
+
+  const net = round2(totalSales - platformCommission - fulfilmentCost);
+  return {
+    orders: orders.length,
+    totalSales: round2(totalSales),
+    platformCommission: round2(platformCommission),
+    fulfilmentCost: round2(fulfilmentCost),
+    net,
+  };
+};
+
+/** Sum of requests already open, so a seller cannot ask twice for the same money. */
+const openRequestFor = (sellerId) =>
+  SellerPayout.findOne({ seller: sellerId, status: { $in: ['requested', 'approved', 'processing'] } });
+
+/**
+ * Raise a request for everything owed.
+ *
+ * Returns a refusal rather than throwing: the route turns it into a status code,
+ * and the seller gets a sentence they can act on.
+ */
+export const requestPayout = async (sellerId) => {
+  const seller = await Seller.findById(sellerId).lean();
+  if (!seller) return { ok: false, reason: 'no-seller', message: 'Seller not found.' };
+
+  if (!canSell(seller)) {
+    return {
+      ok: false,
+      reason: 'not-verified',
+      message: 'Your account is not verified yet. Payouts open once the Apna Optician desk has approved it.',
+    };
+  }
+
+  const open = await openRequestFor(sellerId);
+  if (open) {
+    return {
+      ok: false,
+      reason: 'already-pending',
+      message: `A payout request is already open (${open.payoutNumber}).`,
+    };
+  }
+
+  const bank = await SellerBankDetails.findOne({ seller: sellerId }).lean();
+  if (!bank || bank.status !== 'verified') {
+    return { ok: false, reason: 'bank-not-verified', message: 'Your bank details must be verified before a payout.' };
+  }
+
+  const earned = await sellerEarnings(sellerId);
+  const verdict = checkPayoutRequest({ amount: earned.net, balance: earned.net, verified: true });
+  if (!verdict.ok) return verdict;
+
+  const rank = rankForSales(seller.totalSales || 0);
+  const now = new Date();
+  const payout = await SellerPayout.create({
+    seller: sellerId,
+    payoutNumber: `PAY-${Date.now().toString(36).toUpperCase()}`,
+    period: { startDate: now, endDate: now },
+    totalSales: earned.totalSales,
+    platformCommission: earned.platformCommission,
+    deliveryCharges: earned.fulfilmentCost,
+    netAmount: verdict.amount,
+    requestedAmount: verdict.amount,
+    requestedAt: now,
+    dueDate: dueDateFor(rank, now),
+    rank,
+    status: 'requested',
+    bankDetails: {
+      accountNumber: bank.accountLast4,
+      ifscCode: bank.ifsc,
+      accountHolderName: bank.accountHolder,
+      bankName: bank.bankName,
+    },
+    statusHistory: [{ status: 'requested', at: now, by: 'seller' }],
+  });
+
+  await notify(
+    seller.email,
+    'Payout request received',
+    `We have your request for ₹${verdict.amount}. It is due by ${payout.dueDate.toDateString()}.`
+  ).catch(() => {});
+
+  return { ok: true, payout, earnings: earned };
+};
+
+/** Admin acknowledges: the seller is told it will be credited shortly. */
+export const approvePayout = async (payoutId, by = 'admin') => {
+  const payout = await SellerPayout.findById(payoutId);
+  if (!payout) return { ok: false, reason: 'not-found', message: 'Payout not found.' };
+  if (!canTransition(payout.status, 'approved')) {
+    return { ok: false, reason: 'bad-transition', message: `A ${payout.status} payout cannot be approved.` };
+  }
+
+  payout.status = 'approved';
+  payout.approvedAt = new Date();
+  payout.statusHistory.push({ status: 'approved', at: payout.approvedAt, by });
+  await payout.save();
+
+  const seller = await Seller.findById(payout.seller).lean();
+  if (seller?.email) {
+    await sendEmail(
+      seller.email,
+      'Your payout has been approved',
+      `<p>Your payout of <strong>₹${payout.netAmount}</strong> has been approved and will be credited shortly.</p>`
+    ).catch(() => {});
+  }
+  return { ok: true, payout };
+};
+
+/** Admin refuses, with a reason the seller can read. */
+export const rejectPayout = async (payoutId, reason, by = 'admin') => {
+  const payout = await SellerPayout.findById(payoutId);
+  if (!payout) return { ok: false, reason: 'not-found', message: 'Payout not found.' };
+  if (!canTransition(payout.status, 'rejected')) {
+    return { ok: false, reason: 'bad-transition', message: `A ${payout.status} payout cannot be rejected.` };
+  }
+
+  payout.status = 'rejected';
+  payout.rejectedAt = new Date();
+  payout.rejectionReason = String(reason || '').slice(0, 300);
+  payout.statusHistory.push({ status: 'rejected', at: payout.rejectedAt, by, note: payout.rejectionReason });
+  await payout.save();
+
+  const seller = await Seller.findById(payout.seller).lean();
+  if (seller?.email) {
+    await sendEmail(
+      seller.email,
+      'Your payout request could not be processed',
+      `<p>Your payout request of ₹${payout.netAmount} was not approved.</p><p>${payout.rejectionReason}</p>`
+    ).catch(() => {});
+  }
+  return { ok: true, payout };
+};
