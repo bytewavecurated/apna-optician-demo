@@ -715,27 +715,7 @@ const startServer = async () => {
       process.exit(1);
     }
 
-    /*
-     * Name the target, never the credentials.
-     *
-     * "bad auth" on a hosted box gives the operator nothing to work with: is the
-     * password wrong, or is the URI pointing at a cluster that no longer has that
-     * user? The host and database answer the second question instantly and
-     * neither is a secret.
-     */
-    const described = (() => {
-      try {
-        const rest = mongoUri.replace(/^mongodb(\+srv)?:\/\//, '');
-        const [creds, tail] = rest.split('@');
-        const user = creds.includes(':') ? creds.split(':')[0] : '';
-        const [hostPart, query] = tail.split('?');
-        const [host, db] = hostPart.split('/');
-        return `${host || '(no host)'} · database ${db || '(none: mongosh uses "test")'} · user ${user || '(none)'}`;
-      } catch {
-        return '(unparseable MONGODB_URI)';
-      }
-    })();
-    console.log(`Connecting to MongoDB: ${described}`);
+    console.log('Connecting to MongoDB Atlas...');
 
     await mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 30000,
@@ -780,37 +760,6 @@ const startServer = async () => {
     // A production install with the demo logins removed needs one real admin to
     // exist, or the console can never be reached.
     await ensureBootstrapAdmin();
-
-    /*
-     * The demo's way back in when the administrator password is lost.
-     *
-     * A free host has no shell, so scripts/reset_operator.mjs cannot be run on
-     * one. DEMO_ADMIN_RESET_PASSWORD=<new> plus a redeploy sets the password for
-     * BOOTSTRAP_ADMIN_EMAIL (or ADMIN_EMAIL) at boot. DEMO_MODE only - on a real
-     * deployment this would be a permanent backdoor sitting in an env file.
-     */
-    const { demoAdminReset } = await import('./config/demoMode.js');
-    const reset = demoAdminReset();
-    if (reset) {
-      try {
-        const { default: User } = await import('./models/User.js');
-        const target = await User.findOne({ email: reset.email }).select('+password');
-        if (!target) {
-          console.warn(`DEMO_ADMIN_RESET_PASSWORD is set but there is no account for ${reset.email}.`);
-        } else {
-          target.password = reset.password; // re-hashed by the model's pre-save hook
-          target.failedLoginAttempts = 0;
-          target.lockUntil = null;
-          await target.save();
-          console.log(
-            `Administrator password for ${reset.email} was reset from DEMO_ADMIN_RESET_PASSWORD. ` +
-              'Remove that variable now - it is not a place to keep a password.'
-          );
-        }
-      } catch (error) {
-        console.error('DEMO_ADMIN_RESET_PASSWORD could not be applied:', error.message);
-      }
-    }
 
     /*
      * No seeding, in any environment.
@@ -1032,6 +981,22 @@ const startServer = async () => {
       // Delivery partners are offered runs one at a time with a 30 minute
       // window; this closes the windows nobody answered and moves to the next
       // partner, escalating to the admin queue when the list runs out.
+      /*
+       * Seller assignment windows.
+       *
+       * The per-order setTimeout inside the routing service only fires while
+       * this process stays up with that order in memory. A restart loses it and
+       * the order then sits in pending_acceptance for ever - offered to a seller
+       * who never answered and invisible to everyone else. The database is the
+       * source of truth here, so a restart costs nothing.
+       */
+      import('./services/proximityOrderRouting.js')
+        .then(({ startAssignmentSweeper, sweepExpiredAssignments }) => {
+          sweepExpiredAssignments().catch(() => {});
+          startAssignmentSweeper({ everyMs: 60 * 1000 });
+        })
+        .catch(() => {});
+
       const partnerSweep = setInterval(async () => {
         try {
           const closed = await sweepExpiredPartnerOffers(app.get('io'));
@@ -1064,12 +1029,10 @@ const startServer = async () => {
   } catch (err) {
     console.error('❌ Startup error:', err.message);
     console.error('\n🔧 Troubleshooting:');
-    console.error('1. Check MONGODB_URI - in server/.env locally, in the environment variables on a host');
-    console.error('2. "bad auth" means the USERNAME or PASSWORD is wrong, not the network:');
-    console.error("   reset that database user's password in Atlas -> Database Access, then rebuild the URI");
-    console.error('   (a password containing @ : / ? # % & must be percent-encoded)');
-    console.error('3. A TIMEOUT instead means the host is not allowed: Atlas -> Network Access -> 0.0.0.0/0');
-    console.error('4. The database name is the path segment: ...mongodb.net/apnaoptician-demo?retryWrites=true');
+    console.error('1. Check your MONGODB_URI in server/.env file');
+    console.error('2. Make sure MongoDB Atlas IP whitelist includes 0.0.0.0/0');
+    console.error('3. Verify your MongoDB Atlas username and password');
+    console.error('4. Wait 1-2 minutes after updating IP whitelist');
     process.exit(1);
   }
 };

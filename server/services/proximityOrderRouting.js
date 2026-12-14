@@ -323,3 +323,53 @@ export default {
   acceptOrder,
   rejectOrder,
 };
+
+/**
+ * Sweep assignments whose acceptance window has lapsed.
+ *
+ * The per-order `setTimeout` above only fires while this process stays up and
+ * keeps the same order in memory: a restart, a deploy or a second instance loses
+ * it, and the order then sits in `pending_acceptance` forever - offered to a
+ * seller who never answered and invisible to everyone else. That is precisely the
+ * "no order must go un-noticed" failure the owner asked to avoid.
+ *
+ * This reads the database instead of trusting a timer, so it is correct after a
+ * restart and safe to run from more than one place. It is called on boot, on an
+ * interval, and by the ops sweep endpoint.
+ */
+export const sweepExpiredAssignments = async ({ now = new Date() } = {}) => {
+  const overdue = await Order.find({
+    assignmentStatus: 'pending_acceptance',
+    assignmentDeadline: { $lt: now },
+  })
+    .select('_id')
+    .limit(200)
+    .lean();
+
+  let returned = 0;
+  for (const row of overdue) {
+    try {
+      await checkOrderAcceptance(row._id);
+      returned += 1;
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          event: 'routing_sweep_item_failed',
+          order: String(row._id),
+          message: String(error?.message).slice(0, 140),
+        })
+      );
+    }
+  }
+  if (returned) console.log(JSON.stringify({ event: 'routing_sweep', returned }));
+  return { returned };
+};
+
+/** Start the interval, once per process. */
+export const startAssignmentSweeper = ({ everyMs = 60_000 } = {}) => {
+  const timer = setInterval(() => {
+    sweepExpiredAssignments().catch(() => {});
+  }, everyMs);
+  timer.unref?.();
+  return timer;
+};

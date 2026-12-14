@@ -1,6 +1,7 @@
 import express from 'express';
 import crypto from 'node:crypto';
 import { sweepExpiredUnpaidOrders } from '../services/unpaidOrderExpiry.js';
+import { sweepExpiredAssignments } from '../services/proximityOrderRouting.js';
 
 /*
  * Ops surface for EXTERNAL schedulers (Trigger.dev HTTP task, GitHub cron,
@@ -30,7 +31,10 @@ router.post('/sweeps', async (req, res) => {
   }
   try {
     const out = await sweepExpiredUnpaidOrders({ io: req.app.get('io') || null });
-    console.log(JSON.stringify({ event: 'ops_sweeps_ok', ...out }));
+    /* Assignments whose 30-minute window lapsed are re-offered here too, so an
+       outside cron keeps routing moving even if this process was restarted. */
+    const routing = await sweepExpiredAssignments().catch(() => ({ returned: 0 }));
+    console.log(JSON.stringify({ event: 'ops_sweeps_ok', ...out, routing }));
     res.json({ success: true, ...out, at: new Date().toISOString() });
   } catch (e) {
     console.error(JSON.stringify({ event: 'ops_sweeps_failed', message: String(e.message).slice(0, 160) }));
