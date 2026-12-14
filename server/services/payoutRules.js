@@ -139,8 +139,14 @@ export const validateBankDetails = ({ accountNumber, ifsc, accountHolder, bankNa
 /* ── verification, for both a new account and a later change ─────────────── */
 export const VERIFICATION_STATUSES = Object.freeze(['draft', 'pending', 'verified', 'rejected']);
 
-/** May this seller sell? Only once the account itself is verified. */
-export const canSell = (seller = {}) => seller.verificationStatus === 'verified';
+/**
+ * May this seller sell? Only once the account itself is verified.
+ *
+ * `isVerified` predates `verificationStatus` and is still the field several older
+ * readers use, so either one being true counts - otherwise every seller who was
+ * verified before this field existed would be locked out of their own shop.
+ */
+export const canSell = (seller = {}) => seller.verificationStatus === 'verified' || seller.isVerified === true;
 
 /** May they change their bank details? Only after the account is verified. */
 export const canEditBankDetails = (seller = {}) => canSell(seller);

@@ -59,6 +59,23 @@ const sellerSchema = new mongoose.Schema(
     storeLogo: { type: String, default: '' },
     storeBanner: { type: String, default: '' },
     isVerified: { type: Boolean, default: false },
+    /*
+     * The account's own verification state, separate from `isVerified`.
+     *
+     * `isVerified` predates this and is a plain boolean; the flow needs to know
+     * whether an application is pending, rejected, or never submitted, because
+     * those show the seller a different sentence and an admin a different queue.
+     * `isVerified` is kept in step for every existing reader.
+     */
+    verificationStatus: {
+      type: String,
+      enum: ['draft', 'pending', 'verified', 'rejected'],
+      default: 'draft',
+      index: true,
+    },
+    verificationNote: { type: String, default: '' },
+    verificationSubmittedAt: { type: Date },
+    verificationDecidedAt: { type: Date },
     verifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     verifiedAt: { type: Date },
     isOnline: { type: Boolean, default: false },
