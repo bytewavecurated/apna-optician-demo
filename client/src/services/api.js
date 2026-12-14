@@ -130,6 +130,14 @@ export const auth = {
   deleteAddress: (id) => api.delete(`/auth/addresses/${id}`),
 };
 
+export const payouts = {
+  /* The figure the request button acts on - computed from orders, never a stored
+     balance. */
+  myEarnings: () => api.get('/payouts/my-earnings'),
+  /* No amount is sent: the server derives it, so a forged body changes nothing. */
+  request: () => api.post('/payouts/request'),
+};
+
 export const seller = {
   /* Seller stock listings. These sat under `admin` while the only page that
      calls them - SellerStock - imported `cart`, so every call threw

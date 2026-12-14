@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { FiDollarSign, FiClock, FiCheckCircle, FiAlertCircle, FiTruck } from 'react-icons/fi';
-import api from '../../services/api';
+import api, { payouts as payoutsApi } from '../../services/api';
 import { toastError } from '../../services/errors.js';
+import toast from 'react-hot-toast';
 import Header from '../../components/Header';
 import BackButton from '../../components/BackButton';
 import PortalFrame from '../../components/PortalFrame';
@@ -66,6 +67,9 @@ const Tile = ({ label, value, hint, tone }) => (
 
 export default function SellerPayouts() {
   const [data, setData] = useState(null);
+  /* What is owed right now, and whether the request button is mid-flight. */
+  const [earnings, setEarnings] = useState(null);
+  const [requesting, setRequesting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -75,6 +79,11 @@ export default function SellerPayouts() {
     try {
       const res = await api.get('/seller/payouts/history');
       setData(res.data);
+      /* A failure here must not blank the statement that loaded fine. */
+      payoutsApi
+        .myEarnings()
+        .then((r) => setEarnings(r.data?.earnings || null))
+        .catch(() => setEarnings(null));
     } catch (e) {
       setError(e.response?.data?.message || 'Could not load the payout statement.');
       toastError(e, 'Could not load the payout statement');
@@ -128,6 +137,52 @@ export default function SellerPayouts() {
                 }}
               >
                 {error}
+              </div>
+            )}
+
+            {earnings && (
+              <div
+                className="card"
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 16,
+                  marginBottom: 18,
+                }}
+              >
+                <div>
+                  <span className="eyebrow">Available to request</span>
+                  <div style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px' }}>
+                    ₹{Number(earnings.net || 0).toLocaleString('en-IN')}
+                  </div>
+                  <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                    {earnings.orders} delivered order{earnings.orders === 1 ? '' : 's'} · sales ₹
+                    {Number(earnings.totalSales || 0).toLocaleString('en-IN')} − commission ₹
+                    {Number(earnings.platformCommission || 0).toLocaleString('en-IN')} − fulfilment ₹
+                    {Number(earnings.fulfilmentCost || 0).toLocaleString('en-IN')}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={requesting || Number(earnings.net || 0) < 1000}
+                  onClick={async () => {
+                    setRequesting(true);
+                    try {
+                      const r = await payoutsApi.request();
+                      toast.success(`Payout requested: ₹${r.data?.payout?.netAmount ?? ''}`);
+                      load();
+                    } catch (e) {
+                      toastError(e, 'Could not raise the payout request');
+                    } finally {
+                      setRequesting(false);
+                    }
+                  }}
+                >
+                  {requesting ? 'Requesting…' : 'Request payout'}
+                </button>
               </div>
             )}
 
