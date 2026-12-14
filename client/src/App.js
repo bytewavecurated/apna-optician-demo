@@ -46,6 +46,8 @@ const BannerManagement = lazy(() => import('./pages/admin/BannerManagement'));
 const AuthEvents = lazy(() => import('./pages/admin/AuthEvents'));
 const PayoutQueue = lazy(() => import('./pages/admin/PayoutQueue'));
 const BrandGst = lazy(() => import('./pages/admin/BrandGst'));
+const VerificationQueue = lazy(() => import('./pages/admin/VerificationQueue'));
+const SellerVerification = lazy(() => import('./pages/seller/SellerVerification'));
 const UserDetailView = lazy(() => import('./pages/admin/UserDetailView'));
 const SellerDetailView = lazy(() => import('./pages/admin/SellerDetailView'));
 const StaffLogin = lazy(() => import('./pages/staff/StaffLogin'));
@@ -308,6 +310,14 @@ function App() {
             }
           />
           <Route
+            path="/seller/verification"
+            element={
+              <SellerRoute>
+                <SellerVerification />
+              </SellerRoute>
+            }
+          />
+          <Route
             path="/seller/payouts"
             element={
               <SellerRoute>
@@ -407,6 +417,7 @@ function App() {
             <Route path="partner-payouts" element={<PartnerPayoutQueue />} />
             <Route path="payout-queue" element={<PayoutQueue />} />
             <Route path="brand-gst" element={<BrandGst />} />
+            <Route path="verification" element={<VerificationQueue />} />
             <Route path="site-footer" element={<SiteFooterManagement />} />
             <Route path="prescriptions" element={<AdminPrescriptionQueue />} />
             <Route path="sale-events" element={<SaleEvents />} />
