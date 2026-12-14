@@ -155,19 +155,22 @@ export default function SellerPayouts() {
                 <div>
                   <span className="eyebrow">Available to request</span>
                   <div style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px' }}>
-                    ₹{Number(earnings.net || 0).toLocaleString('en-IN')}
+                    ₹{Number(earnings.available ?? earnings.net ?? 0).toLocaleString('en-IN')}
                   </div>
                   <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
                     {earnings.orders} delivered order{earnings.orders === 1 ? '' : 's'} · sales ₹
                     {Number(earnings.totalSales || 0).toLocaleString('en-IN')} − commission ₹
                     {Number(earnings.platformCommission || 0).toLocaleString('en-IN')} − fulfilment ₹
                     {Number(earnings.fulfilmentCost || 0).toLocaleString('en-IN')}
+                    {Number(earnings.pendingPayout || 0) > 0 && (
+                      <> − requested ₹{Number(earnings.pendingPayout).toLocaleString('en-IN')}</>
+                    )}
                   </div>
                 </div>
                 <button
                   type="button"
                   className="btn btn-primary"
-                  disabled={requesting || Number(earnings.net || 0) < 1000}
+                  disabled={requesting || Number(earnings.available ?? earnings.net ?? 0) < 1000}
                   onClick={async () => {
                     setRequesting(true);
                     try {

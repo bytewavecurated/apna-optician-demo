@@ -10,6 +10,7 @@
  * the same module the admin page and the tests read. A payout that skips a step
  * is refused here rather than discovered later in a reconciliation.
  */
+import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 import Seller from '../models/Seller.js';
 import SellerPayout from '../models/SellerPayout.js';
@@ -55,12 +56,43 @@ export const sellerEarnings = async (sellerId) => {
   }
 
   const net = round2(totalSales - platformCommission - fulfilmentCost);
+
+  /*
+   * What has already been paid, and what is already asked for but not yet sent.
+   *
+   * A dashboard that shows only "earned" tells a seller they have money they do
+   * not have - the sale they were paid out for last week still counts. The three
+   * figures together are the honest picture: earned, in flight, and available.
+   */
+  const [paid, inFlight] = await Promise.all([
+    SellerPayout.aggregate([
+      { $match: { seller: new mongoose.Types.ObjectId(String(sellerId)), status: 'completed' } },
+      { $group: { _id: null, total: { $sum: '$netAmount' } } },
+    ]),
+    SellerPayout.aggregate([
+      {
+        $match: {
+          seller: new mongoose.Types.ObjectId(String(sellerId)),
+          status: { $in: ['requested', 'approved', 'processing'] },
+        },
+      },
+      { $group: { _id: null, total: { $sum: '$netAmount' } } },
+    ]),
+  ]);
+
+  const paidOut = round2(paid[0]?.total || 0);
+  const pendingPayout = round2(inFlight[0]?.total || 0);
+  const available = round2(Math.max(0, net - pendingPayout));
+
   return {
     orders: orders.length,
     totalSales: round2(totalSales),
     platformCommission: round2(platformCommission),
     fulfilmentCost: round2(fulfilmentCost),
     net,
+    paidOut,
+    pendingPayout,
+    available,
   };
 };
 
@@ -101,7 +133,10 @@ export const requestPayout = async (sellerId) => {
   }
 
   const earned = await sellerEarnings(sellerId);
-  const verdict = checkPayoutRequest({ amount: earned.net, balance: earned.net, verified: true });
+  /* Ask for what is AVAILABLE, not what is earned: an open request has already
+     claimed part of the net, and offering it again would let a seller be paid
+     twice for the same orders. */
+  const verdict = checkPayoutRequest({ amount: earned.available, balance: earned.available, verified: true });
   if (!verdict.ok) return verdict;
 
   const rank = rankForSales(seller.totalSales || 0);
