@@ -270,6 +270,13 @@ export const onboarding = {
   update: (token, body) => api.post(`/manufacturer/onboarding/${token}/update`, body),
 };
 
+export const brandGst = {
+  taxonomy: () => api.get('/brand-gst/taxonomy'),
+  subcategories: (top) => api.get(`/brand-gst/subcategories/${encodeURIComponent(top)}`),
+  /* What rate applies to a brand + category, and which rule decided it. */
+  resolve: (params) => api.get('/brand-gst/resolve', { params }),
+};
+
 export const admin = {
   // sign-in audit: every attempt, every role, with filters + summary
   getAuthEvents: (params) => api.get('/admin/auth-events', { params }),
@@ -308,6 +315,10 @@ export const admin = {
   getSellerPayouts: (params) => api.get('/admin/seller-payouts', { params }),
   /* The payout queue: search, filter, paginate. Completed payouts stay in it. */
   getPayoutQueue: (params) => api.get('/payouts/queue', { params }),
+  /* GST rules by brand: list, save (upsert), delete. */
+  getBrandGst: (params) => api.get('/brand-gst', { params }),
+  saveBrandGst: (data) => api.post('/brand-gst', data),
+  deleteBrandGst: (id) => api.delete(`/brand-gst/${id}`),
   approvePayout: (id) => api.patch(`/payouts/${id}/approve`),
   rejectPayout: (id, reason) => api.patch(`/payouts/${id}/reject`, { reason }),
   transferPayout: (id) => api.post(`/payouts/${id}/transfer`),
