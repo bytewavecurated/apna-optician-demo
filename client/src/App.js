@@ -44,6 +44,7 @@ const PriceChangeConfirm = lazy(() => import('./pages/account/PriceChangeConfirm
 const SaleEvents = lazy(() => import('./pages/admin/SaleEvents'));
 const BannerManagement = lazy(() => import('./pages/admin/BannerManagement'));
 const AuthEvents = lazy(() => import('./pages/admin/AuthEvents'));
+const PayoutQueue = lazy(() => import('./pages/admin/PayoutQueue'));
 const UserDetailView = lazy(() => import('./pages/admin/UserDetailView'));
 const SellerDetailView = lazy(() => import('./pages/admin/SellerDetailView'));
 const StaffLogin = lazy(() => import('./pages/staff/StaffLogin'));
@@ -403,6 +404,7 @@ function App() {
             <Route path="storage" element={<StorageManagement />} />
             {/* Partner withdrawals awaiting a bank settlement. */}
             <Route path="partner-payouts" element={<PartnerPayoutQueue />} />
+            <Route path="payout-queue" element={<PayoutQueue />} />
             <Route path="site-footer" element={<SiteFooterManagement />} />
             <Route path="prescriptions" element={<AdminPrescriptionQueue />} />
             <Route path="sale-events" element={<SaleEvents />} />

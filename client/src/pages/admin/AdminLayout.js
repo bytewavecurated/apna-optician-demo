@@ -58,6 +58,7 @@ const AdminLayout = () => {
     { label: 'Cash Reconciliation', path: '/admin/cash-reconciliation', icon: <FiDollarSign /> },
     { label: 'Storage', path: '/admin/storage', icon: <FiHardDrive /> },
     { label: 'Partner Payouts', path: '/admin/partner-payouts', icon: <FiDollarSign /> },
+    { label: 'Payout Requests', path: '/admin/payout-queue', icon: <FiDollarSign /> },
     { label: 'Storefront Content', path: '/admin/site-content', icon: <FiImage /> },
     { label: 'Footer & Nav', path: '/admin/site-footer', icon: <FiImage /> },
     { label: 'Security Desk', path: '/admin/security', icon: <FiShield /> },

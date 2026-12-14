@@ -306,6 +306,11 @@ export const admin = {
   updateCoupon: (id, data) => api.put(`/admin/coupons/${id}`, data),
   deleteCoupon: (id) => api.delete(`/admin/coupons/${id}`),
   getSellerPayouts: (params) => api.get('/admin/seller-payouts', { params }),
+  /* The payout queue: search, filter, paginate. Completed payouts stay in it. */
+  getPayoutQueue: (params) => api.get('/payouts/queue', { params }),
+  approvePayout: (id) => api.patch(`/payouts/${id}/approve`),
+  rejectPayout: (id, reason) => api.patch(`/payouts/${id}/reject`, { reason }),
+  transferPayout: (id) => api.post(`/payouts/${id}/transfer`),
   getDelivery: (params) => api.get('/admin/delivery', { params }),
   getPickups: (params) => api.get('/admin/pickups', { params }),
   // Executives
