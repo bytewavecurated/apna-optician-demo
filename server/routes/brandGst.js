@@ -34,14 +34,28 @@ router.get('/', verifyAdmin, async (req, res) => {
     const filter = {};
     if (req.query.topCategory) filter.topCategory = String(req.query.topCategory).toLowerCase();
     if (req.query.subCategory) filter.subCategory = String(req.query.subCategory).toLowerCase();
-    if (req.query.brand) filter.brand = new RegExp(String(req.query.brand).slice(0, 40).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    if (req.query.brand)
+      filter.brand = new RegExp(
+        String(req.query.brand)
+          .slice(0, 40)
+          .replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+        'i'
+      );
 
     const [rules, total] = await Promise.all([
-      BrandGst.find(filter).sort({ topCategory: 1, subCategory: 1, brand: 1 }).skip((page - 1) * limit).limit(limit).lean(),
+      BrandGst.find(filter)
+        .sort({ topCategory: 1, subCategory: 1, brand: 1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
       BrandGst.countDocuments(filter),
     ]);
 
-    res.json({ success: true, rules, pagination: { total, page, limit, pages: Math.max(1, Math.ceil(total / limit)) } });
+    res.json({
+      success: true,
+      rules,
+      pagination: { total, page, limit, pages: Math.max(1, Math.ceil(total / limit)) },
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Could not read the GST rules.' });
   }
@@ -54,8 +68,12 @@ router.get('/', verifyAdmin, async (req, res) => {
  */
 router.post('/', verifyAdmin, async (req, res) => {
   try {
-    const topCategory = String(req.body?.topCategory || '').toLowerCase().trim();
-    const subCategory = String(req.body?.subCategory || '').toLowerCase().trim();
+    const topCategory = String(req.body?.topCategory || '')
+      .toLowerCase()
+      .trim();
+    const subCategory = String(req.body?.subCategory || '')
+      .toLowerCase()
+      .trim();
     const brand = String(req.body?.brand || '').trim();
     const gstPercent = Number(req.body?.gstPercent);
 
