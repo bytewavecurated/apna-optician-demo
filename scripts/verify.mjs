@@ -116,6 +116,7 @@ const AUDITS = [
   ['payouts: limits, ranks, status moves, bank details', 'server/scripts/payout_rules_unit.mjs'],
   ['bank vault: encryption, tampering, masking', 'server/scripts/bank_vault_unit.mjs'],
   ['gst by brand: resolution chain and taxonomy', 'server/scripts/brand_gst_unit.mjs'],
+  ['partner payouts: daily cap, IST day, leg earning', 'server/scripts/partner_payout_unit.mjs'],
   ['storage guards and asset inventory', 'server/scripts/storage_upload_guards_unit.mjs'],
   ['harness disk guard', 'scripts/disk_headroom_unit.mjs'],
   ['fixture destruction guard', 'server/scripts/fixtures_destruction_guard_unit.mjs'],
