@@ -84,7 +84,10 @@ export const submitProfileChange = async (manufacturerId, input) => {
   if (!m) return { ok: false, message: 'Manufacturer not found.' };
 
   if (m.pendingChanges) {
-    return { ok: false, message: 'A change is already with the desk. It will be reviewed within 3 to 5 business days.' };
+    return {
+      ok: false,
+      message: 'A change is already with the desk. It will be reviewed within 3 to 5 business days.',
+    };
   }
 
   const changes = clean(input);
