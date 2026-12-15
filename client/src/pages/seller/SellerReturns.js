@@ -86,7 +86,7 @@ const SellerReturns = () => {
       setIsExchange(false);
       fetchReturns();
     } catch (error) {
-      toast.error(err.response?.data?.message || 'Failed to approve return');
+      toast.error(error.response?.data?.message || 'Failed to approve return');
     } finally {
       setActionLoading(false);
     }
@@ -105,7 +105,7 @@ const SellerReturns = () => {
       setRejectReason('');
       fetchReturns();
     } catch (error) {
-      toast.error(err.response?.data?.message || 'Failed to reject return');
+      toast.error(error.response?.data?.message || 'Failed to reject return');
     } finally {
       setActionLoading(false);
     }
@@ -118,7 +118,7 @@ const SellerReturns = () => {
       toast.success('Marked as picked up');
       fetchReturns();
     } catch (error) {
-      toast.error(err.response?.data?.message || 'Failed to update status');
+      toast.error(error.response?.data?.message || 'Failed to update status');
     } finally {
       setActionLoading(false);
     }
@@ -131,7 +131,7 @@ const SellerReturns = () => {
       toast.success('Marked as received');
       fetchReturns();
     } catch (error) {
-      toast.error(err.response?.data?.message || 'Failed to update status');
+      toast.error(error.response?.data?.message || 'Failed to update status');
     } finally {
       setActionLoading(false);
     }
@@ -146,7 +146,7 @@ const SellerReturns = () => {
       setRefundModal(null);
       fetchReturns();
     } catch (error) {
-      toast.error(err.response?.data?.message || 'Failed to process refund');
+      toast.error(error.response?.data?.message || 'Failed to process refund');
     } finally {
       setActionLoading(false);
     }

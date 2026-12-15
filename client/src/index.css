@@ -2139,6 +2139,7 @@ textarea:focus {
 /* ═══ PortalFrame console (references 7 & 8) ════════════════════════════ */
 .pf-shell {
   display: flex;
+  width: 100%;
   min-height: 100vh;
   background: var(--bg-primary);
 }
@@ -2296,8 +2297,51 @@ textarea:focus {
 .pf-content {
   flex: 1;
   min-width: 0;
+  max-width: 100%;
   padding: 18px;
   overflow-x: auto;
+  /* A long unbroken string - a URL in a note, an order id - would otherwise widen
+     the column past the rail however small its min-width. */
+  overflow-wrap: anywhere;
+}
+/* Nothing inside the column may be wider than the column. */
+.pf-content > * {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.pf-content table {
+  max-width: 100%;
+}
+/*
+ * A scrollbar that belongs to this design instead of the browser default.
+ * The default grey slab is the single most obvious "unstyled admin panel" tell,
+ * and it appears exactly where an operator spends the day - beside a long table.
+ */
+.pf-content,
+.pf-rail {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(36, 75, 98, 0.28) transparent;
+}
+.pf-content::-webkit-scrollbar,
+.pf-rail::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.pf-content::-webkit-scrollbar-track,
+.pf-rail::-webkit-scrollbar-track {
+  background: transparent;
+}
+.pf-content::-webkit-scrollbar-thumb,
+.pf-rail::-webkit-scrollbar-thumb {
+  background: rgba(36, 75, 98, 0.22);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.pf-content::-webkit-scrollbar-thumb:hover,
+.pf-rail::-webkit-scrollbar-thumb:hover {
+  background: rgba(36, 75, 98, 0.42);
+  background-clip: content-box;
 }
 /* The rail stays put while a long console page scrolls past it. */
 .pf-rail {

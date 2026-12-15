@@ -915,7 +915,11 @@ const ManufacturerDashboard = () => {
                               type="button"
                               title="View on the storefront"
                               aria-label={`View ${product.title || 'product'}`}
-                              onClick={() => navigate(`/product/${product._id}`)}
+                              /* A new tab, not navigate(): /product is a storefront route, so
+                               replacing this window with it swaps the console session
+                               for a shopper one and the maker appears to be logged
+                               out. Opening alongside keeps both. */
+                              onClick={() => window.open(`/product/${product._id}`, '_blank', 'noopener')}
                               style={{
                                 padding: '6px',
                                 background: 'var(--brand)',

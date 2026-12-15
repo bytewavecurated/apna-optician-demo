@@ -96,7 +96,10 @@ const SellerProducts = () => {
       setVariants([]);
       fetchProducts();
     } catch (error) {
-      toast.error(err.response?.data?.message || 'Failed to save');
+      /* `err` was never defined here, so a failed save threw a ReferenceError
+         inside its own catch and the seller saw nothing at all - the form simply
+         sat there and the edit looked ignored. */
+      toast.error(error.response?.data?.message || 'Failed to save');
     }
   };
 
@@ -176,7 +179,7 @@ const SellerProducts = () => {
       setOfferProduct(null);
       fetchProducts();
     } catch (error) {
-      toast.error(err.response?.data?.message || 'Failed to save offer');
+      toast.error(error.response?.data?.message || 'Failed to save offer');
     } finally {
       setOfferLoading(false);
     }

@@ -639,7 +639,7 @@ export default function SellerStock() {
       }
       load();
     } catch (err) {
-      toastError(err, err.response?.data?.message || 'Could not change listing state');
+      toastError(err, error.response?.data?.message || 'Could not change listing state');
     } finally {
       setBusy('');
     }
@@ -689,7 +689,7 @@ export default function SellerStock() {
     } catch (err) {
       // The server's reason instead of a generic failure: "a purchase claim needs
       // an invoice the brand can look up" is actionable, "could not save" is not.
-      toastError(err, err.response?.data?.message || 'Could not save listing');
+      toastError(err, error.response?.data?.message || 'Could not save listing');
     } finally {
       setSaving(false);
     }

@@ -161,7 +161,7 @@ const SellerInventory = () => {
       setShowVariantModal(false);
       fetchInventory();
     } catch (error) {
-      toast.error(err.response?.data?.message || 'Failed to save variant');
+      toast.error(error.response?.data?.message || 'Failed to save variant');
     }
   };
 

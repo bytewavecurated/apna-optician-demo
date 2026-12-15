@@ -325,7 +325,7 @@ const ProductDetails = () => {
       const res = await products.getById(id);
       setProduct(oneOf(res.data, 'product'));
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to submit review');
+      toast.error(error.response?.data?.message || 'Failed to submit review');
     } finally {
       setReviewLoading(false);
     }

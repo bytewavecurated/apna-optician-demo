@@ -54,7 +54,7 @@ const ManageExecutives = () => {
       setFormData({ name: '', email: '', password: '', department: '', permissions: [] });
       fetchExecutives();
     } catch (error) {
-      toast.error(err.response?.data?.message || 'Failed to add executive');
+      toast.error(error.response?.data?.message || 'Failed to add executive');
     }
   };
 
@@ -66,7 +66,7 @@ const ManageExecutives = () => {
       setFormData({ name: '', email: '', password: '', department: '', permissions: [] });
       fetchExecutives();
     } catch (error) {
-      toast.error(err.response?.data?.message || 'Failed to update executive');
+      toast.error(error.response?.data?.message || 'Failed to update executive');
     }
   };
 
