@@ -13,6 +13,10 @@ const SellerProducts = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
+  /* Brand is the filter a seller actually reaches for - "show me my Ray-Bans" -
+     so it sits beside the category dropdown rather than only inside the search
+     box, where it collides with every other field. */
+  const [brandFilter, setBrandFilter] = useState('');
   const [priceMin, setPriceMin] = useState('');
   const [priceMax, setPriceMax] = useState('');
   const [sortBy, setSortBy] = useState('newest');
@@ -186,9 +190,24 @@ const SellerProducts = () => {
   };
 
   const categories = useMemo(() => {
-    const cats = new Set(productsList.map((p) => p.category));
+    const cats = new Set(productsList.map((p) => p.category).filter(Boolean));
     return Array.from(cats).sort();
   }, [productsList]);
+
+  /* Only the brands this shop actually stocks, and only the ones that still have
+     products under the chosen category - a brand with nothing behind the current
+     filter is a dead end. */
+  const brands = useMemo(() => {
+    const pool = categoryFilter ? productsList.filter((p) => p.category === categoryFilter) : productsList;
+    const set = new Set(pool.map((p) => (p.brand || '').trim()).filter(Boolean));
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [productsList, categoryFilter]);
+
+  /* A brand chosen under one category must not silently filter the next one to
+     nothing. */
+  useEffect(() => {
+    if (brandFilter && !brands.includes(brandFilter)) setBrandFilter('');
+  }, [brands, brandFilter]);
 
   const filtered = useMemo(() => {
     let result = [...productsList];
@@ -205,6 +224,10 @@ const SellerProducts = () => {
 
     if (categoryFilter) {
       result = result.filter((p) => p.category === categoryFilter);
+    }
+
+    if (brandFilter) {
+      result = result.filter((p) => (p.brand || '').trim() === brandFilter);
     }
 
     if (priceMin) {
@@ -240,7 +263,7 @@ const SellerProducts = () => {
     }
 
     return result;
-  }, [productsList, search, categoryFilter, priceMin, priceMax, sortBy, stockFilter]);
+  }, [productsList, search, categoryFilter, brandFilter, priceMin, priceMax, sortBy, stockFilter]);
 
   const getOfferBadge = (product) => {
     if (!product.offer || product.offer.type === 'none') return null;
@@ -284,6 +307,7 @@ const SellerProducts = () => {
   const clearFilters = () => {
     setSearch('');
     setCategoryFilter('');
+    setBrandFilter('');
     setPriceMin('');
     setPriceMax('');
     setStockFilter('');
@@ -390,6 +414,20 @@ const SellerProducts = () => {
                   {categories.map((c) => (
                     <option key={c} value={c}>
                       {c}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  className="input"
+                  value={brandFilter}
+                  onChange={(e) => setBrandFilter(e.target.value)}
+                  style={{ fontSize: '13px' }}
+                  aria-label="Filter by brand"
+                >
+                  <option value="">All Brands</option>
+                  {brands.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
                     </option>
                   ))}
                 </select>
