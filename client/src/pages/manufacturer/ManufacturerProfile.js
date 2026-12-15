@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import PortalFrame from '../../components/PortalFrame.jsx';
+import { MANUFACTURER_NAV as NAV } from '../../utils/portalNav';
 import { FiSend, FiClock, FiCheckCircle, FiAlertCircle } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import api from '../../services/api';
@@ -76,7 +77,7 @@ const ManufacturerProfile = () => {
   const status = data?.profileStatus || 'approved';
 
   return (
-    <PortalFrame role="manufacturer" items={[]}>
+    <PortalFrame role="manufacturer" items={NAV}>
       <div className="container page-wrapper">
         <span className="eyebrow">Account</span>
         <h1 style={{ fontSize: 22, fontWeight: 800, margin: '4px 0 2px' }}>Company &amp; brand profile</h1>

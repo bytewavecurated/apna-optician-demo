@@ -5,8 +5,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
 import { FiFileText, FiPackage, FiShoppingBag, FiHeadphones, FiSearch, FiCheckCircle } from 'react-icons/fi';
 import PrescriptionQueue from './PrescriptionQueue';
-import PortalFrame from '../../components/PortalFrame';
-import { STAFF_NAV as NAV } from '../../utils/portalNav';
 
 const th = {
   padding: '10px 12px',
@@ -89,7 +87,7 @@ export default function StaffWorkspace({ view = 'overview' }) {
     : [];
 
   return (
-    <PortalFrame role="staff" items={NAV}>
+    <>
       <div style={{ padding: 4 }}>
         <div
           style={{
@@ -331,6 +329,6 @@ export default function StaffWorkspace({ view = 'overview' }) {
           </p>
         )}
       </div>
-    </PortalFrame>
+    </>
   );
 }

@@ -24,13 +24,34 @@ export const EXECUTIVE_NAV = [
   { to: '/executive/reports', label: 'Reports' },
   { to: '/executive/team', label: 'Team' },
 ];
-export const MANUFACTURER_NAV = [{ to: '/manufacturer/dashboard', label: 'Overview', end: true }];
-export const MSeller_NAV = [{ to: '/manufacturer-seller/dashboard', label: 'Overview', end: true }];
+export const MANUFACTURER_NAV = [
+  { to: '/manufacturer/dashboard', label: 'Overview', end: true },
+  { to: '/manufacturer/profile', label: 'Company profile' },
+];
+export const MSeller_NAV = [
+  { to: '/manufacturer-seller/dashboard', label: 'Overview', end: true },
+  { to: '/manufacturer-seller/products', label: 'Products' },
+  { to: '/manufacturer-seller/orders', label: 'Orders' },
+  { to: '/manufacturer-seller/inventory', label: 'Inventory' },
+  { to: '/manufacturer-seller/payouts', label: 'Payouts' },
+  { to: '/manufacturer-seller/profile', label: 'Shop profile' },
+];
 export const PARTNER_NAV = [
   { to: '/delivery-partner/dashboard', label: 'Runs', end: true },
   { to: '/delivery-partner/route-optimization', label: 'Route planner' },
+  { to: '/delivery-partner/earnings', label: 'Earnings' },
+  { to: '/delivery-partner/payouts', label: 'Payouts' },
 ];
+/*
+ * The prescription queue is a verifier's job. A seller_manager has no such
+ * permission, so offering the link and then refusing the action on arrival is a
+ * dead end - the rail is built per permission instead.
+ */
 export const STAFF_NAV = [
   { to: '/staff', label: 'Workspace', end: true },
-  { to: '/staff/prescriptions', label: 'Prescription checks' },
+  { to: '/staff/prescriptions', label: 'Prescription checks', permission: 'verify_prescriptions' },
 ];
+
+/** The rail for a staff role, minus anything it may not do. */
+export const staffNavFor = (permissions = []) =>
+  STAFF_NAV.filter((item) => !item.permission || permissions.includes(item.permission));
