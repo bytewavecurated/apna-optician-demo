@@ -35,9 +35,18 @@ const ManufacturerProfile = () => {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.get('/manufacturer-profile/me');
-      setData(res.data);
-      setForm(res.data?.live || {});
+      const res = await api.get('/manufacturer/profile');
+      const body = res.data || {};
+      /* The endpoint returns the record itself; the page needs the editable
+         subset and the proposal state alongside it. */
+      const live = body.profile || {};
+      setData({
+        live,
+        pending: live.pendingChanges || null,
+        profileStatus: live.profileStatus || 'approved',
+        reviewNote: live.profileReviewNote || '',
+      });
+      setForm(live);
     } catch (error) {
       toastError(error, 'Could not load your profile.');
     } finally {
@@ -52,7 +61,7 @@ const ManufacturerProfile = () => {
   const submit = async () => {
     setSaving(true);
     try {
-      await api.post('/manufacturer-profile/change', form);
+      await api.post('/manufacturer/profile/change', form);
       toast.success('Sent for review — 3 to 5 business days.');
       setEditing(false);
       load();

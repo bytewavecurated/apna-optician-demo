@@ -23,8 +23,9 @@ import multer from 'multer';
 import xlsx from 'xlsx';
 import { consoleSecondFactor } from '../services/consoleGuard.js';
 import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES } from '../config/authPolicy.js';
-import { verifyManufacturer } from '../middleware/auth.js';
+import { verifyManufacturer, verifyToken, verifyAdmin } from '../middleware/auth.js';
 import { registerProfileRoutes } from './manufacturerProfile.js';
+import { decideProfileChange, submitProfileChange } from '../services/manufacturerProfile.js';
 
 import {
   deleteManufacturerSeller,
@@ -1958,6 +1959,72 @@ router.post('/sellers/:sellerId/ban', verifyManufacturer, async (req, res) => {
 // Without these the brand chips and company details could never be corrected
 // after creation, which is what "already added brand is not editable" referred to.
 // ---------------------------------------------------------------------------
+
+/*
+ * The desk's view of profile proposals, and its decision.
+ *
+ * Kept beside the manufacturer's own profile routes because they are two ends of
+ * the same workflow - a maker proposes here, the desk answers there.
+ */
+/*
+ * A maker proposes a change; nothing live moves until the desk accepts it.
+ * Registered literally rather than inside registerProfileRoutes so the contract
+ * audit can see it - a route it cannot see is a route it cannot check.
+ */
+router.post('/profile/change', verifyManufacturer, async (req, res) => {
+  try {
+    const result = await submitProfileChange(req.manufacturer._id, req.body || {});
+    if (!result.ok) return res.status(400).json({ success: false, message: result.message });
+    res.status(201).json({ success: true, pending: result.pending });
+  } catch {
+    res.status(500).json({ success: false, message: 'Could not submit the change.' });
+  }
+});
+
+router.get('/profile-review/queue', verifyToken, verifyAdmin, async (req, res) => {
+  try {
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 25));
+    const status = String(req.query.status || 'pending');
+    const filter = { pendingChanges: { $ne: null } };
+    if (status !== 'all') filter.profileStatus = status;
+
+    const [rows, total] = await Promise.all([
+      Manufacturer.find(filter)
+        .select('companyName signInEmail email pendingChanges profileStatus profileSubmittedAt')
+        .sort({ profileSubmittedAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      Manufacturer.countDocuments(filter),
+    ]);
+
+    res.json({
+      success: true,
+      requests: rows,
+      pagination: { total, page, limit, pages: Math.max(1, Math.ceil(total / limit)) },
+    });
+  } catch {
+    res.status(500).json({ success: false, message: 'Could not read the review queue.' });
+  }
+});
+
+router.patch('/profile-review/:manufacturerId', verifyToken, verifyAdmin, async (req, res) => {
+  try {
+    const decision = String(req.body?.decision || '');
+    if (!['approved', 'rejected'].includes(decision)) {
+      return res.status(400).json({ success: false, message: 'Decision must be approved or rejected.' });
+    }
+    if (decision === 'rejected' && String(req.body?.note || '').trim().length < 5) {
+      return res.status(400).json({ success: false, message: 'A reason is required so the maker knows what to fix.' });
+    }
+    const result = await decideProfileChange(req.params.manufacturerId, decision, req.body?.note);
+    if (!result.ok) return res.status(400).json({ success: false, message: result.message });
+    res.json({ success: true, ...result });
+  } catch {
+    res.status(500).json({ success: false, message: 'Could not save the decision.' });
+  }
+});
 
 router.get('/profile', verifyManufacturer, async (req, res) => {
   try {
