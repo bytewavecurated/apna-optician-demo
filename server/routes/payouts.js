@@ -1,5 +1,5 @@
 import express from 'express';
-import { verifyAdmin, verifySeller } from '../middleware/auth.js';
+import { verifyAdmin, verifyToken, verifySeller } from '../middleware/auth.js';
 import {
   calculateSellerPayout,
   processPendingPayouts,
@@ -21,7 +21,7 @@ const router = express.Router();
  * @desc    Calculate payout for a seller for a given period
  * @access  Admin
  */
-router.post('/calculate', verifyAdmin, async (req, res) => {
+router.post('/calculate', verifyToken, verifyAdmin, async (req, res) => {
   try {
     const { sellerId, startDate, endDate } = req.body;
 
@@ -61,7 +61,7 @@ router.post('/calculate', verifyAdmin, async (req, res) => {
  * @desc    Process all pending payouts
  * @access  Admin
  */
-router.post('/process', verifyAdmin, async (req, res) => {
+router.post('/process', verifyToken, verifyAdmin, async (req, res) => {
   try {
     const result = await processPendingPayouts();
 
@@ -92,7 +92,7 @@ router.post('/process', verifyAdmin, async (req, res) => {
  *          balance that could drift.
  * @access  Seller
  */
-router.get('/my-earnings', verifySeller, async (req, res) => {
+router.get('/my-earnings', verifyToken, verifySeller, async (req, res) => {
   try {
     const earnings = await sellerEarnings(req.seller._id);
     res.json({ success: true, earnings });
@@ -107,7 +107,7 @@ router.get('/my-earnings', verifySeller, async (req, res) => {
  *          the server derives it, so a forged request changes nothing.
  * @access  Seller
  */
-router.post('/request', verifySeller, async (req, res) => {
+router.post('/request', verifyToken, verifySeller, async (req, res) => {
   try {
     const result = await requestPayout(req.seller._id);
     if (!result.ok) {
@@ -126,7 +126,7 @@ router.post('/request', verifySeller, async (req, res) => {
  * @desc    Acknowledge a request; the seller is emailed that it will be credited.
  * @access  Admin
  */
-router.patch('/:id/approve', verifyAdmin, async (req, res) => {
+router.patch('/:id/approve', verifyToken, verifyAdmin, async (req, res) => {
   try {
     const result = await approvePayout(req.params.id, req.user?.email || 'admin');
     if (!result.ok) return res.status(400).json({ success: false, message: result.message, reason: result.reason });
@@ -141,7 +141,7 @@ router.patch('/:id/approve', verifyAdmin, async (req, res) => {
  * @desc    Refuse a request, with a reason the seller can read.
  * @access  Admin
  */
-router.patch('/:id/reject', verifyAdmin, async (req, res) => {
+router.patch('/:id/reject', verifyToken, verifyAdmin, async (req, res) => {
   try {
     const reason = String(req.body?.reason || '').trim();
     if (reason.length < 5) return res.status(400).json({ success: false, message: 'A reason is required.' });
@@ -153,7 +153,7 @@ router.patch('/:id/reject', verifyAdmin, async (req, res) => {
   }
 });
 
-router.get('/history', verifySeller, async (req, res) => {
+router.get('/history', verifyToken, verifySeller, async (req, res) => {
   try {
     const limit = parseInt(req.query.limit) || 20;
     const payouts = await getSellerPayoutHistory(req.seller._id, limit);
@@ -183,7 +183,7 @@ router.get('/history', verifySeller, async (req, res) => {
  *          stay in it - it is a history, not a to-do list that erases itself.
  * @access  Admin
  */
-router.get('/queue', verifyAdmin, async (req, res) => {
+router.get('/queue', verifyToken, verifyAdmin, async (req, res) => {
   try {
     const page = Math.max(1, Number(req.query.page) || 1);
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 25));
@@ -238,7 +238,7 @@ router.get('/queue', verifyAdmin, async (req, res) => {
  *          a retry after a timeout cannot pay a seller twice.
  * @access  Admin
  */
-router.post('/:id/transfer', verifyAdmin, async (req, res) => {
+router.post('/:id/transfer', verifyToken, verifyAdmin, async (req, res) => {
   try {
     const payout = await SellerPayout.findById(req.params.id);
     if (!payout) return res.status(404).json({ success: false, message: 'Payout not found.' });
@@ -298,7 +298,7 @@ router.post('/:id/transfer', verifyAdmin, async (req, res) => {
   }
 });
 
-router.get('/', verifyAdmin, async (req, res) => {
+router.get('/', verifyToken, verifyAdmin, async (req, res) => {
   try {
     const { status, limit } = req.query;
     const filters = {};
@@ -328,7 +328,7 @@ router.get('/', verifyAdmin, async (req, res) => {
  * @desc    Get payout summary statistics
  * @access  Admin
  */
-router.get('/summary', verifyAdmin, async (req, res) => {
+router.get('/summary', verifyToken, verifyAdmin, async (req, res) => {
   try {
     const summary = await getPayoutSummary();
 

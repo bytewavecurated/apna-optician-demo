@@ -1,5 +1,5 @@
 import express from 'express';
-import { verifyAdmin, verifyToken } from '../middleware/auth.js';
+import { verifyToken, verifyAdmin } from '../middleware/auth.js';
 import BrandGst from '../models/BrandGst.js';
 import { resolveGst, topCategories, subcategoriesFor } from '../services/brandGst.js';
 
@@ -27,7 +27,7 @@ router.get('/subcategories/:top', verifyToken, (req, res) => {
  * @desc    The rules, for the admin page. Search, filter, paginate.
  * @access  Admin
  */
-router.get('/', verifyAdmin, async (req, res) => {
+router.get('/', verifyToken, verifyAdmin, async (req, res) => {
   try {
     const page = Math.max(1, Number(req.query.page) || 1);
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 25));
@@ -66,7 +66,7 @@ router.get('/', verifyAdmin, async (req, res) => {
  * @desc    Create or update the rule for a (category, subcategory, brand).
  * @access  Admin
  */
-router.post('/', verifyAdmin, async (req, res) => {
+router.post('/', verifyToken, verifyAdmin, async (req, res) => {
   try {
     const topCategory = String(req.body?.topCategory || '')
       .toLowerCase()
@@ -97,7 +97,7 @@ router.post('/', verifyAdmin, async (req, res) => {
 });
 
 /** @route DELETE /api/brand-gst/:id @access Admin */
-router.delete('/:id', verifyAdmin, async (req, res) => {
+router.delete('/:id', verifyToken, verifyAdmin, async (req, res) => {
   try {
     await BrandGst.findByIdAndDelete(req.params.id);
     res.json({ success: true });

@@ -1,5 +1,5 @@
 import express from 'express';
-import { verifyAdmin, verifySeller } from '../middleware/auth.js';
+import { verifyAdmin, verifyToken, verifySeller } from '../middleware/auth.js';
 import Seller from '../models/Seller.js';
 import SellerBankDetails from '../models/SellerBankDetails.js';
 import { submitBankDetails, decideBankDetails, submitAccount, decideAccount } from '../services/sellerVerification.js';
@@ -9,7 +9,7 @@ const router = express.Router();
 /* ── seller side ───────────────────────────────────────────────────────── */
 
 /** What state this seller's account and bank details are in. */
-router.get('/me', verifySeller, async (req, res) => {
+router.get('/me', verifyToken, verifySeller, async (req, res) => {
   try {
     const seller = await Seller.findById(req.seller._id)
       .select('verificationStatus verificationNote isVerified')
@@ -31,7 +31,7 @@ router.get('/me', verifySeller, async (req, res) => {
 });
 
 /** Submit the account for review. */
-router.post('/account/submit', verifySeller, async (req, res) => {
+router.post('/account/submit', verifyToken, verifySeller, async (req, res) => {
   try {
     const result = await submitAccount(req.seller._id);
     if (!result.ok) return res.status(400).json({ success: false, message: result.message });
@@ -42,7 +42,7 @@ router.post('/account/submit', verifySeller, async (req, res) => {
 });
 
 /** Submit bank details for review. */
-router.post('/bank', verifySeller, async (req, res) => {
+router.post('/bank', verifyToken, verifySeller, async (req, res) => {
   try {
     const result = await submitBankDetails(req.seller._id, req.body || {});
     if (!result.ok) return res.status(400).json({ success: false, message: result.message, errors: result.errors });
@@ -61,7 +61,7 @@ router.post('/bank', verifySeller, async (req, res) => {
  * operator opening this page should see the work, not a history sorted by date
  * with today's arrivals buried at the bottom.
  */
-router.get('/queue', verifyAdmin, async (req, res) => {
+router.get('/queue', verifyToken, verifyAdmin, async (req, res) => {
   try {
     const page = Math.max(1, Number(req.query.page) || 1);
     const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 25));
@@ -101,7 +101,7 @@ router.get('/queue', verifyAdmin, async (req, res) => {
 });
 
 /** Decide an account. */
-router.patch('/account/:sellerId', verifyAdmin, async (req, res) => {
+router.patch('/account/:sellerId', verifyToken, verifyAdmin, async (req, res) => {
   try {
     const decision = String(req.body?.decision || '');
     if (!['verified', 'rejected'].includes(decision)) {
@@ -119,7 +119,7 @@ router.patch('/account/:sellerId', verifyAdmin, async (req, res) => {
 });
 
 /** Decide bank details. */
-router.patch('/bank/:bankId', verifyAdmin, async (req, res) => {
+router.patch('/bank/:bankId', verifyToken, verifyAdmin, async (req, res) => {
   try {
     const decision = String(req.body?.decision || '');
     if (!['verified', 'rejected'].includes(decision)) {
