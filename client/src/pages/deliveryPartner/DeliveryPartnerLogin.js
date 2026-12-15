@@ -69,15 +69,22 @@ const DeliveryPartnerLogin = () => {
 
     setLoading(true);
     try {
-      const response = await deliveryApi.verifyOTP(partnerId, otp);
-      const data = response.data;
-
-      if (data.success && data.token) {
-        await partnerVerifyOTP(partnerId, otp);
+      /*
+       * ONE call, not two.
+       *
+       * This used to POST /verify-login-otp directly and then call
+       * partnerVerifyOTP, which POSTs the same endpoint again. The server clears
+       * the code the moment it is used, so the second call always came back 400 -
+       * and because it threw before navigate(), the partner saw "login successful"
+       * and then stayed on the login screen. The context call is the one that
+       * stores the session, so it is the only one needed.
+       */
+      const result = await partnerVerifyOTP(partnerId, otp);
+      if (result?.success) {
         toast.success('Login successful!');
         navigate('/delivery-partner/dashboard');
       } else {
-        toast.error(data.message || 'OTP verification failed');
+        toast.error(result?.message || 'OTP verification failed');
       }
     } catch (error) {
       toast.error(error.response?.data?.message || 'OTP verification failed');
