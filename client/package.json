@@ -6,7 +6,7 @@
     "@sentry/react": "^11.23.0",
     "axios": "^1.22.0",
     "framer-motion": "^15.0.1",
-    "posthog-js": "^1.457.12",
+    "posthog-js": "^1.458.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hot-toast": "^2.6.1",
