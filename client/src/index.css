@@ -1109,10 +1109,39 @@ textarea:focus {
 .pd-gallery .carousel .slider-wrapper {
   border-radius: var(--radius-md);
 }
-.pd-gallery img {
+/*
+ * Every slide must be the same size as every other.
+ *
+ * react-responsive-carousel lays the slides out in one wide track and slides it
+ * sideways. When the images inside have no fixed height they each take their own
+ * natural size, so the track's height is decided by whichever photo happens to be
+ * tallest - and the moment it moves, the visible slide sits at a different offset
+ * from the frame. That is what "the image I clicked is blank" looks like: the
+ * frame is showing the gap above or below a shorter photo.
+ *
+ * A fixed frame with object-fit: contain gives every slide identical geometry,
+ * whatever the source images' proportions are.
+ */
+.pd-gallery .carousel .slide img {
+  width: 100%;
+  height: 420px;
+  object-fit: contain;
+  background: var(--bg-page);
   transition: transform 0.35s ease;
 }
-.pd-gallery:hover img {
+@media (max-width: 900px) {
+  .pd-gallery .carousel .slide img {
+    height: 320px;
+  }
+}
+@media (max-width: 640px) {
+  .pd-gallery .carousel .slide img {
+    height: 240px;
+  }
+}
+/* Only the photo you are looking at responds to the pointer - scaling the whole
+   track made the off-screen slides jump as the cursor crossed the card. */
+.pd-gallery .carousel .slide.selected img:hover {
   transform: scale(1.025);
 }
 .pd-price {
