@@ -47,6 +47,7 @@ const AuthEvents = lazy(() => import('./pages/admin/AuthEvents'));
 const PayoutQueue = lazy(() => import('./pages/admin/PayoutQueue'));
 const BrandGst = lazy(() => import('./pages/admin/BrandGst'));
 const VerificationQueue = lazy(() => import('./pages/admin/VerificationQueue'));
+const ManufacturerProfile = lazy(() => import('./pages/manufacturer/ManufacturerProfile'));
 const SellerVerification = lazy(() => import('./pages/seller/SellerVerification'));
 const UserDetailView = lazy(() => import('./pages/admin/UserDetailView'));
 const SellerDetailView = lazy(() => import('./pages/admin/SellerDetailView'));
@@ -624,6 +625,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['manufacturer']}>
                 <ManufacturerDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/manufacturer/profile"
+            element={
+              <ProtectedRoute allowedRoles={['manufacturer']}>
+                <ManufacturerProfile />
               </ProtectedRoute>
             }
           />

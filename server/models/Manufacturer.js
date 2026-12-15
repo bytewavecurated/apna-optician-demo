@@ -73,6 +73,24 @@ const manufacturerSchema = new mongoose.Schema(
     lockUntil: { type: Date },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     staff: [{ type: mongoose.Schema.Types.ObjectId, ref: 'ManufacturerStaff' }],
+
+    /*
+     * Profile edits go through the desk.
+     *
+     * These details appear on invoices raised against the account, so a maker
+     * proposes a change rather than saving one. `pendingChanges` holds the
+     * proposal and the live fields keep trading until a human accepts it.
+     */
+    pendingChanges: { type: mongoose.Schema.Types.Mixed, default: null },
+    profileStatus: {
+      type: String,
+      enum: ['approved', 'pending', 'rejected'],
+      default: 'approved',
+      index: true,
+    },
+    profileReviewNote: { type: String, default: '' },
+    profileSubmittedAt: { type: Date },
+    profileDecidedAt: { type: Date },
   },
   {
     timestamps: true,
