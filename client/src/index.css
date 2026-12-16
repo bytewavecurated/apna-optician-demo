@@ -2338,6 +2338,34 @@ textarea:focus {
   max-width: 100%;
   box-sizing: border-box;
 }
+/*
+ * The page container is designed for the storefront, where it centres itself in
+ * the viewport. Inside a console column the rail has already taken 248px, so its
+ * own max-width and side padding stacked on top of the column's and pushed the
+ * right edge of every card past the fold. Inside a console it simply fills what
+ * is left.
+ */
+.pf-content .container {
+  max-width: 100%;
+  width: 100%;
+  padding-left: 0;
+  padding-right: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+.pf-content .card,
+.pf-content .card-flat,
+.pf-content .card-flush {
+  max-width: 100%;
+}
+.pf-content table {
+  width: 100%;
+  max-width: 100%;
+}
+.pf-content img,
+.pf-content svg {
+  max-width: 100%;
+}
 .pf-content table {
   max-width: 100%;
 }

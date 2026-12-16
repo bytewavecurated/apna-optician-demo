@@ -56,6 +56,17 @@ export default function CardImage({ src, alt = '', style = {}, imgStyle = {}, ch
       </div>
     );
   }
+  /*
+   * The caller's `style` is sizing, and it used to be applied ONLY to the
+   * placeholder box - never to the <img>. So a caller asking for a 340px-tall
+   * gallery slide got a wrapper with no height, an <img> at `height: 100%` of an
+   * auto-height parent (which resolves to nothing), and a blank rectangle. The
+   * thumbnails looked fine because they size themselves.
+   *
+   * The caller's style is merged into the image as well, with imgStyle last so a
+   * caller can still override. `display: block` stops the inline-image baseline
+   * gap from adding a few unexplained pixels under every photo.
+   */
   return (
     <img
       src={src}
@@ -63,7 +74,7 @@ export default function CardImage({ src, alt = '', style = {}, imgStyle = {}, ch
       loading="lazy"
       onError={() => setFailed(true)}
       className="product-image"
-      style={{ width: '100%', height: '100%', objectFit: 'contain', ...imgStyle }}
+      style={{ ...style, display: 'block', width: '100%', height: '100%', objectFit: 'contain', ...imgStyle }}
     />
   );
 }
