@@ -23,6 +23,9 @@ const SellerInventory = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
+  /* Same brand filter as the products page - this is the other screen a seller
+     reaches for when they want "just my Ray-Bans". */
+  const [brandFilter, setBrandFilter] = useState('');
   const [stockFilter, setStockFilter] = useState('');
   const [expandedProducts, setExpandedProducts] = useState({});
   const [showVariantModal, setShowVariantModal] = useState(false);
@@ -96,6 +99,10 @@ const SellerInventory = () => {
     if (categoryFilter) {
       result = result.filter((p) => p.category === categoryFilter);
     }
+
+    if (brandFilter) {
+      result = result.filter((p) => (p.brand || '').trim() === brandFilter);
+    }
     if (stockFilter === 'in') {
       result = result.filter((p) => (p.totalStock || 0) > 10);
     } else if (stockFilter === 'low') {
@@ -104,11 +111,19 @@ const SellerInventory = () => {
       result = result.filter((p) => !p.totalStock || p.totalStock === 0);
     }
     return result;
-  }, [products, search, categoryFilter, stockFilter]);
+  }, [products, search, categoryFilter, brandFilter, stockFilter]);
+
+  const brands = useMemo(() => {
+    const pool = categoryFilter ? products.filter((p) => p.category === categoryFilter) : products;
+    return Array.from(new Set(pool.map((p) => (p.brand || '').trim()).filter(Boolean))).sort((a, b) =>
+      a.localeCompare(b)
+    );
+  }, [products, categoryFilter]);
 
   const clearFilters = () => {
     setSearch('');
     setCategoryFilter('');
+    setBrandFilter('');
     setStockFilter('');
   };
 
@@ -364,6 +379,20 @@ const SellerInventory = () => {
                   {categories.map((c) => (
                     <option key={c} value={c}>
                       {c}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  className="input"
+                  value={brandFilter}
+                  onChange={(e) => setBrandFilter(e.target.value)}
+                  style={{ fontSize: '13px' }}
+                  aria-label="Filter by brand"
+                >
+                  <option value="">All Brands</option>
+                  {brands.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
                     </option>
                   ))}
                 </select>

@@ -6,7 +6,6 @@ import { listOf, oneOf } from '../../services/apiResponse.js';
 import toast from 'react-hot-toast';
 import { toastError } from '../../services/errors.js';
 import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import { FiTruck, FiArrowLeft, FiMapPin, FiClock, FiPackage, FiAlertTriangle, FiCheck } from 'react-icons/fi';
 import PortalFrame from '../../components/PortalFrame';
 import { EXECUTIVE_NAV as NAV } from '../../utils/portalNav';
@@ -567,7 +566,6 @@ export default function ExecutiveSection({ section = 'deliveries' }) {
           {section === 'reports' && <ReportsView />}
           {section === 'detail' && <DetailView />}
         </main>
-        <Footer />
       </div>
     </PortalFrame>
   );

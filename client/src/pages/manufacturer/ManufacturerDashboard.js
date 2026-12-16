@@ -356,7 +356,10 @@ const ManufacturerDashboard = () => {
 
     setSavingEdit(true);
     try {
-      await api.put(`/products/${editingProduct._id}`, {
+      /* The manufacturer's own endpoint, not /products/:id - that one is scoped
+         to a SELLER id, so a maker saving its own product was answered "not found
+         or you do not have permission" every time. */
+      await api.put(`/manufacturer/products/${editingProduct._id}`, {
         title: editForm.title.trim(),
         brand: editForm.brand.trim(),
         category: editForm.category,

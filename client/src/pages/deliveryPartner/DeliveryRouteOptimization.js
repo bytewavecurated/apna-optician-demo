@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { deliveryPartner as deliveryApi } from '../../services/api';
-import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import toast from 'react-hot-toast';
 import {
   FiAlertTriangle,
@@ -63,7 +61,6 @@ const DeliveryRouteOptimization = () => {
 
   return (
     <PortalFrame role="deliveryPartner" items={NAV}>
-      <Header />
       <div className="container page-wrapper">
         <div style={{ marginBottom: '24px' }}>
           <h1 style={{ fontSize: '28px', fontWeight: 700, marginBottom: '8px' }}>Route Optimization</h1>
@@ -272,7 +269,6 @@ const DeliveryRouteOptimization = () => {
           </>
         )}
       </div>
-      <Footer />
     </PortalFrame>
   );
 };

@@ -4,8 +4,6 @@ import { PARTNER_NAV as NAV } from '../../utils/portalNav';
 import { useNavigate } from 'react-router-dom';
 import { deliveryPartner as deliveryApi } from '../../services/api';
 import toast from 'react-hot-toast';
-import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   FiPackage,
@@ -364,7 +362,6 @@ const DeliveryPartnerDashboard = () => {
   if (loading) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-        <Header />
         <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ textAlign: 'center' }}>
             <div
@@ -381,7 +378,6 @@ const DeliveryPartnerDashboard = () => {
             <p style={{ color: 'var(--text-secondary, #757575)' }}>Loading dashboard...</p>
           </div>
         </main>
-        <Footer />
       </div>
     );
   }
@@ -1300,8 +1296,6 @@ const DeliveryPartnerDashboard = () => {
             </button>
           </div>
         </main>
-
-        <Footer />
 
         <style>
           {`

@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { executive as executiveApi } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import { FiPackage, FiTruck, FiMapPin, FiClock, FiCheckCircle, FiAlertCircle, FiUsers } from 'react-icons/fi';
 import { listOf, oneOf } from '../../services/apiResponse.js';
 import { toastError } from '../../services/errors.js';
@@ -46,7 +45,6 @@ const ExecutiveDashboard = () => {
             <div className="spinner"></div>
           </div>
         </div>
-        <Footer />
       </>
     );
   }
@@ -221,7 +219,6 @@ const ExecutiveDashboard = () => {
             )}
           </div>
         </div>
-        <Footer />
       </>
     </PortalFrame>
   );
