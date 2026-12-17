@@ -119,6 +119,7 @@ const AUDITS = [
   ['partner payouts: daily cap, IST day, leg earning', 'server/scripts/partner_payout_unit.mjs'],
   ['cod: remittance, delivery code, ride close', 'server/scripts/cod_reconciliation_unit.mjs'],
   ['partner proximity: 2 km pickup, 10 km drop', 'server/scripts/partner_proximity_unit.mjs'],
+  ['otp: expiry, resend cooldown, invalidation', 'server/scripts/otp_policy_unit.mjs'],
   ['storage guards and asset inventory', 'server/scripts/storage_upload_guards_unit.mjs'],
   ['harness disk guard', 'scripts/disk_headroom_unit.mjs'],
   ['fixture destruction guard', 'server/scripts/fixtures_destruction_guard_unit.mjs'],
