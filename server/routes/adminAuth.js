@@ -1,5 +1,6 @@
 import express from 'express';
 import { stampOtp, matchOtp } from '../services/otpCode.js';
+import { OTP_TTL_SECONDS } from '../services/otpPolicy.js';
 import { authLimiter, otpLimiter } from '../middleware/rateLimiter.js';
 import { verifyToken } from '../middleware/auth.js';
 import { signSession, logoutHandler } from '../services/session.js';
@@ -149,7 +150,8 @@ router.post('/login', authLimiter, async (req, res) => {
       });
 
       stampOtp(admin, 'loginOtp', otp);
-      admin.loginOtpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+      admin.loginOtpExpiry = new Date(Date.now() + OTP_TTL_SECONDS * 1000);
+      admin.loginOtpSentAt = new Date();
       await admin.save();
 
       // Send OTP to email

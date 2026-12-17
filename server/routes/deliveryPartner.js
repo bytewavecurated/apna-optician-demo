@@ -1,5 +1,6 @@
 import { otpBypassAllowed } from '../config/authMode.js';
 import { stampOtp, matchOtp } from '../services/otpCode.js';
+import { OTP_TTL_SECONDS, canResend, cooldownLeft } from '../services/otpPolicy.js';
 import { signSession, logoutHandler } from '../services/session.js';
 import express from 'express';
 import { authLimiter, otpLimiter } from '../middleware/rateLimiter.js';
@@ -217,7 +218,8 @@ router.post('/login', authLimiter, async (req, res) => {
       });
 
       stampOtp(partner, 'loginOtp', loginOtp);
-      partner.loginOtpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+      partner.loginOtpExpiry = new Date(Date.now() + OTP_TTL_SECONDS * 1000);
+      partner.loginOtpSentAt = new Date();
       await partner.save();
 
       const delivery = describeOtpDelivery(await sendOtpBounded(email, loginOtp, 'login'), {

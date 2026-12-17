@@ -1,5 +1,6 @@
 import express from 'express';
 import { stampOtp, matchOtp } from '../services/otpCode.js';
+import { OTP_TTL_SECONDS, canResend, cooldownLeft } from '../services/otpPolicy.js';
 import { authLimiter, otpLimiter } from '../middleware/rateLimiter.js';
 import { signSession, logoutHandler } from '../services/session.js';
 import mongoose from 'mongoose';
@@ -129,7 +130,8 @@ router.post('/login', authLimiter, async (req, res) => {
       });
 
       stampOtp(executive, 'loginOtp', loginOtp);
-      executive.loginOtpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+      executive.loginOtpExpiry = new Date(Date.now() + OTP_TTL_SECONDS * 1000);
+      executive.loginOtpSentAt = new Date();
       await executive.save();
 
       const delivery = describeOtpDelivery(await sendOtpBounded(email, loginOtp, 'login'), {

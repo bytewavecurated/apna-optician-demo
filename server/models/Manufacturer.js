@@ -68,6 +68,8 @@ const manufacturerSchema = new mongoose.Schema(
     activationOtpExpiry: { type: Date, default: null },
     activationAttempts: { type: Number, default: 0 },
     loginOtp: { type: String },
+    /* When the last code was sent, so a resend can be rate-limited per person. */
+    loginOtpSentAt: { type: Date },
     loginOtpExpiry: { type: Date },
     failedLoginAttempts: { type: Number, default: 0 },
     lockUntil: { type: Date },

@@ -1,5 +1,6 @@
 import { otpBypassAllowed } from '../config/authMode.js';
 import { stampOtp, matchOtp } from '../services/otpCode.js';
+import { OTP_TTL_SECONDS, canResend, cooldownLeft } from '../services/otpPolicy.js';
 import { saveUpload, StoragePolicyError } from '../services/storage.js';
 import { signSession, logoutHandler } from '../services/session.js';
 import { brandOwnersByFoldedName, foldBrand } from '../services/brandOwnership.js';
@@ -676,7 +677,8 @@ router.post('/login', authLimiter, async (req, res) => {
       });
 
       stampOtp(manufacturer, 'loginOtp', loginOtp);
-      manufacturer.loginOtpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+      manufacturer.loginOtpExpiry = new Date(Date.now() + OTP_TTL_SECONDS * 1000);
+      manufacturer.loginOtpSentAt = new Date();
       await manufacturer.save();
 
       const delivery = await sendOtpBounded(email, loginOtp, 'login');

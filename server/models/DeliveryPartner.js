@@ -60,6 +60,8 @@ const deliveryPartnerSchema = new mongoose.Schema(
     totalRatings: { type: Number, default: 0 },
     lastLoginAt: { type: Date },
     loginOtp: { type: String },
+    /* When the last code was sent, so a resend can be rate-limited per person. */
+    loginOtpSentAt: { type: Date },
     loginOtpExpiry: { type: Date },
     failedLoginAttempts: { type: Number, default: 0 },
     lockUntil: { type: Date },

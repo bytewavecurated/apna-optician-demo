@@ -1,6 +1,7 @@
 import express from 'express';
 import { isProduction } from '../config/authMode.js';
 import { stampOtp, matchOtp } from '../services/otpCode.js';
+import { OTP_TTL_SECONDS, canResend, cooldownLeft } from '../services/otpPolicy.js';
 import { persistMulterFile } from '../services/storage.js';
 import { signSession, revokeAuthorization } from '../services/session.js';
 import jwt from 'jsonwebtoken';
@@ -292,7 +293,8 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
       });
 
       stampOtp(user, 'loginOtp', otp);
-      user.loginOtpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+      user.loginOtpExpiry = new Date(Date.now() + OTP_TTL_SECONDS * 1000);
+      user.loginOtpSentAt = new Date();
       await user.save();
 
       /*

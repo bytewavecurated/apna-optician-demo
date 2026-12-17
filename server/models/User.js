@@ -75,6 +75,8 @@ const userSchema = new mongoose.Schema(
     resetOtpExpiry: { type: Date },
     loginOtp: { type: String },
     loginOtpExpiry: { type: Date },
+    /* When the last code was sent, so a resend can be rate-limited per person. */
+    loginOtpSentAt: { type: Date },
     loginTokenExpiry: { type: Date },
     failedLoginAttempts: { type: Number, default: 0 },
     lockUntil: { type: Date },
