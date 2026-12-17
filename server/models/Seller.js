@@ -82,6 +82,8 @@ const sellerSchema = new mongoose.Schema(
     lastLoginAt: { type: Date },
     loginOtp: { type: String },
     loginOtpExpiry: { type: Date },
+    /* When the last code was sent, so a resend can be rate-limited per person. */
+    loginOtpSentAt: { type: Date },
     phoneOtp: { type: String },
     phoneOtpExpiry: { type: Date },
     failedLoginAttempts: { type: Number, default: 0 },
@@ -162,6 +164,7 @@ sellerSchema.methods.toJSON = function () {
   delete obj.password;
   delete obj.loginOtp;
   delete obj.loginOtpExpiry;
+  delete obj.loginOtpSentAt;
   delete obj.phoneOtp;
   delete obj.phoneOtpExpiry;
   return obj;

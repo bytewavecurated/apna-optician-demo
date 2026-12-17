@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import DevCodeNotice from '../../components/DevCodeNotice';
 import { Link, useNavigate } from 'react-router-dom';
 import { FiMail, FiLock, FiEye, FiEyeOff, FiKey } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
+import api from '../../services/api';
 import Logo from '../../components/Logo';
 
 const SellerLogin = () => {
@@ -13,6 +14,10 @@ const SellerLogin = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
+  /* Seconds until a new code may be asked for. The server enforces the same
+     window; this only stops the button being pressed into a refusal. */
+  const [resendIn, setResendIn] = useState(60);
+  const [resending, setResending] = useState(false);
   const [mfaTicket, setMfaTicket] = useState(null);
   const [sellerId, setSellerId] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -50,6 +55,31 @@ const SellerLogin = () => {
       } else {
         toast.error(result.message || 'Login failed');
       }
+    }
+  };
+
+  useEffect(() => {
+    if (step !== 2 || resendIn <= 0) return;
+    const t = setTimeout(() => setResendIn((n) => n - 1), 1000);
+    return () => clearTimeout(t);
+  }, [step, resendIn]);
+
+  const handleResend = async () => {
+    setResending(true);
+    try {
+      const res = await api.post('/seller/resend-login-otp', { sellerId });
+      toast.success(res.data?.message || 'A new code is on its way.');
+      /* In demo the server hands the new code straight back, so the screen shows
+         the one that actually works - the old code is dead the moment this runs. */
+      if (res.data?.devCode) setDevCode(res.data.devCode);
+      setOtp('');
+      setResendIn(res.data?.retryAfterSeconds || 60);
+    } catch (error) {
+      const wait = error.response?.data?.retryAfterSeconds;
+      if (wait) setResendIn(wait);
+      toast.error(error.response?.data?.message || 'Could not send a new code.');
+    } finally {
+      setResending(false);
     }
   };
 
@@ -262,6 +292,15 @@ const SellerLogin = () => {
               ) : (
                 'Verify & Login'
               )}
+            </button>
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={resending || resendIn > 0}
+              className="btn btn-outline btn-block"
+              style={{ marginBottom: '8px' }}
+            >
+              {resendIn > 0 ? `Resend code in ${resendIn}s` : resending ? 'Sending…' : 'Resend code'}
             </button>
             <button type="button" onClick={() => setStep(1)} className="btn btn-outline btn-block">
               Back to Login

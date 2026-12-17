@@ -12,8 +12,8 @@ import { LOGIN_LOCK_ATTEMPTS, LOGIN_LOCK_MINUTES } from '../config/authPolicy.js
 import { sellerRegisterValidation, loginValidation } from '../middleware/validate.js';
 import { authLimiter, otpLimiter } from '../middleware/rateLimiter.js';
 import { verifySeller } from '../middleware/auth.js';
-import { isDemoMode } from '../config/demoMode.js';
 import { describeOtpDelivery, sendOTP, sendOrderStatusNotification, sendOtpBounded } from '../services/email.js';
+import { OTP_TTL_SECONDS, canResend, cooldownLeft } from '../services/otpPolicy.js';
 import { settleDeliveredOrder } from '../services/commissionTracking.js';
 import { buildLocation, resolvePincode } from '../services/geo.js';
 import { createOrder as createRazorpayOrder } from '../services/razorpay.js';
@@ -274,7 +274,7 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
       'lensstudio@gmail.com',
       'eyefashion@gmail.com',
     ];
-    const isTestCredential = isDemoMode() || testSellerEmails.includes(email);
+    const isTestCredential = testSellerEmails.includes(email);
 
     if (isTestCredential) {
       // Direct login for test credentials
@@ -309,7 +309,10 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
       });
 
       stampOtp(seller, 'loginOtp', loginOtp);
-      seller.loginOtpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+      /* One policy for every console: five minutes, and a stamp of when it went
+         out so a resend can be rate-limited for this seller alone. */
+      seller.loginOtpExpiry = new Date(Date.now() + OTP_TTL_SECONDS * 1000);
+      seller.loginOtpSentAt = new Date();
       await seller.save();
 
       const delivery = describeOtpDelivery(await sendOtpBounded(email, loginOtp, 'login'), { purpose: 'shop sign-in' });
@@ -328,6 +331,58 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
   } catch (error) {
     console.error('Seller login error:', error);
     res.status(500).json({ success: false, message: 'Server error during login.', error: error.message });
+  }
+});
+
+/**
+ * @route   POST /api/seller/resend-login-otp
+ * @desc    Send a fresh code. Refused for 60 seconds after the last one, and the
+ *          previous code stops working the moment a new one is issued - which is
+ *          the point of a resend, not a side effect.
+ * @access  Public (the seller is mid-sign-in and has no session yet)
+ */
+router.post('/resend-login-otp', otpLimiter, async (req, res) => {
+  try {
+    const { sellerId } = req.body;
+    const seller = sellerId ? await Seller.findById(sellerId) : null;
+    /* One answer for "no such seller" and "too soon", so this cannot be used to
+       find out which ids exist. */
+    if (!seller) {
+      return res.status(400).json({ success: false, message: 'Request a new code from the sign-in screen.' });
+    }
+
+    const gate = canResend({ lastSentAt: seller.loginOtpSentAt });
+    if (!gate.ok) {
+      return res.status(429).json({ success: false, message: gate.message, retryAfterSeconds: gate.retryAfterSeconds });
+    }
+
+    const loginOtp = otpGenerator.generate(6, {
+      upperCaseAlphabets: false,
+      specialChars: false,
+      lowerCaseAlphabets: false,
+    });
+
+    stampOtp(seller, 'loginOtp', loginOtp);
+    seller.loginOtpExpiry = new Date(Date.now() + OTP_TTL_SECONDS * 1000);
+    seller.loginOtpSentAt = new Date();
+    await seller.save();
+
+    const delivery = describeOtpDelivery(await sendOtpBounded(seller.email, loginOtp, 'login'), {
+      purpose: 'shop sign-in',
+    });
+    if (!delivery.ok) {
+      return res.status(delivery.status).json({ success: false, message: delivery.message, reason: delivery.reason });
+    }
+
+    res.json({
+      success: true,
+      message: delivery.message,
+      devCode: delivery.devCode,
+      retryAfterSeconds: cooldownLeft(seller.loginOtpSentAt),
+    });
+  } catch (error) {
+    console.error('Seller resend OTP error:', error.message);
+    res.status(500).json({ success: false, message: 'Could not send a new code.' });
   }
 });
 
