@@ -143,6 +143,12 @@ const PUBLIC_ALLOW = new Set([
   '/api/auth/reset-password',
   '/api/auth/send-otp',
   '/api/auth/verify-login-otp',
+  /* Resending a sign-in code happens BEFORE there is a session, so it cannot be
+     gated by one. It is safe to expose because it only re-sends to the address
+     already on the record, is rate-limited per person by OTP_RESEND_COOLDOWN_SECONDS,
+     and answers one message for both "unknown id" and "too soon" so it is not an
+     enumeration oracle. */
+  '/api/seller/resend-login-otp',
   '/api/auth/verify-otp',
   '/api/delivery-partner/login',
   '/api/delivery-partner/verify-login-otp',
