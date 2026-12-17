@@ -221,6 +221,57 @@ router.post('/login', authLimiter, async (req, res) => {
 });
 
 // Verify Manufacturer Seller Login OTP
+/**
+ * @route   POST /resend-login-otp
+ * @desc    Send a fresh retailer sign-in code. Refused for 60 seconds after the
+ *          last one, and the previous code stops working the moment a new one is
+ *          issued - which is the point of a resend, not a side effect.
+ * @access  Public (the user is mid-sign-in and has no session yet)
+ */
+router.post('/resend-login-otp', otpLimiter, async (req, res) => {
+  try {
+    const seller = await ManufacturerSeller.findById(req.body?.sellerId);
+    /* One answer for "no such record" and "too soon", so this cannot be used to
+       find out which ids exist. */
+    if (!seller) {
+      return res.status(400).json({ success: false, message: 'Request a new code from the sign-in screen.' });
+    }
+
+    const gate = canResend({ lastSentAt: seller.loginOtpSentAt });
+    if (!gate.ok) {
+      return res.status(429).json({ success: false, message: gate.message, retryAfterSeconds: gate.retryAfterSeconds });
+    }
+
+    const loginOtp = otpGenerator.generate(6, {
+      upperCaseAlphabets: false,
+      specialChars: false,
+      lowerCaseAlphabets: false,
+    });
+
+    stampOtp(seller, 'loginOtp', loginOtp);
+    seller.loginOtpExpiry = new Date(Date.now() + OTP_TTL_SECONDS * 1000);
+    seller.loginOtpSentAt = new Date();
+    await seller.save();
+
+    const delivery = describeOtpDelivery(await sendOtpBounded(seller.email, loginOtp, 'login'), {
+      purpose: 'retailer sign-in',
+    });
+    if (!delivery.ok) {
+      return res.status(delivery.status).json({ success: false, message: delivery.message, reason: delivery.reason });
+    }
+
+    res.json({
+      success: true,
+      message: delivery.message,
+      devCode: delivery.devCode,
+      retryAfterSeconds: cooldownLeft(seller.loginOtpSentAt),
+    });
+  } catch (error) {
+    console.error('retailer resend OTP error:', error.message);
+    res.status(500).json({ success: false, message: 'Could not send a new code.' });
+  }
+});
+
 router.post('/verify-login-otp', otpLimiter, async (req, res) => {
   try {
     const { sellerId, otp } = req.body;

@@ -444,6 +444,57 @@ router.post('/verify-otp', otpLimiter, async (req, res) => {
 });
 
 // Verify login OTP - completes login after OTP verification
+/**
+ * @route   POST /resend-login-otp
+ * @desc    Send a fresh customer sign-in code. Refused for 60 seconds after the
+ *          last one, and the previous code stops working the moment a new one is
+ *          issued - which is the point of a resend, not a side effect.
+ * @access  Public (the user is mid-sign-in and has no session yet)
+ */
+router.post('/resend-login-otp', otpLimiter, async (req, res) => {
+  try {
+    const user = await User.findOne({ email: String(req.body?.email || '').toLowerCase() });
+    /* One answer for "no such record" and "too soon", so this cannot be used to
+       find out which ids exist. */
+    if (!user) {
+      return res.status(400).json({ success: false, message: 'Request a new code from the sign-in screen.' });
+    }
+
+    const gate = canResend({ lastSentAt: user.loginOtpSentAt });
+    if (!gate.ok) {
+      return res.status(429).json({ success: false, message: gate.message, retryAfterSeconds: gate.retryAfterSeconds });
+    }
+
+    const loginOtp = otpGenerator.generate(6, {
+      upperCaseAlphabets: false,
+      specialChars: false,
+      lowerCaseAlphabets: false,
+    });
+
+    stampOtp(user, 'loginOtp', loginOtp);
+    user.loginOtpExpiry = new Date(Date.now() + OTP_TTL_SECONDS * 1000);
+    user.loginOtpSentAt = new Date();
+    await user.save();
+
+    const delivery = describeOtpDelivery(await sendOtpBounded(user.email, loginOtp, 'login'), {
+      purpose: 'customer sign-in',
+    });
+    if (!delivery.ok) {
+      return res.status(delivery.status).json({ success: false, message: delivery.message, reason: delivery.reason });
+    }
+
+    res.json({
+      success: true,
+      message: delivery.message,
+      devCode: delivery.devCode,
+      retryAfterSeconds: cooldownLeft(user.loginOtpSentAt),
+    });
+  } catch (error) {
+    console.error('customer resend OTP error:', error.message);
+    res.status(500).json({ success: false, message: 'Could not send a new code.' });
+  }
+});
+
 router.post('/verify-login-otp', otpLimiter, async (req, res) => {
   try {
     const { email, otp } = req.body;

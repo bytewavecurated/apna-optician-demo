@@ -149,6 +149,15 @@ const PUBLIC_ALLOW = new Set([
      and answers one message for both "unknown id" and "too soon" so it is not an
      enumeration oracle. */
   '/api/seller/resend-login-otp',
+  /* The same door on every other console, allowlisted for the same reason: a
+     resend happens before a session exists, only re-sends to the address already
+     on record, is rate-limited per person, and answers one message for both
+     "unknown id" and "too soon". */
+  '/api/auth/resend-login-otp',
+  '/api/delivery-partner/resend-login-otp',
+  '/api/executive/resend-login-otp',
+  '/api/manufacturer/resend-login-otp',
+  '/api/manufacturer-seller/resend-login-otp',
   '/api/auth/verify-otp',
   '/api/delivery-partner/login',
   '/api/delivery-partner/verify-login-otp',
