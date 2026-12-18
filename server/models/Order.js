@@ -175,6 +175,22 @@ const orderSchema = new mongoose.Schema(
     // Commission tracking
     commissionPercentage: { type: Number, default: 3 },
     commissionAmount: { type: Number, default: 0 },
+
+    /*
+     * Cash on delivery: the customer's proof of receipt, and what the partner
+     * owes once they have the money.
+     *
+     * A COD ride cannot be closed without this code - that is the rule, and it is
+     * enforced in services/codReconciliation.js rather than in whichever screen
+     * happens to run it.
+     */
+    deliveryCode: { type: String, select: false },
+    deliveryCodeIssuedAt: { type: Date },
+    deliveryCodeAttempts: { type: Number, default: 0 },
+    cashCollected: { type: Number, default: 0 },
+    cashRemitted: { type: Number, default: 0 },
+    cashRemittedAt: { type: Date },
+    cashRemittanceRef: { type: String, default: '' },
     sellerPayoutAmount: { type: Number, default: 0 },
     netAmountToSeller: { type: Number, default: 0 },
     commissionPaid: { type: Boolean, default: false },

@@ -10,7 +10,7 @@
 
 import Seller from '../models/Seller.js';
 import Order from '../models/Order.js';
-import { sendEmail, notify } from './email.js';
+import { announceOffer } from './orderOffers.js';
 import { haversineKm, SELLER_RADIUS_KM, ORDER_ACCEPTANCE_TIMEOUT_MINUTES, MAX_CANDIDATE_SELLERS } from './geo.js';
 
 const DEFAULT_RADIUS_KM = SELLER_RADIUS_KM;
@@ -103,12 +103,15 @@ export const assignOrderToNearestSeller = async (orderId, customerLat, customerL
 
     await order.save();
 
-    // Send notification to seller
-    await notify(
-      selectedSeller.email,
-      'New Order Assignment',
-      `You have a new order assignment. Please accept within 30 minutes. Order: ${order.orderNumber}`
-    );
+    /* Every channel, not just email: the bell rings in the console, the mail
+       reaches a shop with the tab closed, and the text reaches a phone on the
+       counter. One failing must not cost the seller the offer. */
+    await announceOffer({
+      order,
+      seller: selectedSeller,
+      minutes: ORDER_ACCEPTANCE_TIMEOUT_MINUTES,
+      io: null,
+    });
 
     // Set timeout to move to next seller if not accepted
     setTimeout(
@@ -184,11 +187,12 @@ const checkOrderAcceptance = async (orderId) => {
     await order.save();
 
     // Notify next seller
-    await notify(
-      nextSeller.email,
-      'New Order Assignment',
-      `You have a new order assignment. Please accept within 30 minutes. Order: ${order.orderNumber}`
-    );
+    await announceOffer({
+      order,
+      seller: nextSeller,
+      minutes: ORDER_ACCEPTANCE_TIMEOUT_MINUTES,
+      io: null,
+    });
 
     // Set timeout again
     setTimeout(
@@ -297,11 +301,12 @@ export const rejectOrder = async (orderId, sellerId, reason) => {
     await order.save();
 
     // Notify next seller
-    await notify(
-      nextSeller.email,
-      'New Order Assignment',
-      `You have a new order assignment. Please accept within 30 minutes. Order: ${order.orderNumber}`
-    );
+    await announceOffer({
+      order,
+      seller: nextSeller,
+      minutes: ORDER_ACCEPTANCE_TIMEOUT_MINUTES,
+      io: null,
+    });
 
     return {
       success: true,
