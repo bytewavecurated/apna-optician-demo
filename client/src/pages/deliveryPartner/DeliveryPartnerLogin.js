@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import DevCodeNotice from '../../components/DevCodeNotice';
 import { useNavigate, Link } from 'react-router-dom';
-import { deliveryPartner as deliveryApi } from '../../services/api';
+import api, { deliveryPartner as deliveryApi } from '../../services/api';
 import toast from 'react-hot-toast';
 import { FiMail, FiLock, FiEye, FiEyeOff, FiKey, FiTruck } from 'react-icons/fi';
 import { toastError } from '../../services/errors.js';
@@ -356,8 +356,13 @@ const DeliveryPartnerLogin = () => {
                 type="button"
                 onClick={async () => {
                   try {
-                    await deliveryApi.login(email, password);
-                    toast.success('OTP resent to your email');
+                    /* The dedicated door: it enforces the 60-second wait per
+                       partner and kills the previous code. Re-running the login
+                       minted a second code without either. */
+                    const res = await api.post('/delivery-partner/resend-login-otp', { partnerId });
+                    toast.success(res.data?.message || 'OTP resent to your email');
+                    if (res.data?.devCode) setDevCode(res.data.devCode);
+                    setOtp('');
                   } catch (error) {
                     toastError(error, 'Failed to resend OTP');
                   }

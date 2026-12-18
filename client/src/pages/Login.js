@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import toast from 'react-hot-toast';
+import api from '../services/api';
 
 const Login = () => {
   const [step, setStep] = useState(1); // 1: email/password, 2: OTP
@@ -307,16 +308,20 @@ const Login = () => {
                   type="button"
                   onClick={async () => {
                     if (resendIn > 0) return;
-                    setResendIn(30);
                     try {
-                      // Re-authenticating is the resend: the server mints a fresh
-                      // code for this account and mails it. No new endpoint means
-                      // no new way to make the system send mail to strangers.
-                      const result = await login(email, password);
-                      if (result?.success) toast.success('A new code is on its way');
-                      else toast.error(result?.message || 'Could not resend the code');
-                    } catch (e) {
-                      toast.error('Could not resend the code. Please try again.');
+                      /* The dedicated door, not a second sign-in. Re-running the
+                         login minted a code the server then refused to rate-limit
+                         per person, and it did not tell the screen how long to
+                         wait - the 30-second timer here was decoration. */
+                      const res = await api.post('/auth/resend-login-otp', { email });
+                      toast.success(res.data?.message || 'A new code is on its way');
+                      if (res.data?.devCode) setDevCode(res.data.devCode);
+                      setOtp('');
+                      setResendIn(res.data?.retryAfterSeconds || 60);
+                    } catch (error) {
+                      const wait = error.response?.data?.retryAfterSeconds;
+                      setResendIn(wait || 60);
+                      toast.error(error.response?.data?.message || 'Could not resend the code');
                     }
                   }}
                   disabled={resendIn > 0}

@@ -4,6 +4,7 @@ import { FiLock, FiArrowLeft } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { useAuth } from '../contexts/AuthContext';
 import DevCodeNotice from '../components/DevCodeNotice';
+import api from '../services/api';
 
 /*
  * The second half of a console sign-in.
@@ -22,6 +23,7 @@ const CONSOLES = {
     title: 'Manufacturer console',
     idKey: 'manufacturerId',
     verify: 'verifyManufacturerLoginOTP',
+    resend: '/manufacturer/resend-login-otp',
     destination: '/manufacturer/dashboard',
     loginPath: '/manufacturer/login',
   },
@@ -29,6 +31,7 @@ const CONSOLES = {
     title: 'Retailer console',
     idKey: 'sellerId',
     verify: 'verifyManufacturerSellerLoginOTP',
+    resend: '/manufacturer-seller/resend-login-otp',
     destination: '/manufacturer-seller/dashboard',
     loginPath: '/manufacturer-seller/login',
   },
@@ -36,6 +39,7 @@ const CONSOLES = {
     title: 'Executive console',
     idKey: 'executiveId',
     verify: 'verifyExecutiveLoginOTP',
+    resend: '/executive/resend-login-otp',
     destination: '/executive/dashboard',
     loginPath: '/executive/login',
   },
@@ -47,6 +51,11 @@ const ConsoleOtpVerify = ({ console: consoleKey }) => {
   const location = useLocation();
   const auth = useAuth();
   const [otp, setOtp] = useState('');
+  /* Seconds until a new code may be asked for. The server enforces the same
+     window; this only stops the button being pressed into a refusal. */
+  const [resendIn, setResendIn] = useState(60);
+  const [resending, setResending] = useState(false);
+  const [freshCode, setFreshCode] = useState(null);
   const [busy, setBusy] = useState(false);
 
   const state = location.state || {};
@@ -59,6 +68,31 @@ const ConsoleOtpVerify = ({ console: consoleKey }) => {
   useEffect(() => {
     if (!id) navigate(config.loginPath, { replace: true });
   }, [id, navigate, config.loginPath]);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const t = setTimeout(() => setResendIn((n) => n - 1), 1000);
+    return () => clearTimeout(t);
+  }, [resendIn]);
+
+  const resend = async () => {
+    setResending(true);
+    try {
+      const res = await api.post(config.resend, { [config.idKey]: id });
+      toast.success(res.data?.message || 'A new code is on its way.');
+      /* In demo the server hands the new code back, so the screen shows the one
+         that actually works - the old code is dead the moment this runs. */
+      if (res.data?.devCode) setFreshCode(res.data.devCode);
+      setOtp('');
+      setResendIn(res.data?.retryAfterSeconds || 60);
+    } catch (error) {
+      const wait = error.response?.data?.retryAfterSeconds;
+      if (wait) setResendIn(wait);
+      toast.error(error.response?.data?.message || 'Could not send a new code.');
+    } finally {
+      setResending(false);
+    }
+  };
 
   const submit = async (event) => {
     event.preventDefault();
@@ -93,7 +127,7 @@ const ConsoleOtpVerify = ({ console: consoleKey }) => {
           Enter the 6-digit code sent to {email || 'your registered address'}.
         </p>
 
-        <DevCodeNotice code={devCode} />
+        <DevCodeNotice code={freshCode || devCode} />
 
         <form onSubmit={submit}>
           <label htmlFor="otp" style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 6 }}>
@@ -125,6 +159,16 @@ const ConsoleOtpVerify = ({ console: consoleKey }) => {
             {busy ? 'Verifying…' : 'Verify and continue'}
           </button>
         </form>
+
+        <button
+          type="button"
+          className="btn btn-outline btn-block"
+          style={{ marginTop: 10 }}
+          onClick={resend}
+          disabled={resending || resendIn > 0}
+        >
+          {resendIn > 0 ? `Resend code in ${resendIn}s` : resending ? 'Sending…' : 'Resend code'}
+        </button>
 
         <button
           type="button"

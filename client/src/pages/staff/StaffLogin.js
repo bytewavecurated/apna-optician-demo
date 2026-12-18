@@ -5,6 +5,7 @@ import { FiMail, FiLock, FiUser, FiKey } from 'react-icons/fi';
 import { motion } from 'framer-motion';
 import { useAuth } from '../../contexts/AuthContext';
 import toast from 'react-hot-toast';
+import api from '../../services/api';
 import Logo from '../../components/Logo';
 
 const StaffLogin = () => {
@@ -13,9 +14,36 @@ const StaffLogin = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
+  /* Seconds until a new code may be asked for. The server enforces the same
+     window; this only stops the button being pressed into a refusal. */
+  const [resendIn, setResendIn] = useState(60);
+  const [resending, setResending] = useState(false);
   const [loading, setLoading] = useState(false);
   const { staffLogin, verifyStaffLoginOTP } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (step !== 2 || resendIn <= 0) return;
+    const t = setTimeout(() => setResendIn((n) => n - 1), 1000);
+    return () => clearTimeout(t);
+  }, [step, resendIn]);
+
+  const handleResend = async () => {
+    setResending(true);
+    try {
+      const res = await api.post('/auth/resend-login-otp', { email });
+      toast.success(res.data?.message || 'A new code is on its way.');
+      if (res.data?.devCode) setDevCode(res.data.devCode);
+      setOtp('');
+      setResendIn(res.data?.retryAfterSeconds || 60);
+    } catch (error) {
+      const wait = error.response?.data?.retryAfterSeconds;
+      if (wait) setResendIn(wait);
+      toast.error(error.response?.data?.message || 'Could not send a new code.');
+    } finally {
+      setResending(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -221,6 +249,15 @@ const StaffLogin = () => {
               ) : (
                 'Verify & Login'
               )}
+            </button>
+            <button
+              type="button"
+              onClick={handleResend}
+              disabled={resending || resendIn > 0}
+              className="btn btn-outline btn-block"
+              style={{ marginBottom: '8px' }}
+            >
+              {resendIn > 0 ? `Resend code in ${resendIn}s` : resending ? 'Sending…' : 'Resend code'}
             </button>
             <button type="button" onClick={() => setStep(1)} className="btn btn-outline btn-block">
               Back to Login
