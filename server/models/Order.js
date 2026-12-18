@@ -153,6 +153,11 @@ const orderSchema = new mongoose.Schema(
         'pending',
         'confirmed',
         'packed',
+        /* The seller has packed it and asked for a rider. This is the handoff:
+           before it the order is the shop's, after it the order is ours to move. */
+        'ready_for_pickup',
+        /* A partner has been named and is on their way. */
+        'partner_assigned',
         'picked_up',
         'in_transit',
         'delivered',
@@ -184,6 +189,24 @@ const orderSchema = new mongoose.Schema(
      * enforced in services/codReconciliation.js rather than in whichever screen
      * happens to run it.
      */
+    /*
+     * Manufacturer and configured products are priced AFTER a seller is matched.
+     *
+     * The customer sees "we are finding a seller - confirmed within 5 minutes"
+     * rather than a number nobody can stand behind, and `quotedAt` is what turns
+     * that promise into a bill.
+     */
+    pricingStatus: {
+      type: String,
+      enum: ['priced', 'pending_quote', 'quoted'],
+      default: 'priced',
+      index: true,
+    },
+    quotedAt: { type: Date },
+    quoteExpiresAt: { type: Date },
+    readyForPickupAt: { type: Date },
+    partnerAssignedAt: { type: Date },
+
     deliveryCode: { type: String, select: false },
     deliveryCodeIssuedAt: { type: Date },
     deliveryCodeAttempts: { type: Number, default: 0 },
