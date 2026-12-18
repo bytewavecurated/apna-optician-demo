@@ -13,7 +13,6 @@
  */
 import { notifySeller } from './notifications.js';
 import { notify } from './email.js';
-import { sendSms, isSmsConfigured, otpMessage } from './sms.js';
 
 /** The sentence used everywhere, so the bell and the email cannot disagree. */
 export const offerMessage = ({ orderNumber, minutes, distanceKm, amount }) => {
@@ -76,10 +75,16 @@ export const announceOffer = async ({ order, seller, minutes, io = null }) => {
 
   /* SMS last, and only when a number exists and Twilio is configured - an offer
      must never wait on a text. */
-  if (seller.phone && isSmsConfigured()) {
+  if (seller.phone) {
     try {
-      const sms = await sendSms(seller.phone, message.slice(0, 300), 'order offer');
-      outcome.sms = Boolean(sms?.success);
+      /* Loaded lazily on purpose: SMS is configured on the production repo only,
+         and a repo without services/sms.js must still boot. A static import made
+         the whole API fail to start on the demo build. */
+      const { sendSms, isSmsConfigured } = await import('./sms.js');
+      if (isSmsConfigured()) {
+        const sms = await sendSms(seller.phone, message.slice(0, 300), 'order offer');
+        outcome.sms = Boolean(sms?.success);
+      }
     } catch (error) {
       console.error(
         JSON.stringify({
