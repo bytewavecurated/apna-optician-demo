@@ -28,14 +28,17 @@ export const MANUFACTURER_NAV = [
   { to: '/manufacturer/dashboard', label: 'Overview', end: true },
   { to: '/manufacturer/profile', label: 'Company profile' },
 ];
-export const MSeller_NAV = [
-  { to: '/manufacturer-seller/dashboard', label: 'Overview', end: true },
-  { to: '/manufacturer-seller/products', label: 'Products' },
-  { to: '/manufacturer-seller/orders', label: 'Orders' },
-  { to: '/manufacturer-seller/inventory', label: 'Inventory' },
-  { to: '/manufacturer-seller/payouts', label: 'Payouts' },
-  { to: '/manufacturer-seller/profile', label: 'Shop profile' },
-];
+/*
+ * A retailer console only has an overview route today. The rail used to list
+ * Products, Orders, Inventory, Payouts and Profile because a retailer IS a seller
+ * and ought to have them - but the routes were never built, so every one of those
+ * links led to the catch-all and back to the sign-in page. A rail that offers
+ * doors which do not open is worse than a short one: it reads as a broken
+ * console rather than an unfinished one.
+ *
+ * They go back in the same commit that adds the pages.
+ */
+export const MSeller_NAV = [{ to: '/manufacturer-seller/dashboard', label: 'Overview', end: true }];
 export const PARTNER_NAV = [
   { to: '/delivery-partner/dashboard', label: 'Runs', end: true },
   { to: '/delivery-partner/route-optimization', label: 'Route planner' },

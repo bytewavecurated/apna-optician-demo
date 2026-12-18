@@ -4,8 +4,6 @@ import { listOf } from '../../services/apiResponse.js';
 import { toastError } from '../../services/errors.js';
 import toast from 'react-hot-toast';
 import { FiUserPlus, FiTrash2, FiCopy, FiCheckCircle, FiAlertCircle } from 'react-icons/fi';
-import PortalFrame from '../../components/PortalFrame';
-import { EXECUTIVE_NAV as NAV } from '../../utils/portalNav';
 
 /**
  * Desk team.
@@ -126,7 +124,7 @@ export default function ExecutiveTeam() {
   };
 
   return (
-    <PortalFrame role="executive" items={NAV}>
+    <>
       <div>
         <div
           style={{
@@ -333,6 +331,6 @@ export default function ExecutiveTeam() {
           )}
         </div>
       </div>
-    </PortalFrame>
+    </>
   );
 }
