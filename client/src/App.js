@@ -175,7 +175,11 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
     // Determine redirect based on current path
     const currentPath = window.location.pathname;
     if (currentPath.startsWith('/seller')) {
-      return <Navigate to="/seller/login" replace />;
+      /* A retailer opening a seller page while signed out belongs at the
+         retailer door, not the shop's. */
+      return (
+        <Navigate to={activeRole === 'manufacturerSeller' ? '/manufacturer-seller/login' : '/seller/login'} replace />
+      );
     } else if (currentPath.startsWith('/admin')) {
       return <Navigate to="/admin/login" replace />;
     } else if (currentPath.startsWith('/executive')) {
@@ -233,7 +237,15 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   return children;
 };
 
-const SellerRoute = ({ children }) => <ProtectedRoute allowedRoles={['seller']}>{children}</ProtectedRoute>;
+/*
+ * A retailer IS a seller: same catalogue, same orders, same money. The server
+ * resolves a retailer token to its own record, so the seller pages work for it -
+ * but the guard only knew the word 'seller', so a retailer opening one was
+ * bounced to the shop sign-in as though they were signed out.
+ */
+const SellerRoute = ({ children }) => (
+  <ProtectedRoute allowedRoles={['seller', 'manufacturerSeller']}>{children}</ProtectedRoute>
+);
 
 const AdminRoute = ({ children }) => <ProtectedRoute allowedRoles={['admin']}>{children}</ProtectedRoute>;
 

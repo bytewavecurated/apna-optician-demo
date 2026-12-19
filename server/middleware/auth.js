@@ -150,7 +150,29 @@ export const verifySeller = async (req, res, next) => {
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
 
-    const seller = await Seller.findById(decoded.id || decoded.sellerId);
+    /*
+     * A manufacturer's retailer IS a seller - same catalogue, same orders, same
+     * money - but lives in its own collection. Looking only in Seller meant every
+     * seller route answered "your session is a different type of account" to a
+     * retailer, which is why that console had no products, orders or payouts.
+     *
+     * The retailer record is put in `req.seller` so the ~40 seller routes work
+     * unchanged: they address `req.seller._id`, and that id is what the retailer's
+     * products and orders are filed under. `req.isRetailer` is set for the few
+     * places that must behave differently.
+     */
+    let seller = await Seller.findById(decoded.id || decoded.sellerId);
+    let isRetailer = false;
+
+    if (!seller) {
+      const { default: ManufacturerSeller } = await import('../models/ManufacturerSeller.js');
+      const retailer = await ManufacturerSeller.findById(decoded.id || decoded.sellerId);
+      if (retailer) {
+        seller = retailer;
+        isRetailer = true;
+      }
+    }
+
     if (!seller) {
       return res.status(403).json({
         success: false,
@@ -162,12 +184,20 @@ export const verifySeller = async (req, res, next) => {
       return res.status(403).json({ success: false, message: 'Seller account has been deactivated.' });
     }
 
-    if (!seller.isVerified) {
+    /* Retailers are verified through their manufacturer, so the seller-side flag
+     * is not the gate for them. */
+    if (!isRetailer && !seller.isVerified) {
       return res.status(403).json({ success: false, message: 'Seller account is not verified.' });
     }
 
     req.seller = seller;
-    req.user = { id: seller._id, role: 'seller', name: seller.name, email: seller.email };
+    req.isRetailer = isRetailer;
+    req.user = {
+      id: seller._id,
+      role: isRetailer ? 'manufacturerSeller' : 'seller',
+      name: seller.shopName || seller.name,
+      email: seller.email,
+    };
     next();
   } catch (error) {
     if (error.name === 'TokenExpiredError') {

@@ -29,16 +29,19 @@ export const MANUFACTURER_NAV = [
   { to: '/manufacturer/profile', label: 'Company profile' },
 ];
 /*
- * A retailer console only has an overview route today. The rail used to list
- * Products, Orders, Inventory, Payouts and Profile because a retailer IS a seller
- * and ought to have them - but the routes were never built, so every one of those
- * links led to the catch-all and back to the sign-in page. A rail that offers
- * doors which do not open is worse than a short one: it reads as a broken
- * console rather than an unfinished one.
- *
- * They go back in the same commit that adds the pages.
+ * A retailer IS a seller - same catalogue, same orders, same money - so its rail
+ * lists the seller pages. They live under /seller/* and work for a retailer
+ * because verifySeller resolves a retailer token to its own record; the pages
+ * address req.seller._id, which is the id the retailer's products are filed under.
  */
-export const MSeller_NAV = [{ to: '/manufacturer-seller/dashboard', label: 'Overview', end: true }];
+export const MSeller_NAV = [
+  { to: '/manufacturer-seller/dashboard', label: 'Overview', end: true },
+  { to: '/seller/products', label: 'Products' },
+  { to: '/seller/orders', label: 'Orders' },
+  { to: '/seller/inventory', label: 'Inventory' },
+  { to: '/seller/payouts', label: 'Payouts' },
+  { to: '/seller/profile', label: 'Shop profile' },
+];
 export const PARTNER_NAV = [
   { to: '/delivery-partner/dashboard', label: 'Runs', end: true },
   { to: '/delivery-partner/route-optimization', label: 'Route planner' },
