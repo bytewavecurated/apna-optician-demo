@@ -24,10 +24,20 @@ import Footer from '../components/Footer';
 import toast from 'react-hot-toast';
 
 // The lifecycle the platform actually records on an Order.
+/*
+ * The steps a customer actually sees.
+ *
+ * `ready_for_pickup` and `partner_assigned` were added to the order lifecycle
+ * after this list was written, and an order sitting in either of them matched no
+ * step at all - so the tracker showed every step un-highlighted, which reads as
+ * "your order is nowhere" rather than "your order is with a rider".
+ */
 const FLOW = [
   { key: 'pending', label: 'Order placed', icon: <FiPackage size={14} /> },
   { key: 'confirmed', label: 'Confirmed', icon: <FiCheck size={14} /> },
   { key: 'packed', label: 'Packed', icon: <FiBox size={14} /> },
+  { key: 'ready_for_pickup', label: 'Waiting for a rider', icon: <FiBox size={14} /> },
+  { key: 'partner_assigned', label: 'Rider on the way', icon: <FiTruck size={14} /> },
   { key: 'picked_up', label: 'Picked up', icon: <FiTruck size={14} /> },
   { key: 'in_transit', label: 'In transit', icon: <FiMapPin size={14} /> },
   { key: 'delivered', label: 'Delivered', icon: <FiHome size={14} /> },
@@ -37,6 +47,8 @@ const READABLE = {
   pending: 'Pending',
   confirmed: 'Confirmed',
   packed: 'Packed',
+  ready_for_pickup: 'Waiting for a rider',
+  partner_assigned: 'Rider on the way',
   picked_up: 'Picked up',
   in_transit: 'In transit',
   delivered: 'Delivered',
@@ -194,6 +206,8 @@ const OrderDetail = () => {
   }
 
   const status = order.orderStatus || 'pending';
+  /* An order whose price is still being found has no total to show yet. */
+  const awaitingQuote = order.pricingStatus === 'pending_quote';
   const terminal = ['cancelled', 'returned'].includes(status);
   const currentIndex = FLOW.findIndex((f) => f.key === status);
   const addr = order.shippingAddress || {};
@@ -429,7 +443,16 @@ const OrderDetail = () => {
                   order.paymentMethod === 'cod' ? 'Cash on delivery' : paidUpfront ? 'Prepaid' : 'Awaiting payment'
                 }
               />
-              <Row label="Order total" value={`₹${money(order.totalAmount)}`} strong />
+              <Row
+                label="Order total"
+                value={awaitingQuote ? 'Being confirmed' : `₹${money(order.totalAmount)}`}
+                strong
+              />
+              {awaitingQuote && (
+                <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                  We are matching a seller for this order. It will be confirmed within 5 minutes.
+                </p>
+              )}
             </Card>
           </div>
 
