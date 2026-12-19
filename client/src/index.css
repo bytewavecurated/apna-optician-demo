@@ -2166,10 +2166,22 @@ textarea:focus {
 }
 
 /* ═══ PortalFrame console (references 7 & 8) ════════════════════════════ */
+/*
+ * The console is an app shell, not a document.
+ *
+ * It used to be `min-height: 100vh` with everything scrolling at body level: the
+ * page grew as tall as its longest table, the rail stretched with it, and any
+ * wide child pushed the whole document sideways so the sidebar appeared to slide
+ * out of view. Locking the shell to the viewport and scrolling INSIDE the content
+ * column is the only arrangement where the rail is always exactly the screen's
+ * height and nothing can escape it.
+ */
 .pf-shell {
   display: flex;
   width: 100%;
-  min-height: 100vh;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
   background: var(--bg-primary);
 }
 .pf-rail-wrap {
@@ -2177,15 +2189,16 @@ textarea:focus {
 }
 .pf-rail {
   width: 248px;
-  min-height: 100vh;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   border-radius: 0;
   border: 0;
   border-right: 1px solid rgba(255, 255, 255, 0.07);
-  position: sticky;
-  top: 0;
   padding: 18px 14px;
+  /* The rail scrolls on its own when a console has more links than fit, so the
+     bottom of the list is reachable without moving the page. */
+  overflow-y: auto;
 }
 .pf-rail-top {
   display: flex;
@@ -2292,8 +2305,10 @@ textarea:focus {
 .pf-stage {
   flex: 1;
   min-width: 0;
+  height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 .pf-top {
   position: sticky;
@@ -2328,9 +2343,10 @@ textarea:focus {
   min-width: 0;
   max-width: 100%;
   padding: 18px;
-  overflow-x: auto;
-  /* A long unbroken string - a URL in a note, an order id - would otherwise widen
-     the column past the rail however small its min-width. */
+  /* The column is the scroller now, and it does not scroll sideways: a table too
+     wide for it scrolls inside its own wrapper. Nothing here can move the rail. */
+  overflow-y: auto;
+  overflow-x: hidden;
   overflow-wrap: anywhere;
 }
 /* Nothing inside the column may be wider than the column. */
@@ -2361,6 +2377,15 @@ textarea:focus {
 .pf-content table {
   width: 100%;
   max-width: 100%;
+}
+/*
+ * A table with a hard `minWidth` (SellerInvoices asks for 720, SellerStock for 460)
+ * is wider than the column on a laptop, so it pushed the column and the rail moved.
+ * The wrapper scrolls instead: the table keeps its readable width and the page
+ * does not move.
+ */
+.pf-content [style*='overflowX'] > table {
+  max-width: none;
 }
 .pf-content img,
 .pf-content svg {
@@ -2504,10 +2529,24 @@ textarea:focus {
 main[class] .card {
   position: relative;
 }
-/* pages wrapped around their original shell: flatten the inherited 100vh div */
-.pf-content > div[style*='minHeight'] {
+/*
+ * Pages wrapped around their original shell: flatten the inherited 100vh div.
+ *
+ * Every console page still carries the standalone layout it was written with -
+ * `min-height: 100vh` on its outermost div - which inside a column that is itself
+ * 100vh tall means the page is always at least one full screen TALLER than the
+ * space it has, however little content it holds. That is the "content overflows
+ * the sidebar" complaint: it is not wide, it is tall, and the extra height is
+ * empty.
+ */
+.pf-content > div[style*='minHeight'],
+.pf-content > div > div[style*='minHeight'] {
   min-height: 0 !important;
   background: transparent !important;
+}
+/* Same for any that pinned a literal height rather than a minimum. */
+.pf-content > div[style*='100vh'] {
+  height: auto !important;
 }
 
 /* ═══ Typography breathing (owner note: “not robotic / not SaaS-templated”) ═
