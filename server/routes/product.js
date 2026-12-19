@@ -158,6 +158,17 @@ router.get('/', optionalAuth, async (req, res) => {
     // filter would let the last one win and silently drop the others.
     const lensFilter = {};
 
+    /*
+     * `seller=true` means "my listings", and it was destructured into `isSeller`
+     * and then never used - so the seller console was handed every visible
+     * product on the platform. The shop then tried to edit one it does not own
+     * and was told "Product not found or you do not have permission", which is
+     * technically true and completely useless as an explanation.
+     */
+    if (isSeller && req.user?.id) {
+      query.seller = req.user.id;
+    }
+
     if (sellerCode) {
       // Public store link from the product page: resolve the seller by their
       // human-readable sellerId and only show that seller's active listings.

@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import ManufacturerProfileCard from '../../components/manufacturer/ManufacturerProfileCard';
 import SupplyClaimQueue from '../../components/SupplyClaimQueue';
 import { useNavigate } from 'react-router-dom';
 import { FiPackage, FiUsers, FiPlus, FiUpload, FiLogOut, FiEdit, FiTrash2, FiEye, FiCamera, FiX } from 'react-icons/fi';
@@ -27,6 +26,11 @@ const ManufacturerDashboard = () => {
      this window swapped the console session for a shopper one, and opening it in
      a tab read as "you left the panel". */
   const [previewProduct, setPreviewProduct] = useState(null);
+  /* Brand and status filters for the catalogue table. A maker with a few hundred
+     listings needs to see "my Ray-Bans" without scrolling, and the discontinued
+     ones separately from the live ones. */
+  const [brandFilter, setBrandFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
   const [editForm, setEditForm] = useState({});
   const [savingEdit, setSavingEdit] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
@@ -338,6 +342,17 @@ const ManufacturerDashboard = () => {
     manufacturerLogout();
     navigate('/manufacturer/login');
   };
+
+  const brandsInCatalogue = Array.from(
+    new Set((products || []).map((p) => (p.brand || '').trim()).filter(Boolean))
+  ).sort((a, b) => a.localeCompare(b));
+
+  const visibleProducts = (products || []).filter((p) => {
+    if (brandFilter && (p.brand || '').trim() !== brandFilter) return false;
+    if (statusFilter === 'active' && p.isDiscontinued) return false;
+    if (statusFilter === 'discontinued' && !p.isDiscontinued) return false;
+    return true;
+  });
 
   const openProductEditor = (product) => {
     setEditingProduct(product);
@@ -788,11 +803,9 @@ const ManufacturerDashboard = () => {
           </div>
 
           {/*
-           * Company and brand profile, above the catalogue: the GST and PAN here
-           * end up on buyer invoices, and the brand list is what the home page groups
-           * products by, so getting these wrong shows up elsewhere in the shop.
+           * The company profile has its own page in the rail now, so it is not
+           * repeated here - one screen, one job.
            */}
-          <ManufacturerProfileCard />
 
           {/* Products Section */}
           <div
@@ -849,145 +862,200 @@ const ManufacturerDashboard = () => {
                 No products yet. Add your first product!
               </p>
             ) : (
-              <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                  <thead>
-                    <tr style={{ borderBottom: '2px solid var(--border)' }}>
-                      <th
-                        style={{ padding: '12px', textAlign: 'left', fontWeight: '600', color: 'var(--text-primary)' }}
-                      >
-                        Product
-                      </th>
-                      <th
-                        style={{ padding: '12px', textAlign: 'left', fontWeight: '600', color: 'var(--text-primary)' }}
-                      >
-                        Brand
-                      </th>
-                      <th
-                        style={{ padding: '12px', textAlign: 'left', fontWeight: '600', color: 'var(--text-primary)' }}
-                      >
-                        Price
-                      </th>
-                      <th
-                        style={{ padding: '12px', textAlign: 'left', fontWeight: '600', color: 'var(--text-primary)' }}
-                      >
-                        Status
-                      </th>
-                      <th
-                        style={{ padding: '12px', textAlign: 'left', fontWeight: '600', color: 'var(--text-primary)' }}
-                      >
-                        Actions
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {products.map((product) => (
-                      <tr key={product._id} style={{ borderBottom: '1px solid var(--border)' }}>
-                        <td style={{ padding: '12px' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                            {product.images?.[0] && (
-                              <img
-                                src={product.images[0]}
-                                alt={product.title}
-                                style={{
-                                  width: '50px',
-                                  height: '50px',
-                                  objectFit: 'cover',
-                                  borderRadius: 'var(--radius-sm)',
-                                }}
-                              />
-                            )}
-                            <span style={{ fontWeight: '500' }}>{product.title}</span>
-                          </div>
-                        </td>
-                        <td style={{ padding: '12px' }}>{product.brand}</td>
-                        <td style={{ padding: '12px' }}>₹{product.price}</td>
-                        <td style={{ padding: '12px' }}>
-                          <span
-                            style={{
-                              padding: '4px 12px',
-                              borderRadius: 'var(--radius)',
-                              fontSize: '12px',
-                              fontWeight: '600',
-                              background: product.isDiscontinued ? 'var(--danger-light)' : 'var(--success-light)',
-                              color: product.isDiscontinued ? 'var(--danger)' : 'var(--success)',
-                            }}
-                          >
-                            {product.isDiscontinued ? 'Discontinued' : 'Active'}
-                          </span>
-                        </td>
-                        <td style={{ padding: '12px' }}>
-                          <div style={{ display: 'flex', gap: '8px' }}>
-                            <button
-                              type="button"
-                              title="View on the storefront"
-                              aria-label={`View ${product.title || 'product'}`}
-                              title="Preview this product"
-                              aria-label={`Preview ${product.title || 'product'}`}
-                              onClick={() => setPreviewProduct(product)}
-                              style={{
-                                padding: '6px',
-                                background: 'var(--brand)',
-                                color: 'var(--text-white)',
-                                border: 'none',
-                                borderRadius: 'var(--radius-xs)',
-                                cursor: 'pointer',
-                              }}
-                            >
-                              <FiEye size={16} />
-                            </button>
-                            <button
-                              type="button"
-                              title="Edit this product"
-                              aria-label={`Edit ${product.title || 'product'}`}
-                              onClick={() => openProductEditor(product)}
-                              style={{
-                                padding: '6px',
-                                background: 'var(--warning)',
-                                color: 'var(--text-white)',
-                                border: 'none',
-                                borderRadius: 'var(--radius-xs)',
-                                cursor: 'pointer',
-                              }}
-                            >
-                              <FiEdit size={16} />
-                            </button>
-                            {product.isDiscontinued ? (
-                              <button
-                                onClick={() => handleRecontinue(product._id)}
-                                style={{
-                                  padding: '6px',
-                                  background: 'var(--success)',
-                                  color: 'var(--text-white)',
-                                  border: 'none',
-                                  borderRadius: 'var(--radius-xs)',
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                Re-continue
-                              </button>
-                            ) : (
-                              <button
-                                onClick={() => handleDiscontinue(product._id)}
-                                style={{
-                                  padding: '6px',
-                                  background: 'var(--danger)',
-                                  color: 'var(--text-white)',
-                                  border: 'none',
-                                  borderRadius: 'var(--radius-xs)',
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                <FiTrash2 size={16} />
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
+              <>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
+                  <select
+                    className="input"
+                    value={brandFilter}
+                    onChange={(e) => setBrandFilter(e.target.value)}
+                    style={{ flex: '0 1 220px', fontSize: 13 }}
+                    aria-label="Filter by brand"
+                  >
+                    <option value="">All Brands</option>
+                    {brandsInCatalogue.map((b) => (
+                      <option key={b} value={b}>
+                        {b}
+                      </option>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </select>
+                  <select
+                    className="input"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    style={{ flex: '0 1 180px', fontSize: 13 }}
+                    aria-label="Filter by status"
+                  >
+                    <option value="">All statuses</option>
+                    <option value="active">Active only</option>
+                    <option value="discontinued">Discontinued only</option>
+                  </select>
+                </div>
+
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr style={{ borderBottom: '2px solid var(--border)' }}>
+                        <th
+                          style={{
+                            padding: '12px',
+                            textAlign: 'left',
+                            fontWeight: '600',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
+                          Product
+                        </th>
+                        <th
+                          style={{
+                            padding: '12px',
+                            textAlign: 'left',
+                            fontWeight: '600',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
+                          Brand
+                        </th>
+                        <th
+                          style={{
+                            padding: '12px',
+                            textAlign: 'left',
+                            fontWeight: '600',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
+                          Price
+                        </th>
+                        <th
+                          style={{
+                            padding: '12px',
+                            textAlign: 'left',
+                            fontWeight: '600',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
+                          Status
+                        </th>
+                        <th
+                          style={{
+                            padding: '12px',
+                            textAlign: 'left',
+                            fontWeight: '600',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {visibleProducts.map((product) => (
+                        <tr key={product._id} style={{ borderBottom: '1px solid var(--border)' }}>
+                          <td style={{ padding: '12px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                              {product.images?.[0] && (
+                                <img
+                                  src={product.images[0]}
+                                  alt={product.title}
+                                  style={{
+                                    width: '50px',
+                                    height: '50px',
+                                    objectFit: 'cover',
+                                    borderRadius: 'var(--radius-sm)',
+                                  }}
+                                />
+                              )}
+                              <span style={{ fontWeight: '500' }}>{product.title}</span>
+                            </div>
+                          </td>
+                          <td style={{ padding: '12px' }}>{product.brand}</td>
+                          <td style={{ padding: '12px' }}>₹{product.price}</td>
+                          <td style={{ padding: '12px' }}>
+                            <span
+                              style={{
+                                padding: '4px 12px',
+                                borderRadius: 'var(--radius)',
+                                fontSize: '12px',
+                                fontWeight: '600',
+                                background: product.isDiscontinued ? 'var(--danger-light)' : 'var(--success-light)',
+                                color: product.isDiscontinued ? 'var(--danger)' : 'var(--success)',
+                              }}
+                            >
+                              {product.isDiscontinued ? 'Discontinued' : 'Active'}
+                            </span>
+                          </td>
+                          <td style={{ padding: '12px' }}>
+                            <div style={{ display: 'flex', gap: '8px' }}>
+                              <button
+                                type="button"
+                                title="View on the storefront"
+                                aria-label={`View ${product.title || 'product'}`}
+                                title="Preview this product"
+                                aria-label={`Preview ${product.title || 'product'}`}
+                                onClick={() => setPreviewProduct(product)}
+                                style={{
+                                  padding: '6px',
+                                  background: 'var(--brand)',
+                                  color: 'var(--text-white)',
+                                  border: 'none',
+                                  borderRadius: 'var(--radius-xs)',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                <FiEye size={16} />
+                              </button>
+                              <button
+                                type="button"
+                                title="Edit this product"
+                                aria-label={`Edit ${product.title || 'product'}`}
+                                onClick={() => openProductEditor(product)}
+                                style={{
+                                  padding: '6px',
+                                  background: 'var(--warning)',
+                                  color: 'var(--text-white)',
+                                  border: 'none',
+                                  borderRadius: 'var(--radius-xs)',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                <FiEdit size={16} />
+                              </button>
+                              {product.isDiscontinued ? (
+                                <button
+                                  onClick={() => handleRecontinue(product._id)}
+                                  style={{
+                                    padding: '6px',
+                                    background: 'var(--success)',
+                                    color: 'var(--text-white)',
+                                    border: 'none',
+                                    borderRadius: 'var(--radius-xs)',
+                                    cursor: 'pointer',
+                                  }}
+                                >
+                                  Re-continue
+                                </button>
+                              ) : (
+                                <button
+                                  onClick={() => handleDiscontinue(product._id)}
+                                  style={{
+                                    padding: '6px',
+                                    background: 'var(--danger)',
+                                    color: 'var(--text-white)',
+                                    border: 'none',
+                                    borderRadius: 'var(--radius-xs)',
+                                    cursor: 'pointer',
+                                  }}
+                                >
+                                  <FiTrash2 size={16} />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
 

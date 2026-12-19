@@ -321,9 +321,29 @@ export const optionalAuth = async (req, res, next) => {
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
 
-    const user = await User.findById(decoded.id || decoded.userId);
+    /*
+     * Console tokens are not User documents, and this used to resolve only User -
+     * so a seller calling `GET /products?seller=true` arrived anonymous and was
+     * handed the whole platform's catalogue instead of their own listings.
+     * The principal is resolved from whichever collection holds the id.
+     */
+    const id = decoded.id || decoded.userId;
+    const user = await User.findById(id);
     if (user && user.isActive) {
       req.user = user;
+      return next();
+    }
+
+    const seller = await Seller.findById(id);
+    if (seller && seller.isActive) {
+      req.user = { id: seller._id, role: 'seller', name: seller.shopName || seller.name, email: seller.email };
+      return next();
+    }
+
+    const { default: ManufacturerSeller } = await import('../models/ManufacturerSeller.js');
+    const retailer = await ManufacturerSeller.findById(id);
+    if (retailer && retailer.isActive) {
+      req.user = { id: retailer._id, role: 'manufacturerSeller', name: retailer.name, email: retailer.email };
     }
     next();
   } catch (error) {
