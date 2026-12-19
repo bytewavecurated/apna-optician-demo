@@ -510,7 +510,11 @@ const ProductDetails = () => {
                     <CardImage
                       src={img}
                       alt={`${productTitle} - ${idx + 1}`}
-                      style={{ width: '100%', height: 'clamp(260px, 42vw, 400px)', objectFit: 'contain' }}
+                      /* eager, because the carousel keeps every slide in one
+                         wide track and the browser's lazy heuristic never
+                         decides an off-screen slide is close enough */
+                      loading="eager"
+                      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                     />
                   </div>
                 ))}

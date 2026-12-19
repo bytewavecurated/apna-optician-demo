@@ -1039,11 +1039,25 @@ textarea:focus {
   width: 100%;
   overflow: hidden;
 }
+/*
+ * The gallery's height must not be measured by the carousel.
+ *
+ * react-responsive-carousel reads the first slide's height and writes it INLINE
+ * onto .slider-wrapper. If that measurement happens before the photograph has
+ * loaded, it writes 0 - and the gallery is an empty white box with a working
+ * thumbnail strip underneath, because the thumbnails size themselves and never
+ * go through that measurement. `!important` is required: the value being fought
+ * is an inline style, not a rule.
+ */
 .pd-gallery .carousel .slider-wrapper,
 .pd-gallery .carousel .slider {
   width: 100%;
   max-width: 100%;
+  height: 420px !important;
   overflow: hidden;
+}
+.pd-gallery .carousel .slide {
+  height: 420px;
 }
 .pd-gallery .carousel .slide {
   min-width: 100%;
@@ -1133,10 +1147,20 @@ textarea:focus {
   .pd-gallery .carousel .slide img {
     height: 320px;
   }
+  .pd-gallery .carousel .slider-wrapper,
+  .pd-gallery .carousel .slider,
+  .pd-gallery .carousel .slide {
+    height: 320px !important;
+  }
 }
 @media (max-width: 640px) {
   .pd-gallery .carousel .slide img {
     height: 240px;
+  }
+  .pd-gallery .carousel .slider-wrapper,
+  .pd-gallery .carousel .slider,
+  .pd-gallery .carousel .slide {
+    height: 240px !important;
   }
 }
 /* Only the photo you are looking at responds to the pointer - scaling the whole

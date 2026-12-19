@@ -17,7 +17,7 @@ import React, { useState } from 'react';
  * swaps to the monogram (never back, the store isn't going to warm mid-
  * browse). alt stays truthful for screen readers either way.
  */
-export default function CardImage({ src, alt = '', style = {}, imgStyle = {}, children = null }) {
+export default function CardImage({ src, alt = '', style = {}, imgStyle = {}, children = null, loading = 'lazy' }) {
   const [failed, setFailed] = useState(false);
 
   if (failed || !src) {
@@ -71,7 +71,7 @@ export default function CardImage({ src, alt = '', style = {}, imgStyle = {}, ch
     <img
       src={src}
       alt={alt}
-      loading="lazy"
+      loading={loading}
       onError={() => setFailed(true)}
       className="product-image"
       style={{ ...style, display: 'block', width: '100%', height: '100%', objectFit: 'contain', ...imgStyle }}
