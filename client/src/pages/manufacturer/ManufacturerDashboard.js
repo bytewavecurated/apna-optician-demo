@@ -23,6 +23,10 @@ const ManufacturerDashboard = () => {
      opens this sheet, which posts to the same update endpoint the seller console
      uses. */
   const [editingProduct, setEditingProduct] = useState(null);
+  /* A preview sheet rather than a jump to the storefront: opening /product in
+     this window swapped the console session for a shopper one, and opening it in
+     a tab read as "you left the panel". */
+  const [previewProduct, setPreviewProduct] = useState(null);
   const [editForm, setEditForm] = useState({});
   const [savingEdit, setSavingEdit] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
@@ -918,11 +922,9 @@ const ManufacturerDashboard = () => {
                               type="button"
                               title="View on the storefront"
                               aria-label={`View ${product.title || 'product'}`}
-                              /* A new tab, not navigate(): /product is a storefront route, so
-                               replacing this window with it swaps the console session
-                               for a shopper one and the maker appears to be logged
-                               out. Opening alongside keeps both. */
-                              onClick={() => window.open(`/product/${product._id}`, '_blank', 'noopener')}
+                              title="Preview this product"
+                              aria-label={`Preview ${product.title || 'product'}`}
+                              onClick={() => setPreviewProduct(product)}
                               style={{
                                 padding: '6px',
                                 background: 'var(--brand)',
@@ -2517,6 +2519,88 @@ const ManufacturerDashboard = () => {
           }
         `}
         </style>
+
+        {previewProduct && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Product preview"
+            onClick={() => setPreviewProduct(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(10,23,31,0.55)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 16,
+              zIndex: 210,
+            }}
+          >
+            <div
+              className="card"
+              onClick={(e) => e.stopPropagation()}
+              style={{ width: '100%', maxWidth: 620, maxHeight: '88vh', overflowY: 'auto' }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                <h2 style={{ fontSize: 16, fontWeight: 800, margin: 0 }}>Product preview</h2>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => setPreviewProduct(null)}>
+                  <FiX size={14} /> Close
+                </button>
+              </div>
+
+              {(() => {
+                const photo = (previewProduct.images || [])[0];
+                return photo ? (
+                  <img
+                    src={photo}
+                    alt={previewProduct.title || 'Product'}
+                    style={{
+                      width: '100%',
+                      height: 280,
+                      objectFit: 'contain',
+                      background: 'var(--bg-page)',
+                      borderRadius: 'var(--radius)',
+                    }}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      height: 160,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      background: 'var(--bg-page)',
+                      borderRadius: 'var(--radius)',
+                      color: 'var(--text-light)',
+                      fontSize: 13,
+                    }}
+                  >
+                    No photograph on this listing
+                  </div>
+                );
+              })()}
+
+              <h3 style={{ fontSize: 15, fontWeight: 700, margin: '12px 0 4px' }}>
+                {previewProduct.title || previewProduct.name}
+              </h3>
+              <p style={{ fontSize: 13, color: 'var(--text-secondary)', margin: '0 0 8px' }}>
+                {previewProduct.brand} · {previewProduct.category}
+              </p>
+              <p style={{ fontSize: 18, fontWeight: 800, margin: '0 0 8px' }}>
+                ₹{Number(previewProduct.price || 0).toLocaleString('en-IN')}
+              </p>
+              <p style={{ fontSize: 13, color: 'var(--text-secondary)', margin: 0 }}>
+                {previewProduct.stock || 0} in stock · {previewProduct.isDiscontinued ? 'Discontinued' : 'Active'}
+              </p>
+              {previewProduct.description && (
+                <p style={{ fontSize: 13, marginTop: 10, color: 'var(--text-secondary)' }}>
+                  {previewProduct.description}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
 
         {editingProduct && (
           <div

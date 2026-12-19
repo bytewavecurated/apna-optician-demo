@@ -36,11 +36,11 @@ export const MANUFACTURER_NAV = [
  */
 export const MSeller_NAV = [
   { to: '/manufacturer-seller/dashboard', label: 'Overview', end: true },
-  { to: '/seller/products', label: 'Products' },
-  { to: '/seller/orders', label: 'Orders' },
-  { to: '/seller/inventory', label: 'Inventory' },
-  { to: '/seller/payouts', label: 'Payouts' },
-  { to: '/seller/profile', label: 'Shop profile' },
+  { to: '/manufacturer-seller/products', label: 'Products' },
+  { to: '/manufacturer-seller/orders', label: 'Orders' },
+  { to: '/manufacturer-seller/inventory', label: 'Inventory' },
+  { to: '/manufacturer-seller/payouts', label: 'Payouts' },
+  { to: '/manufacturer-seller/profile', label: 'Shop profile' },
 ];
 export const PARTNER_NAV = [
   { to: '/delivery-partner/dashboard', label: 'Runs', end: true },

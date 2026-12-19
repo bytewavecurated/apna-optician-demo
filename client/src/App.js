@@ -650,6 +650,53 @@ function App() {
           />
           <Route path="/manufacturer-seller/login" element={<ManufacturerSellerLogin />} />
           <Route path="/manufacturer-seller/verify-otp" element={<ConsoleOtpVerify console="manufacturer-seller" />} />
+          {/*
+            The retailer's own copies of the seller pages. A retailer IS a seller -
+            the server resolves its token to its own record - but sending it to
+            /seller/* moved it out of the retailer console: the rail still said
+            "Retail desk" while the page behind it was the shop's. These keep the
+            URL, the rail and the session on the same side of the fence.
+          */}
+          <Route
+            path="/manufacturer-seller/products"
+            element={
+              <SellerRoute>
+                <SellerProducts />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/manufacturer-seller/orders"
+            element={
+              <SellerRoute>
+                <SellerOrders />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/manufacturer-seller/inventory"
+            element={
+              <SellerRoute>
+                <SellerInventory />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/manufacturer-seller/payouts"
+            element={
+              <SellerRoute>
+                <SellerPayouts />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/manufacturer-seller/profile"
+            element={
+              <SellerRoute>
+                <SellerProfile />
+              </SellerRoute>
+            }
+          />
           <Route
             path="/manufacturer-seller/dashboard"
             element={

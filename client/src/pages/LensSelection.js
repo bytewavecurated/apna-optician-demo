@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { products as productsApi, cart as cartApi } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
