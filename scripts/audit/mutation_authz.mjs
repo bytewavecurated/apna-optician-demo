@@ -158,6 +158,10 @@ const PUBLIC_ALLOW = new Set([
   '/api/executive/resend-login-otp',
   '/api/manufacturer/resend-login-otp',
   '/api/manufacturer-seller/resend-login-otp',
+  /* The admin door, for the same reason as the rest: a resend happens before a
+     session exists, only re-sends to the address on record, and answers one
+     message for both "unknown admin" and "too soon". */
+  '/api/admin/auth/resend-login-otp',
   '/api/auth/verify-otp',
   '/api/delivery-partner/login',
   '/api/delivery-partner/verify-login-otp',

@@ -1,6 +1,6 @@
 import express from 'express';
 import { stampOtp, matchOtp } from '../services/otpCode.js';
-import { OTP_TTL_SECONDS } from '../services/otpPolicy.js';
+import { OTP_TTL_SECONDS, canResend, cooldownLeft } from '../services/otpPolicy.js';
 import { authLimiter, otpLimiter } from '../middleware/rateLimiter.js';
 import { verifyToken } from '../middleware/auth.js';
 import { signSession, logoutHandler } from '../services/session.js';
@@ -215,6 +215,52 @@ router.post('/login', authLimiter, async (req, res) => {
 });
 
 // Verify admin login OTP
+/**
+ * @route   POST /api/admin/resend-login-otp
+ * @desc    Send a fresh admin sign-in code. Refused for 60 seconds after the last
+ *          one, and the previous code stops working the moment a new one is issued.
+ * @access  Public (the admin is mid-sign-in and has no session yet)
+ */
+router.post('/resend-login-otp', otpLimiter, async (req, res) => {
+  try {
+    const email = String(req.body?.email || '')
+      .toLowerCase()
+      .trim();
+    const admin = await User.findOne({ email, role: 'admin' });
+    /* One answer for "no such admin" and "too soon", so this cannot be used to
+       find out which addresses are administrators. */
+    if (!admin) {
+      return res.status(400).json({ success: false, message: 'Request a new code from the sign-in screen.' });
+    }
+
+    const gate = canResend({ lastSentAt: admin.loginOtpSentAt });
+    if (!gate.ok) {
+      return res.status(429).json({ success: false, message: gate.message, retryAfterSeconds: gate.retryAfterSeconds });
+    }
+
+    const otp = otpGenerator.generate(6, { upperCaseAlphabets: false, specialChars: false, lowerCaseAlphabets: false });
+    stampOtp(admin, 'loginOtp', otp);
+    admin.loginOtpExpiry = new Date(Date.now() + OTP_TTL_SECONDS * 1000);
+    admin.loginOtpSentAt = new Date();
+    await admin.save();
+
+    const delivery = describeOtpDelivery(await sendOtpBounded(email, otp, 'login'), { purpose: 'admin sign-in' });
+    if (!delivery.ok) {
+      return res.status(delivery.status).json({ success: false, message: delivery.message, reason: delivery.reason });
+    }
+
+    res.json({
+      success: true,
+      message: delivery.message,
+      devCode: delivery.devCode,
+      retryAfterSeconds: cooldownLeft(admin.loginOtpSentAt),
+    });
+  } catch (error) {
+    console.error('Admin resend OTP error:', error.message);
+    res.status(500).json({ success: false, message: 'Could not send a new code.' });
+  }
+});
+
 router.post('/verify-otp', otpLimiter, async (req, res) => {
   try {
     const { email, otp } = req.body;
