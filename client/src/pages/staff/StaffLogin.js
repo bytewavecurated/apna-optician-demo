@@ -16,7 +16,7 @@ const StaffLogin = () => {
   const [otp, setOtp] = useState('');
   /* Seconds until a new code may be asked for. The server enforces the same
      window; this only stops the button being pressed into a refusal. */
-  const [resendIn, setResendIn] = useState(60);
+  const [resendIn, setResendIn] = useState(0);
   const [resending, setResending] = useState(false);
   const [loading, setLoading] = useState(false);
   const { staffLogin, verifyStaffLoginOTP } = useAuth();

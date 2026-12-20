@@ -12,7 +12,7 @@ const AdminLogin = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [otp, setOtp] = useState('');
-  const [resendIn, setResendIn] = useState(60);
+  const [resendIn, setResendIn] = useState(0);
   const [resending, setResending] = useState(false);
   const [mfaTicket, setMfaTicket] = useState(null);
   const [devCode, setDevCode] = useState(null);

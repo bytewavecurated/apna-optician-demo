@@ -53,7 +53,7 @@ const ConsoleOtpVerify = ({ console: consoleKey }) => {
   const [otp, setOtp] = useState('');
   /* Seconds until a new code may be asked for. The server enforces the same
      window; this only stops the button being pressed into a refusal. */
-  const [resendIn, setResendIn] = useState(60);
+  const [resendIn, setResendIn] = useState(0);
   const [resending, setResending] = useState(false);
   const [freshCode, setFreshCode] = useState(null);
   const [busy, setBusy] = useState(false);

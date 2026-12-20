@@ -16,7 +16,7 @@ const SellerLogin = () => {
   const [otp, setOtp] = useState('');
   /* Seconds until a new code may be asked for. The server enforces the same
      window; this only stops the button being pressed into a refusal. */
-  const [resendIn, setResendIn] = useState(60);
+  const [resendIn, setResendIn] = useState(0);
   const [resending, setResending] = useState(false);
   const [mfaTicket, setMfaTicket] = useState(null);
   const [sellerId, setSellerId] = useState('');
@@ -293,18 +293,29 @@ const SellerLogin = () => {
                 'Verify & Login'
               )}
             </button>
-            <button
-              type="button"
-              onClick={handleResend}
-              disabled={resending || resendIn > 0}
-              className="btn btn-outline btn-block"
-              style={{ marginBottom: '8px' }}
-            >
-              {resendIn > 0 ? `Resend code in ${resendIn}s` : resending ? 'Sending…' : 'Resend code'}
-            </button>
             <button type="button" onClick={() => setStep(1)} className="btn btn-outline btn-block">
               Back to Login
             </button>
+
+            <p style={{ textAlign: 'center', fontSize: 13, marginTop: 12, color: 'var(--text-light)' }}>
+              Didn&apos;t receive the code?{' '}
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={resending || resendIn > 0}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  cursor: resendIn > 0 ? 'default' : 'pointer',
+                  color: resendIn > 0 ? 'var(--text-light)' : 'var(--primary)',
+                  fontWeight: 600,
+                  font: 'inherit',
+                }}
+              >
+                {resendIn > 0 ? `Resend in ${resendIn}s` : resending ? 'Sending…' : 'Resend code'}
+              </button>
+            </p>
           </form>
         )}
       </motion.div>
