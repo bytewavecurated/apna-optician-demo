@@ -503,18 +503,35 @@ const ProductDetails = () => {
                 transitionTime={220}
               >
                 {images.map((img, idx) => (
+                  /*
+                   * The height is INLINE on every element in the chain, on
+                   * purpose.
+                   *
+                   * slide > div > img: an image asking for height:100% collapses
+                   * to nothing the moment any ancestor in that chain is auto-
+                   * height, and the gallery becomes a bordered white box with a
+                   * working thumbnail strip underneath. Three separate CSS fixes
+                   * failed to hold that chain together, so it is now stated
+                   * where no rule, reset or library stylesheet can reach it.
+                   */
                   <div
                     key={idx}
-                    style={{ background: 'var(--bg-page)', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}
+                    style={{
+                      background: 'var(--bg-page)',
+                      borderRadius: 'var(--radius-md)',
+                      overflow: 'hidden',
+                      height: 'var(--pd-gallery-h, 420px)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
                   >
                     <CardImage
                       src={img}
                       alt={`${productTitle} - ${idx + 1}`}
-                      /* eager, because the carousel keeps every slide in one
-                         wide track and the browser's lazy heuristic never
-                         decides an off-screen slide is close enough */
                       loading="eager"
                       style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                      imgStyle={{ width: '100%', height: '100%', objectFit: 'contain' }}
                     />
                   </div>
                 ))}
