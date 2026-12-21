@@ -1063,8 +1063,19 @@ textarea:focus {
   min-width: 100%;
   max-width: 100%;
 }
+/*
+ * The middle div.
+ *
+ * The chain is slide > div > img. The slide had a height, the image asked for
+ * 100%, and this div - the one carrying the background and the rounding - had
+ * none, so the image resolved 100% of an auto-height parent and collapsed to
+ * nothing. The gallery was a bordered white box with a working thumbnail strip
+ * underneath, and every fix I aimed at the slide or the image missed the one
+ * element actually breaking the chain.
+ */
 .pd-gallery .carousel .slide > div {
   width: 100%;
+  height: 100%;
 }
 /* The thumbnail strip scrolls sideways on its own when there are many photos,
    which is the "scroll" half of browsing them; the arrows are the other. */

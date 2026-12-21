@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { FiLogOut, FiHome, FiChevronRight } from 'react-icons/fi';
 import { useAuth } from '../contexts/AuthContext';
+import { MSeller_NAV } from '../utils/portalNav';
 
 /*
  * PortalFrame — the one console shell the owner's references 7 & 8 describe:
@@ -24,15 +25,32 @@ const ROLE_META = {
 };
 
 export default function PortalFrame({ role = 'seller', items = [], groups = null, title, children, header }) {
-  const { [ROLE_META[role]?.logout]: logoutFn, logout } = useAuth();
+  const auth = useAuth();
+  const { logout } = auth;
   const navigate = useNavigate();
   const [mobileNav, setMobileNav] = useState(false);
-  const meta = ROLE_META[role] || ROLE_META.seller;
+
+  /*
+   * A retailer opens the same pages a seller does - they are the same pages, on
+   * purpose - but each page asks for the frame as `role="seller"`. So a retailer
+   * clicking Products had the rail change from "Retail desk" to "Shop desk" and
+   * offer them the shop's links: the console changed identity under them, which
+   * is exactly what "I am taken to the seller panel" looked like.
+   *
+   * The frame now defers to who is actually signed in when the page only asks for
+   * the generic seller frame.
+   */
+  const viewerRole = auth.activeRole;
+  const effectiveRole = role === 'seller' && viewerRole === 'manufacturerSeller' ? 'manufacturerSeller' : role;
+
+  const logoutFn = auth[ROLE_META[effectiveRole]?.logout];
+  const meta = ROLE_META[effectiveRole] || ROLE_META.seller;
+  const effectiveItems = effectiveRole === 'manufacturerSeller' && role === 'seller' ? MSeller_NAV : items;
   const signOut = () => {
     (typeof logoutFn === 'function' ? logoutFn : logout)();
     navigate('/');
   };
-  const sections = groups || [{ label: '', links: items }];
+  const sections = groups || [{ label: '', links: effectiveItems }];
 
   const rail = (
     <aside className="pf-rail glass-deep" aria-label={`${meta.title} navigation`}>
