@@ -975,8 +975,11 @@ textarea:focus {
 
 /* Product detail: the frame is the hero - keep the image off the page
    background with a studio plinth and give the price an instrument voice. */
-/* The card that holds the gallery: a hairline frame, no shadow. */
+/* One variable drives the gallery at every breakpoint, so the frame, the track,
+   the slide and the image cannot disagree about how tall it is. */
 .pd-gallery {
+  --pd-gallery-h: 420px;
+
   border: 1px solid var(--border-light);
   box-shadow: none;
 }
@@ -992,6 +995,1986 @@ textarea:focus {
   }
 }
 
+/* Thumbnail strip under the carousel: says which photo you are on, and jumps. */
+.pd-thumbs {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+.pd-thumb {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: var(--radius-sm, 8px);
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--bg-page);
+  border: 2px solid transparent;
+  transition:
+    border-color 0.15s ease,
+    opacity 0.15s ease;
+  opacity: 0.65;
+}
+.pd-thumb:hover {
+  opacity: 1;
+}
+.pd-thumb.is-active {
+  border-color: var(--brand);
+  opacity: 1;
+}
+.pd-thumb:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/*
+ * Nothing overflows the gallery.
+ *
+ * The carousel's track is wider than its frame by design, so without a clip on
+ * the wrapper the neighbouring slides bleed out sideways and the page grows a
+ * horizontal scrollbar. The frame, the track and the slide all stay inside the
+ * card.
+ */
+.pd-gallery .carousel {
+  width: 100%;
+  overflow: hidden;
+}
+/*
+ * The gallery's height must not be measured by the carousel.
+ *
+ * react-responsive-carousel reads the first slide's height and writes it INLINE
+ * onto .slider-wrapper. If that measurement happens before the photograph has
+ * loaded, it writes 0 - and the gallery is an empty white box with a working
+ * thumbnail strip underneath, because the thumbnails size themselves and never
+ * go through that measurement. `!important` is required: the value being fought
+ * is an inline style, not a rule.
+ */
+.pd-gallery .carousel .slider-wrapper,
+.pd-gallery .carousel .slider {
+  width: 100%;
+  max-width: 100%;
+  height: var(--pd-gallery-h, 420px) !important;
+  overflow: hidden;
+}
+.pd-gallery .carousel .slide {
+  height: var(--pd-gallery-h, 420px);
+}
+.pd-gallery .carousel .slide {
+  min-width: 100%;
+  max-width: 100%;
+}
+/*
+ * The middle div.
+ *
+ * The chain is slide > div > img. The slide had a height, the image asked for
+ * 100%, and this div - the one carrying the background and the rounding - had
+ * none, so the image resolved 100% of an auto-height parent and collapsed to
+ * nothing. The gallery was a bordered white box with a working thumbnail strip
+ * underneath, and every fix I aimed at the slide or the image missed the one
+ * element actually breaking the chain.
+ */
+.pd-gallery .carousel .slide > div {
+  width: 100%;
+  height: 100%;
+}
+/* The thumbnail strip scrolls sideways on its own when there are many photos,
+   which is the "scroll" half of browsing them; the arrows are the other. */
+.pd-thumbs {
+  scrollbar-color: var(--border) transparent;
+}
+.pd-thumbs::-webkit-scrollbar {
+  height: 6px;
+}
+.pd-thumbs::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+@media (max-width: 640px) {
+  .pd-gallery .carousel .control-arrow {
+    width: 30px;
+    height: 30px;
+    margin: 0 4px;
+  }
+  .pd-thumb {
+    width: 54px;
+    height: 54px;
+  }
+}
+
+/* Carousel arrows, sized for a product photo rather than the default 15%. */
+.pd-gallery .carousel .control-arrow {
+  background: rgba(10, 23, 31, 0.35);
+  border-radius: 999px;
+  width: 36px;
+  height: 36px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0 8px;
+  opacity: 0.85;
+}
+.pd-gallery .carousel .control-arrow:hover {
+  background: rgba(10, 23, 31, 0.6);
+  opacity: 1;
+}
+.pd-gallery .carousel .control-prev.control-arrow:before,
+.pd-gallery .carousel .control-next.control-arrow:before {
+  border-width: 6px;
+}
+.pd-gallery .carousel .control-prev.control-arrow {
+  left: 0;
+}
+.pd-gallery .carousel .control-next.control-arrow {
+  right: 0;
+}
+/* The slides are a track, not a list: kill the marker that leaked through. */
+.pd-gallery .carousel .slide {
+  background: transparent;
+  list-style: none;
+}
+.pd-gallery .carousel .slider-wrapper {
+  border-radius: var(--radius-md);
+}
+/*
+ * Every slide must be the same size as every other.
+ *
+ * react-responsive-carousel lays the slides out in one wide track and slides it
+ * sideways. When the images inside have no fixed height they each take their own
+ * natural size, so the track's height is decided by whichever photo happens to be
+ * tallest - and the moment it moves, the visible slide sits at a different offset
+ * from the frame. That is what "the image I clicked is blank" looks like: the
+ * frame is showing the gap above or below a shorter photo.
+ *
+ * A fixed frame with object-fit: contain gives every slide identical geometry,
+ * whatever the source images' proportions are.
+ */
+.pd-gallery .carousel .slide img {
+  width: 100%;
+  height: 420px;
+  object-fit: contain;
+  background: var(--bg-page);
+  transition: transform 0.35s ease;
+}
+@media (max-width: 900px) {
+  .pd-gallery {
+    --pd-gallery-h: 320px;
+  }
+  .pd-gallery .carousel .slide img {
+    height: 320px;
+  }
+}
+@media (max-width: 640px) {
+  .pd-gallery {
+    --pd-gallery-h: 240px;
+  }
+  .pd-gallery .carousel .slide img {
+    height: 240px;
+  }
+}
+/* Only the photo you are looking at responds to the pointer - scaling the whole
+   track made the off-screen slides jump as the cursor crossed the card. */
+.pd-gallery .carousel .slide.selected img:hover {
+  transform: scale(1.025);
+}
+.pd-price {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Receipt summary: an itemized bill reads as paper, not as a settings panel:
+   monospaced column of amounts, dashed rules above the total. */
+.receipt-card > div > span:last-child,
+.receipt-card .sum-v {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.receipt-card h2,
+.receipt-card h3 {
+  letter-spacing: -0.01em;
+}
+
+/* Auth: the account door should feel as considered as the storefront. */
+.auth-card {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+.auth-head {
+  background: #17394f !important;
+}
+.input-otp::placeholder {
+  letter-spacing: 2px;
+}
+
+/* =============================================================================
+ * Premium layer 3 - collections/offers/search/wishlist voices + the admin
+ * console. Again additive: no inline styles or class contracts removed; where
+ * a rule wins over an old inline value it does so deliberately and narrowly.
+ * ============================================================================= */
+
+/* Console tables: the desk lives in tables, so headers become instrument
+   labels (mono, tracked, calm) while cell content keeps readable Inter.
+   Targets tables inside cards only - every console table lives in a card. */
+.card table thead th {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+}
+.card table tbody td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Console rail: paper column with a quieter edge and hairline scroll;
+ */
+.admin-rail {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+/* Console top line: same glass grammar as the storefront header, light. */
+.admin-top {
+  background: rgba(255, 255, 255, 0.88) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(10px);
+  backdrop-filter: saturate(180%) blur(10px);
+  border-bottom-color: var(--border-light) !important;
+}
+
+/* Empty states earn the receipt-card calm everywhere they are used. */
+.empty-state {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-white);
+}
+
+/* =============================================================================
+ * Premium layer 4 - the staff portals join the voice (seller, manufacturer,
+ * executive). Everything here is presentation riding on classes introduced in
+ * this commit; no page text or behaviour moved.
+ * ============================================================================= */
+
+/* Status badges: instrument chips. Uppercase mono suits 3-word statuses and
+   the colour variants (--success/--warning/--danger tints) are untouched. */
+.badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* KPI numerals: the desk's headline numbers set like the storefront's prices
+   - same tabular mono, tighter tracking, weight carried by the typeface. */
+.kpi-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+/* =============================================================================
+ * Premium layer 5 - the finishing instruments: nav pills, product card plinth,
+ * category tiles, buy-box accent. Everything hangs off class names introduced
+ * in this same commit, so nothing old is re-targeted by accident.
+ * ============================================================================= */
+
+/* Logo: the Sora wordmark earns its letterforms - tight, uppercase-ish weight,
+   with the lens dot implied by the brand-tinted underline on hover. */
+.nav-logo {
+  font-family: var(--font-heading);
+  letter-spacing: -0.015em;
+  transition: opacity 0.18s ease;
+}
+.nav-logo:hover {
+  opacity: 0.9;
+}
+
+/* Header actions: console entries become one family of 38px pills. Scope is
+   the actions nav only - no drawer, no modal, no product button. */
+.header-actions > button,
+.header-actions a,
+.header-actions > div > button {
+  border-radius: 999px;
+}
+.header-actions > button:hover,
+.header-actions > div > button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.header-actions svg {
+  transition: transform 0.18s ease;
+}
+.header-actions button:hover svg {
+  transform: translateY(-1px);
+}
+
+/* Product card: the frame is merchandise photography - it gets a plinth
+   (image container) that reacts, and the card lifts on a shadow budget, not
+   a border change. Inline style machinery (hover state for the add-to-cart
+   rail) is untouched; these rules ride alongside it. */
+.p-card {
+  will-change: transform;
+}
+.p-imgwrap {
+  overflow: hidden;
+}
+.p-imgwrap img {
+  transition: transform 0.4s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+.p-card:hover .p-imgwrap img {
+  transform: scale(1.045);
+}
+
+/* Category tiles: hairline + zoom consistent with product cards. */
+.category-grid-card {
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+.category-grid-card:hover {
+  border-color: var(--border);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Wishlist + offers grids keep the reveal timing of the browse grid: one
+   rhythm across catalogue surfaces. */
+@media (prefers-reduced-motion: no-preference) {
+  .category-grid-card img {
+    transition: transform 0.4s cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+  .category-grid-card:hover img {
+    transform: scale(1.04);
+  }
+}
+
+/* =============================================================================
+ * Premium layer 6 - analytics desks. The pages carry kpi-num + eyebrows now;
+ * these rules complete the voice: chart/list grids inherit calm separators,
+ * rank indices read like table-of-contents numbers, and the daily tables'
+ * numeric columns align via the layer-3 tabular rule already in force.
+ * ============================================================================= */
+.analytics-grid .card h3 {
+  letter-spacing: -0.01em;
+}
+/* Top-product / daily-breakdown rank markers (the small 24px squares) */
+.analytics-grid [style*='border-radius: 50%'] {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* =============================================================================
+ * ═══ REBRAND: Apna Optician ═══════════════════════════════════════════════
+ * The system keeps its architecture (roles, mono numerals, hairlines, layout);
+ * the brand variables follow the supplied logo: Gotham wordmark type, and the
+ * mark's own gradient — purple #683FFB into blue #4684F8 — as --brand.
+ * Gotham is self-hosted + subset (fonttools, latin+devanagari); later rules
+ * intentionally override the same variables declared above: single edit here,
+ * the entire site follows (that is what tokens are for).
+ * ============================================================================= */
+:root {
+  --font-heading: 'Gotham', 'Sora', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  /*
+   * THE BASE FONT IS GOTHAM now (complete supplied family, subset & self-hosted
+   * in assets/fonts/fonts.css - ten faces incl. thin..black + italics).
+   * Inter stays behind it purely as a load-failure fallback: a font request
+   * that dies on a slow rail should degrade to a good neutral UI face, never
+   * to Times. Numbers keep Plex Mono on purpose: kpi-num, prices, Rx values,
+   * order codes, eyebrows - the instrument voice IS the brand system.
+   */
+  --font-body: 'Gotham', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* derived from the mark: mid of #683FFB..#4684F8, darkened for text contrast */
+  --brand: #5a4bf4;
+  --brand-dark: #4638d8;
+  --brand-tint: #efedff;
+  --brand-glow: rgba(90, 75, 244, 0.16);
+  --bg-dark: #0e0c1c;
+  --text-primary: #0d0b18;
+  --rx-slip-rule: #b3a8ff;
+}
+
+/* =============================================================================
+ * ═══ DESIGN SYSTEM v3 — the navy-glass era (owner references, batch: navbar/
+ * shell/console/footer/FAQ/carousel). Palette sampled from the provided
+ * reference: petrol #244B62, deep teal-navy #1C4C69, azure #0586C8,
+ * sea-teal #61B6B3, sun-yellow #FDD209, cream #F5F2DD, sage #CFD6CE,
+ * slate #82929D. One brand voice everywhere; glass is a material, not a
+ * sticker: blur + 1px light border + soft depth, used on floating surfaces.
+ * ============================================================================= */
+:root {
+  --brand: #0586c8;
+  --brand-dark: #244b62;
+  --brand-tint: #e9f5fb;
+  --brand-glow: rgba(5, 134, 200, 0.16);
+  --petrol: #244b62;
+  --petrol-deep: #1c4c69;
+  --lens: #61b6b3;
+  --spark: #fdd209;
+  --spark-soft: #fff6c9;
+  --cream: #f5f2dd;
+  --sage: #cfd6ce;
+  --slate: #82929d;
+  --ink: #10242e;
+  --bg-page: #f4f6f7;
+  --bg-primary: #f2f5f6;
+  --text-primary: #12252d;
+  --text-secondary: #55676e;
+  --text-light: #82929d;
+  --border: #d7dee0;
+  --border-light: #e6ebec;
+  --border-strong: #c3ccd0;
+  --bg-dark: #0f2530;
+  --font-body: 'Gotham', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-heading: 'Gotham', 'Sora', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* the floating-site geometry (reference image 1: whitespace on all sides) */
+  --site-frame-margin: 22px;
+  --site-frame-radius: 28px;
+}
+
+/* The whole product lives inside a lifted, rounded shell — like a card the
+   store sits on, not a wall of text edge-to-edge. Mobile collapses the frame
+   gracefully (small margin, smaller radius) so it never feels clipped. */
+.site-shell {
+  margin: var(--site-frame-margin);
+  border-radius: var(--site-frame-radius);
+  overflow: hidden; /* contains the sticky children's own painting */
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  box-shadow:
+    0 24px 70px -28px rgba(16, 36, 46, 0.28),
+    0 4px 18px rgba(16, 36, 46, 0.06);
+  min-height: calc(100vh - 2 * var(--site-frame-margin));
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 640px) {
+  :root {
+    --site-frame-margin: 12px;
+    --site-frame-radius: 20px;
+  }
+}
+
+/* ═══ Responsive visibility helpers ══════════════════════════════════════
+   `hide-on-small-mobile` was referenced by the header's search field but
+   never defined, so on a phone the full-width search box stayed in the bar
+   next to the logo, the icons and the burger and squeezed all of them
+   crooked. Defined here once, at the same 900px the nav collapses at. */
+.hide-on-small-mobile {
+  display: flex;
+}
+/*
+ * Scoped to .hdr-actions so it beats `.hdr-icon-btn { display: inline-flex }`,
+ * which is declared further down this file at the same specificity and was
+ * therefore winning - the mobile-only search icon showed on desktop and pushed
+ * the navbar out of shape. The media query below carries !important, so the
+ * phone side of the pair was never the broken half.
+ */
+.hdr-actions .show-on-small-mobile {
+  display: none;
+}
+@media (max-width: 900px) {
+  .hide-on-small-mobile {
+    display: none !important;
+  }
+  .show-on-small-mobile {
+    display: inline-flex !important;
+  }
+}
+
+/* Glass primitives (floating surfaces only — cards stay solid for legibility) */
+.glass {
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 10px 30px -12px rgba(16, 36, 46, 0.2);
+}
+.glass-deep {
+  background: rgba(15, 37, 48, 0.88);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  backdrop-filter: saturate(160%) blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ═══ Floating glass header (reference 1) ═══════════════════════════════ */
+.hdr-float {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  padding: 10px 14px 0;
+  background: transparent;
+}
+.hdr-glass {
+  background: rgba(12, 30, 40, 0.92);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow:
+    0 18px 40px -20px rgba(9, 26, 35, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #eaf2f5;
+}
+.hdr-inner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 58px;
+  padding: 0 16px;
+}
+.hdr-logo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+.hdr-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.hdr-link {
+  appearance: none;
+  background: none;
+  border: 0;
+  color: #c6d6dc;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hdr-link:hover,
+.hdr-link.active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.07);
+}
+.hdr-shop {
+  position: relative;
+}
+.hdr-shop-btn svg {
+  opacity: 0.7;
+}
+.hdr-shop:hover .hdr-pop {
+  pointer-events: auto;
+}
+
+/* search field built into the bar */
+.hdr-search {
+  flex: 1;
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 0 10px 0 12px;
+  height: 38px;
+  color: #9fb4bd;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease;
+}
+.hdr-search:focus-within {
+  border-color: #61b6b3;
+  background: rgba(255, 255, 255, 0.12);
+}
+.hdr-search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: none;
+  color: #eaf2f5;
+  font-size: 13.5px;
+  font-family: var(--font-body);
+}
+.hdr-search input::placeholder {
+  color: #8fa4ad;
+}
+.hdr-search button {
+  background: none;
+  border: 0;
+  color: #8fa4ad;
+  cursor: pointer;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 8px;
+}
+.hdr-search button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.hdr-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+.hdr-icon-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: #c6d6dc;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+  text-decoration: none;
+}
+.hdr-icon-btn:hover,
+.hdr-icon-btn.is-on {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+.hdr-badge {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #fdd209;
+  color: #2b2500;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+.hdr-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #eaf2f5;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+.hdr-pill:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.hdr-pill-console {
+  background: #0586c8;
+  border-color: #0586c8;
+}
+.hdr-pill-console:hover {
+  background: #066da3;
+}
+
+/* popovers (reference 4): glass card menus with grouped links */
+.hdr-pop {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  min-width: 340px;
+  border-radius: 18px;
+  padding: 14px;
+  z-index: 70;
+}
+.hdr-pop-account {
+  left: auto;
+  right: 0;
+  min-width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hdr-pop-account a {
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+.hdr-pop-account a:hover {
+  background: var(--brand-tint);
+  color: var(--brand-dark);
+}
+.hdr-pop-hello {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 12px 12px;
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 6px;
+}
+.hdr-pop-hello strong {
+  font-family: var(--font-heading);
+  font-size: 15px;
+}
+.hdr-pop-hello span {
+  font-size: 12px;
+  color: var(--text-light);
+  text-transform: lowercase;
+  letter-spacing: 0.04em;
+}
+.hdr-pop-signout {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  text-align: left;
+  color: var(--danger);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.hdr-pop-signout:hover {
+  background: var(--danger-light);
+}
+.hdr-pop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+}
+.hdr-pop-grid a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  text-decoration: none;
+}
+.hdr-pop-grid a:hover {
+  background: #f2f7fa;
+}
+.hdr-pop-name {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 14px;
+}
+.hdr-pop-go {
+  color: var(--brand);
+  font-size: 11px;
+  font-family: var(--font-mono);
+}
+.hdr-pop-foot {
+  display: flex;
+  gap: 14px;
+  border-top: 1px solid var(--border-light);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.hdr-pop-foot a {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+.hdr-pop-foot a:hover {
+  color: var(--brand);
+}
+
+/* mobile drawer (references 2 & 3) */
+.hdr-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 24, 31, 0.5);
+  z-index: 80;
+}
+.hdr-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(340px, 88vw);
+  border-radius: 0 22px 22px 0;
+  padding: 18px 16px 40px;
+  z-index: 90;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 901px) {
+  .hdr-burger {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .hdr-links {
+    display: none !important;
+  }
+  .hdr-inner {
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .hdr-float {
+    padding: 8px 8px 0;
+  }
+}
+.hdr-drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+/*
+ * .hdr-icon-btn is drawn for the dark floating bar (pale #c6d6dc glyphs). Inside
+ * the drawer the surface is light, so the same colour made the close X almost
+ * invisible - present, clickable, and impossible to find. Dark glyphs and a
+ * visible chip on the light surface.
+ */
+.hdr-drawer .hdr-icon-btn {
+  color: var(--text-primary);
+  background: rgba(10, 23, 31, 0.07);
+}
+.hdr-drawer .hdr-icon-btn:hover,
+.hdr-drawer .hdr-icon-btn:focus-visible {
+  color: var(--text-primary);
+  background: rgba(10, 23, 31, 0.14);
+}
+/* The drawer carries a SEARCH LINK, not a text field: a keyboard-less tap
+   target that hands the shopper to /search, where the real input, the
+   suggestions and the filters live. */
+.hdr-drawer-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f1f5f7;
+  border-radius: 999px;
+  padding: 11px 14px;
+  color: var(--slate);
+  margin-bottom: 8px;
+  text-decoration: none;
+  font-size: 14px;
+  font-family: var(--font-body);
+}
+.hdr-drawer-search:hover {
+  background: #e8eef1;
+  color: var(--brand-dark);
+}
+.hdr-drawer-scope {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-light);
+  margin: 16px 6px 8px;
+}
+.hdr-drawer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.hdr-drawer-grid a,
+.hdr-drawer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+  width: 100%;
+}
+.hdr-drawer-grid a:hover,
+.hdr-drawer-row:hover {
+  background: rgba(5, 134, 200, 0.08);
+  color: var(--brand-dark);
+}
+.hdr-drawer-signout {
+  color: var(--danger);
+  font-weight: 600;
+}
+.hdr-drawer-cta {
+  display: block;
+  margin-top: 12px;
+  background: var(--brand);
+  color: #fff;
+  border-radius: 999px;
+  padding: 12px 14px;
+  text-align: center;
+  font-weight: 600;
+  text-decoration: none;
+}
+.hdr-drawer-console {
+  background: var(--petrol);
+}
+/* dropdown only closes with the pointer on hover-capable screens; tap-out via leave works on touch too */
+@media (hover: none) {
+  .hdr-shop:hover .hdr-pop {
+    pointer-events: none;
+  }
+}
+/* hide the account popover on touch-small — the drawer carries it */
+@media (max-width: 640px) {
+  .hdr-acc .hdr-pop-account {
+    display: none;
+  }
+}
+
+/* ═══ Footer (reference 6) ═══════════════════════════════════════════════ */
+.ft-deep {
+  margin-top: 56px;
+  background: #0e2733;
+  color: #cfdce1;
+}
+.ft-sell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding-block: 26px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.ft-sell strong {
+  display: block;
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 17px;
+}
+.ft-sell span {
+  font-size: 13px;
+  color: #9fb6bd;
+}
+.ft-sell-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--spark);
+  color: #2b2500;
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 11px 18px;
+  border-radius: 999px;
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.ft-sell-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -10px rgba(253, 210, 9, 0.5);
+}
+.ft-main {
+  display: grid;
+  grid-template-columns: 1.25fr 2.4fr;
+  gap: 44px;
+  padding-block: 44px 30px;
+}
+@media (max-width: 900px) {
+  .ft-main {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+}
+.ft-brand img {
+  border-radius: 12px;
+  background: #fff;
+  padding: 4px;
+}
+.ft-wordmark {
+  display: block;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 19px;
+  color: #fff;
+  margin: 12px 0 8px;
+  letter-spacing: -0.01em;
+}
+.ft-brand p {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #9fb6bd;
+  max-width: 44ch;
+  margin: 0 0 16px;
+}
+.ft-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+}
+.ft-contact a,
+.ft-contact span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #c6d6dc;
+  text-decoration: none;
+}
+.ft-contact a:hover {
+  color: #fff;
+}
+.ft-socials {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+.ft-socials a {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #c6d6dc;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.ft-socials a:hover {
+  background: var(--brand);
+  color: #fff;
+}
+.ft-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 26px;
+}
+.ft-cols h3 {
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #7fd6c8;
+  font-weight: 600;
+  margin: 0 0 14px;
+}
+.ft-cols a {
+  display: block;
+  color: #b9cad0;
+  font-size: 13.5px;
+  text-decoration: none;
+  padding: 5px 0;
+}
+.ft-cols a:hover {
+  color: #fff;
+}
+.ft-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-block: 18px 26px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  color: #7e949c;
+}
+.ft-trust {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: #93a9b0;
+}
+
+/* (hero brand-slide styles retired: the owner deleted that panel — campaigns-only, silent when empty) */
+
+/* ═══ FAQ v2 (reference 5) ══════════════════════════════════════════════ */
+.faq2-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.faq2-item {
+  border-radius: 16px;
+  border: 1px solid var(--border-light);
+  background: #fff;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+.faq2-item.open {
+  border-color: rgba(5, 134, 200, 0.35);
+  box-shadow: 0 14px 30px -18px rgba(16, 36, 46, 0.35);
+}
+.faq2-q {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.005em;
+}
+.faq2-q:hover {
+  color: var(--brand-dark);
+}
+.faq2-toggle {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--brand-tint);
+  color: var(--brand);
+  font-family: var(--font-mono);
+  transition: transform 0.22s ease;
+}
+.faq2-item.open .faq2-toggle {
+  transform: rotate(45deg);
+  background: var(--spark-soft);
+  color: #7a6400;
+}
+.faq2-a {
+  padding: 0 18px 16px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.faq2-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 6px 0 18px;
+}
+.faq2-chip {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.faq2-chip.on {
+  background: var(--petrol);
+  border-color: var(--petrol);
+  color: #fff;
+}
+
+/* ═══ PortalFrame console (references 7 & 8) ════════════════════════════ */
+/*
+ * The console is an app shell, not a document.
+ *
+ * It used to be `min-height: 100vh` with everything scrolling at body level: the
+ * page grew as tall as its longest table, the rail stretched with it, and any
+ * wide child pushed the whole document sideways so the sidebar appeared to slide
+ * out of view. Locking the shell to the viewport and scrolling INSIDE the content
+ * column is the only arrangement where the rail is always exactly the screen's
+ * height and nothing can escape it.
+ */
+.pf-shell {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+.pf-rail-wrap {
+  flex-shrink: 0;
+}
+.pf-rail {
+  width: 248px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+  border: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 18px 14px;
+  /* The rail scrolls on its own when a console has more links than fit, so the
+     bottom of the list is reachable without moving the page. */
+  overflow-y: auto;
+}
+.pf-rail-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 4px 8px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.pf-logo-chip {
+  background: #fff;
+  border-radius: 12px;
+  padding: 6px 12px;
+  display: inline-flex;
+}
+.pf-role-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #7fd6c8;
+}
+.pf-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pf-section {
+  margin-bottom: 10px;
+}
+.pf-section-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6d8288;
+  padding: 10px 10px 6px;
+}
+.pf-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: #b9cad0;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  border: 0;
+  background: none;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+  transition:
+    background 0.14s ease,
+    color 0.14s ease;
+}
+.pf-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+.pf-link.is-active {
+  background: rgba(5, 134, 200, 0.22);
+  color: #fff;
+  box-shadow: inset 3px 0 0 var(--spark);
+}
+.pf-ico {
+  display: inline-flex;
+  width: 18px;
+  justify-content: center;
+  opacity: 0.85;
+}
+.pf-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+  margin: 0 6px;
+}
+.pf-chev {
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+.pf-link:hover .pf-chev,
+.pf-link.is-active .pf-chev {
+  opacity: 0.6;
+}
+.pf-rail-foot {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pf-signout {
+  color: #f0b0b0;
+}
+.pf-stage {
+  flex: 1;
+  min-width: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pf-top {
+  position: sticky;
+  top: 10px;
+  z-index: 30;
+  margin: 10px 18px 0;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+}
+.pf-top-title {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text-primary);
+}
+/*
+ * The content column must be allowed to SHRINK.
+ *
+ * A flex item's default `min-width` is `auto`, which means "never narrower than
+ * my content" - so one wide table or a long unbroken string pushed the column
+ * past the rail instead of scrolling inside itself, and the whole page grew a
+ * horizontal scrollbar with the sidebar sliding out of view. `min-width: 0` lets
+ * the column be as narrow as the space it has; `overflow-x: auto` then gives any
+ * oversized table somewhere to go that is not the page.
+ */
+.pf-content {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  padding: 18px;
+  /* The column is the scroller now, and it does not scroll sideways: a table too
+     wide for it scrolls inside its own wrapper. Nothing here can move the rail. */
+  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+}
+/* Nothing inside the column may be wider than the column. */
+.pf-content > * {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+/*
+ * The page container is designed for the storefront, where it centres itself in
+ * the viewport. Inside a console column the rail has already taken 248px, so its
+ * own max-width and side padding stacked on top of the column's and pushed the
+ * right edge of every card past the fold. Inside a console it simply fills what
+ * is left.
+ */
+.pf-content .container {
+  max-width: 100%;
+  width: 100%;
+  padding-left: 0;
+  padding-right: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+.pf-content .card,
+.pf-content .card-flat,
+.pf-content .card-flush {
+  max-width: 100%;
+}
+.pf-content table {
+  width: 100%;
+  max-width: 100%;
+}
+/*
+ * A table with a hard `minWidth` (SellerInvoices asks for 720, SellerStock for 460)
+ * is wider than the column on a laptop, so it pushed the column and the rail moved.
+ * The wrapper scrolls instead: the table keeps its readable width and the page
+ * does not move.
+ */
+.pf-content [style*='overflowX'] > table {
+  max-width: none;
+}
+.pf-content img,
+.pf-content svg {
+  max-width: 100%;
+}
+.pf-content table {
+  max-width: 100%;
+}
+/*
+ * A scrollbar that belongs to this design instead of the browser default.
+ * The default grey slab is the single most obvious "unstyled admin panel" tell,
+ * and it appears exactly where an operator spends the day - beside a long table.
+ */
+.pf-content,
+.pf-rail {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(36, 75, 98, 0.28) transparent;
+}
+.pf-content::-webkit-scrollbar,
+.pf-rail::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.pf-content::-webkit-scrollbar-track,
+.pf-rail::-webkit-scrollbar-track {
+  background: transparent;
+}
+.pf-content::-webkit-scrollbar-thumb,
+.pf-rail::-webkit-scrollbar-thumb {
+  background: rgba(36, 75, 98, 0.22);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.pf-content::-webkit-scrollbar-thumb:hover,
+.pf-rail::-webkit-scrollbar-thumb:hover {
+  background: rgba(36, 75, 98, 0.42);
+  background-clip: content-box;
+}
+/* The rail stays put while a long console page scrolls past it. */
+.pf-rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+.pf-burger {
+  display: none;
+  position: fixed;
+  bottom: 18px;
+  left: 18px;
+  z-index: 95;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #102935;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 14px 30px -12px rgba(9, 26, 35, 0.6);
+}
+.pf-scrim {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .pf-rail {
+    width: 88px;
+    padding: 14px 8px;
+  }
+  .pf-rail .pf-link span:not(.pf-ico),
+  .pf-rail .pf-section-label,
+  .pf-rail .pf-role-tag,
+  .pf-rail .pf-chev {
+    display: none;
+  }
+  .pf-rail {
+    align-items: center;
+  }
+  .pf-link {
+    justify-content: center;
+  }
+  .pf-logo-chip {
+    padding: 8px;
+  }
+  .pf-logo-chip img {
+    height: 20px;
+  }
+}
+@media (max-width: 680px) {
+  .pf-rail-wrap {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 90;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+  }
+  .pf-rail-wrap.open {
+    transform: none;
+  }
+  .pf-rail {
+    width: 260px;
+  }
+  .pf-rail .pf-link span:not(.pf-ico),
+  .pf-rail .pf-section-label,
+  .pf-rail .pf-role-tag,
+  .pf-rail .pf-chev {
+    display: inline;
+  }
+  .pf-rail {
+    align-items: stretch;
+  }
+  .pf-link {
+    justify-content: flex-start;
+  }
+  .pf-burger {
+    display: block;
+  }
+  .pf-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 24, 31, 0.45);
+    z-index: 85;
+  }
+}
+
+/* Admin rail refinement (stays light; adopts the console typography) */
+.admin-rail nav a[aria-current='page'] {
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff !important;
+  border-radius: 12px;
+  box-shadow: inset 3px 0 0 #fdd209;
+}
+.admin-rail nav {
+  scrollbar-width: thin;
+}
+/* utility surfaces get the glass lift where they already use .card */
+main[class] .card {
+  position: relative;
+}
+/*
+ * Pages wrapped around their original shell: flatten the inherited 100vh div.
+ *
+ * Every console page still carries the standalone layout it was written with -
+ * `min-height: 100vh` on its outermost div - which inside a column that is itself
+ * 100vh tall means the page is always at least one full screen TALLER than the
+ * space it has, however little content it holds. That is the "content overflows
+ * the sidebar" complaint: it is not wide, it is tall, and the extra height is
+ * empty.
+ */
+.pf-content > div[style*='minHeight'],
+.pf-content > div > div[style*='minHeight'] {
+  min-height: 0 !important;
+  background: transparent !important;
+}
+/* Same for any that pinned a literal height rather than a minimum. */
+.pf-content > div[style*='100vh'] {
+  height: auto !important;
+}
+
+/* ═══ Typography breathing (owner note: “not robotic / not SaaS-templated”) ═
+ * Gotham carries the voice; these make it EXHALE: caliper-tuned headings,
+ * slightly looser UI copy, and a cap on heading width so titles never run
+ * 90-character lines that read like machine output. */
+h1,
+h2 {
+  letter-spacing: -0.024em;
+  text-wrap: balance;
+}
+h3,
+h4 {
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+p {
+  text-wrap: pretty;
+}
+.btn {
+  letter-spacing: 0.005em;
+}
+.eyebrow {
+  letter-spacing: 0.16em;
+}
+
+/* ═══ reduced-motion completeness (hallmark floor 7) ═══════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .p-card:hover .p-imgwrap img,
+  .pd-gallery:hover img,
+  .category-grid-card:hover img,
+  .hdr-actions button:hover svg,
+  .btn:hover {
+    transform: none;
+  }
+  .faq2-toggle {
+    transition: none;
+  }
+  .hdr-drawer,
+  .hdr-pop,
+  .pf-rail-wrap,
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ═══ Home intro (centred statement box) + mobile navbar containment ═══ */
+.home-intro {
+  display: flex;
+  justify-content: center;
+  padding-top: 34px;
+}
+.hi-box {
+  width: min(780px, 100%);
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  padding: clamp(26px, 4.5vw, 44px) clamp(22px, 4vw, 48px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.hi-title {
+  font-size: clamp(22px, 3.4vw, 34px);
+  line-height: 1.14;
+  margin: 12px 0 10px;
+}
+.hi-title em {
+  font-style: normal;
+  color: var(--brand);
+}
+.hi-sub {
+  color: var(--text-secondary);
+  font-size: clamp(13.5px, 1.4vw, 15px);
+  line-height: 1.7;
+  max-width: 58ch;
+  margin: 0 auto;
+}
+.hi-ctas {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.hi-facts {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  gap: 10px 26px;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.hi-facts li {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.hi-facts li::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: 0.7;
+}
+@media (max-width: 640px) {
+  .hi-facts {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+/* mobile navbar: no bleed, no wrap chaos — the bar belongs inside the frame */
+@media (max-width: 640px) {
+  .hdr-float {
+    padding: 6px 6px 0;
+  }
+  .hdr-inner {
+    height: 52px;
+    gap: 8px;
+    padding: 0 10px;
+    overflow: visible;
+  }
+  .hdr-inner > * {
+    min-width: 0;
+  }
+  .hdr-logo {
+    flex: 0 1 auto;
+    overflow: hidden;
+  }
+  .hdr-logo img {
+    height: 24px;
+    max-width: 52vw;
+    object-fit: contain;
+    object-position: left center;
+  }
+  .hdr-actions {
+    margin-left: auto;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .hdr-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .hdr-burger {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 900px) and (min-width: 641px) {
+  .hdr-inner {
+    height: 54px;
+  }
+  .hdr-search {
+    max-width: 240px;
+  }
+}
+
+/* ── layer 11 · skeleton loading (owner checklist: show shape, not void) ──
+   Blocks that preview the layout arriving; honours reduced-motion. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--border-light);
+  border-radius: var(--radius);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  animation: skel-sweep 1.3s ease-in-out infinite;
+}
+@keyframes skel-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}
+
+/* ═══ Dedicated search page (/search) ═══════════════════════════════════
+   The mobile header hands the shopper here, so the input must be the first
+   thing on the page, full width, and comfortable to tap. */
+/* The search page sits directly under the floating header, and the input was
+   hugging it. Its own top padding, one step larger than the generic wrapper. */
+.page-wrapper.search-page {
+  padding-top: clamp(30px, 4.2vw, 48px);
+}
+@media (max-width: 640px) {
+  .page-wrapper.search-page {
+    padding-top: 22px;
+  }
+}
+
+.search-page-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 8px 8px 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+}
+.search-page-form:focus-within {
+  border-color: var(--brand);
+  box-shadow: var(--shadow-focus);
+}
+.search-page-form > svg {
+  color: var(--text-light);
+  flex-shrink: 0;
+}
+.search-page-form input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--text-primary);
+  height: 38px;
+}
+.search-page-form input::-webkit-search-cancel-button {
+  display: none;
+}
+.search-page-clear {
+  border: 0;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.search-page-clear:hover {
+  background: var(--border);
+}
+.search-page-go {
+  flex-shrink: 0;
+  padding: 10px 22px;
+}
+.search-page-suggest {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.search-page-suggest .home-chip {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg-white);
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+.search-page-suggest .home-chip:hover {
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+@media (max-width: 640px) {
+  .search-page-form {
+    padding: 6px 6px 6px 14px;
+    gap: 8px;
+  }
+  .search-page-form input {
+    font-size: 14px;
+    height: 36px;
+  }
+  .search-page-go {
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+}
+
+/* ═══ Campaign tiles on /offers ══════════════════════════════════════════ */
+.offer-campaign-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.offer-campaign-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    var(--transition),
+    transform 0.18s ease;
+}
+.offer-campaign-card:hover {
+  border-color: var(--brand);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+.offer-campaign-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+  background: var(--bg-subtle);
+}
+.offer-campaign-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.offer-campaign-body strong {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  color: var(--text-primary);
+}
+.offer-campaign-body p {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+.offer-campaign-badge {
+  align-self: flex-start;
+  background: var(--brand-tint);
+  color: var(--brand-dark);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ═══ Responsive floor for phone widths ══════════════════════════════════
+   Many pages compose their layout inline (`gridTemplateColumns: '1fr 1fr'`),
+   which is right on a desktop and unreadable at 360px. Inline styles cannot be
+   reached by a class rule, but a stylesheet rule with !important is the one
+   thing that beats them, so these narrow, phone-only overrides collapse the
+   rigid shapes instead of rewriting sixty call sites by hand.
+   Desktop and tablet are untouched. */
+@media (max-width: 640px) {
+  /* two- and three-column blocks become a single readable column */
+  [style*='grid-template-columns: 1fr 1fr'],
+  [style*='grid-template-columns:1fr 1fr'],
+  [style*='grid-template-columns: 1fr 1fr 1fr'],
+  [style*='grid-template-columns:1fr 1fr 1fr'] {
+    grid-template-columns: 1fr !important;
+  }
+  /* fixed multi-column stat rows drop to two, which still reads as a row */
+  [style*='repeat(3, 1fr)'],
+  [style*='repeat(4, 1fr)'] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  /* a grid child that refuses to shrink is what causes sideways scroll */
+  .pgrid > *,
+  .container > * {
+    min-width: 0;
+  }
+}
+
+/* Nothing may push the page sideways on any screen. */
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+table {
+  max-width: 100%;
+}
 /* ── Product gallery ──────────────────────────────────────────────────────
  * Written from scratch after react-responsive-carousel measured itself to zero.
  * Nothing here depends on a measured height: the stage is a fixed box, the image
