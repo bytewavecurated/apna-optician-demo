@@ -19,7 +19,6 @@ import {
   FiFileText,
   FiExternalLink,
 } from 'react-icons/fi';
-import { Carousel } from 'react-responsive-carousel';
 /*
  * The carousel's own stylesheet. Without it the component has no idea that its
  * slides are a horizontal track: each `.slide` is a plain block, so the gallery
@@ -27,9 +26,9 @@ import { Carousel } from 'react-responsive-carousel';
  * looking like two stray bullets. Nothing in the component said "I need this
  * CSS", so it was never noticed.
  */
-import 'react-responsive-carousel/lib/styles/carousel.min.css';
 import ReactStars from 'react-rating-stars-component';
 import api, { products, orders, wishlist as wishlistApi } from '../services/api';
+import ProductGallery from '../components/ProductGallery';
 import { wishlistItemsOf } from '../services/apiResponse.js';
 import { toastError } from '../services/errors.js';
 import { useCart } from '../contexts/CartContext';
@@ -40,7 +39,6 @@ import Footer from '../components/Footer';
 import ProductCard from '../components/ProductCard';
 import toast from 'react-hot-toast';
 import { oneOf, listOf } from '../services/apiResponse.js';
-import CardImage from '../components/CardImage.jsx';
 import useSeo from '../utils/seo';
 
 const ProductDetails = () => {
@@ -481,79 +479,8 @@ const ProductDetails = () => {
                * dots are replaced by the thumbnail strip below, which says which
                * photo you are on and lets you jump.
                */}
-              <Carousel
-                showThumbs={false}
-                showStatus={false}
-                showIndicators={false}
-                showArrows={images.length > 1}
-                infiniteLoop={images.length > 1}
-                autoPlay={false}
-                selectedItem={activeImage}
-                onChange={setActiveImage}
-                /* Both ways of moving through the photos: drag/swipe on touch and
-                   with a mouse (emulateTouch), and the arrows for anyone who
-                   does not want to drag. The tolerance stops a vertical page
-                   scroll from being read as a sideways swipe. */
-                swipeable={images.length > 1}
-                emulateTouch
-                useKeyboardArrows
-                swipeScrollTolerance={40}
-                preventMovementUntilSwipeScrollTolerance
-                dynamicHeight={false}
-                transitionTime={220}
-              >
-                {images.map((img, idx) => (
-                  /*
-                   * The height is INLINE on every element in the chain, on
-                   * purpose.
-                   *
-                   * slide > div > img: an image asking for height:100% collapses
-                   * to nothing the moment any ancestor in that chain is auto-
-                   * height, and the gallery becomes a bordered white box with a
-                   * working thumbnail strip underneath. Three separate CSS fixes
-                   * failed to hold that chain together, so it is now stated
-                   * where no rule, reset or library stylesheet can reach it.
-                   */
-                  <div
-                    key={idx}
-                    style={{
-                      background: 'var(--bg-page)',
-                      borderRadius: 'var(--radius-md)',
-                      overflow: 'hidden',
-                      height: 'var(--pd-gallery-h, 420px)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <CardImage
-                      src={img}
-                      alt={`${productTitle} - ${idx + 1}`}
-                      loading="eager"
-                      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                      imgStyle={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                    />
-                  </div>
-                ))}
-              </Carousel>
+              <ProductGallery images={images} title={productTitle} />
 
-              {images.length > 1 && (
-                <div className="pd-thumbs" role="tablist" aria-label="Product photos">
-                  {images.map((img, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      role="tab"
-                      aria-selected={idx === activeImage}
-                      aria-label={`Photo ${idx + 1} of ${images.length}`}
-                      className={`pd-thumb${idx === activeImage ? ' is-active' : ''}`}
-                      onClick={() => setActiveImage(idx)}
-                    >
-                      <CardImage src={img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    </button>
-                  ))}
-                </div>
-              )}
               <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
                 <button
                   className="btn btn-outline"
