@@ -30,7 +30,7 @@
     "mongoose": "^9.13.4",
     "multer": "^2.5.0",
     "nodemailer": "^10.6.3",
-    "openai": "^6.49.0",
+    "openai": "^7.73.0",
     "otp-generator": "^4.0.0",
     "pdfkit": "^0.21.0",
     "rate-limit-redis": "^6.0.2",
