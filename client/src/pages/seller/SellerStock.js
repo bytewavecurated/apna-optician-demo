@@ -809,30 +809,32 @@ export default function SellerStock() {
                     </p>
                   </div>
                 ) : (
-                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                    <thead>
-                      <tr>
-                        <th style={th}>Product</th>
-                        <th style={th}>Brand</th>
-                        <th style={th}>Your price</th>
-                        <th style={th}>Stock</th>
-                        <th style={th}>Prescription</th>
-                        <th style={{ ...th, textAlign: 'right' }}>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {filtered.map((r) => (
-                        <ListingRow
-                          key={r._id}
-                          row={r}
-                          busy={busy === r._id}
-                          onToggle={togglePower}
-                          onList={toggleListed}
-                          onSave={saveListingEdit}
-                        />
-                      ))}
-                    </tbody>
-                  </table>
+                  <div style={{ overflowX: 'auto', maxWidth: '100%' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                      <thead>
+                        <tr>
+                          <th style={th}>Product</th>
+                          <th style={th}>Brand</th>
+                          <th style={th}>Your price</th>
+                          <th style={th}>Stock</th>
+                          <th style={th}>Prescription</th>
+                          <th style={{ ...th, textAlign: 'right' }}>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filtered.map((r) => (
+                          <ListingRow
+                            key={r._id}
+                            row={r}
+                            busy={busy === r._id}
+                            onToggle={togglePower}
+                            onList={toggleListed}
+                            onSave={saveListingEdit}
+                          />
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 )}
               </div>
             </>

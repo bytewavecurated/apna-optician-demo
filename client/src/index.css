@@ -2381,7 +2381,14 @@ textarea:focus {
   /* The column is the scroller now, and it does not scroll sideways: a table too
      wide for it scrolls inside its own wrapper. Nothing here can move the rail. */
   overflow-y: auto;
-  overflow-x: hidden;
+  /*
+   * `auto`, not `hidden`. With hidden, a table wider than the column was CLIPPED
+   * rather than scrollable - and a six-column table at 300px is always wider, so
+   * the columns were squeezed until the product name ran one letter per line.
+   * The rail cannot be pushed by this: the shell is a fixed 100vh box and the rail
+   * sits outside the scrolling area.
+   */
+  overflow-x: auto;
   overflow-wrap: anywhere;
 }
 /* Nothing inside the column may be wider than the column. */
@@ -3250,5 +3257,71 @@ main.container,
   .pg-in-left,
   .pg-in-right {
     animation: none;
+  }
+}
+
+/* ── Tables on a phone ────────────────────────────────────────────────────
+ * A six-column table on a 300px screen gives every column about 45px, and the
+ * browser responds by breaking words to one letter per line - "Swim Goggles
+ * Anti-Fog" down the page. No amount of wrapping fixes that; the table needs a
+ * floor and its own scroll.
+ */
+.pf-content table,
+.page-wrapper table,
+main.container table {
+  border-collapse: collapse;
+}
+@media (max-width: 760px) {
+  /* The wrapper is the scroller, so the table keeps readable columns and the page
+     never moves sideways. */
+  .pf-content table,
+  .page-wrapper table,
+  main.container table {
+    min-width: 560px;
+  }
+  .pf-content > div,
+  .pf-content > div > div {
+    max-width: 100%;
+  }
+  .pf-content table td,
+  .pf-content table th {
+    padding: 10px 12px;
+    white-space: nowrap;
+  }
+  /* A name is the one column that may wrap - it is text, not a number. */
+  .pf-content table td:first-child {
+    white-space: normal;
+    min-width: 150px;
+  }
+}
+@media (max-width: 420px) {
+  .pf-content table,
+  .page-wrapper table,
+  main.container table {
+    min-width: 480px;
+    font-size: 12.5px;
+  }
+  .pf-content table td,
+  .pf-content table th {
+    padding: 8px 10px;
+  }
+}
+
+/* The drawer must never take the whole screen on a tiny one. */
+@media (max-width: 680px) {
+  .pf-rail {
+    width: min(260px, 84vw) !important;
+  }
+}
+@media (max-width: 360px) {
+  .pf-rail {
+    width: 88vw !important;
+    padding: 14px 10px !important;
+  }
+  .pf-burger {
+    left: 12px !important;
+    bottom: 14px !important;
+    width: 46px !important;
+    height: 46px !important;
   }
 }
