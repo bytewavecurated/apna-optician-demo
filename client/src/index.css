@@ -3077,3 +3077,178 @@ table {
     height: 54px;
   }
 }
+
+/* ── Responsive floor ─────────────────────────────────────────────────────
+ * The site is built to hold together down to a 300px screen. Everything below
+ * is either a wrap that was missing, a padding that ate the width, or a type
+ * scale that assumed a desktop.
+ */
+
+/* The retailer header: title, store, name, email and sign-out on one row is a
+   desktop idea. Below 640 they stack, and below 380 the sign-out goes full
+   width rather than shrinking to a sliver. */
+.ms-head {
+  background: var(--bg-white);
+  box-shadow: var(--shadow-sm);
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.ms-head-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .ms-head {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 16px;
+  }
+  .ms-head-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .ms-head-right > div {
+    text-align: left !important;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .ms-head-right button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+/*
+ * Content must never touch the fixed header. The header is sticky, so a page that
+ * starts with its own card had the card slide underneath it. This is the gap the
+ * screenshots show as text stuck to the navbar.
+ */
+.pf-content {
+  padding-top: 22px;
+}
+main.container,
+.page-wrapper {
+  padding-top: max(18px, 2.2vh);
+}
+/* Any page that opens with a bare heading rather than a card needs the same air. */
+.pf-content > div > h1:first-child,
+.pf-content > div > h2:first-child {
+  margin-top: 6px;
+}
+
+/* Below 480 the gutters shrink so the text is not squeezed into a column. */
+@media (max-width: 480px) {
+  .container {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  .pf-content {
+    padding: 14px 12px;
+  }
+  .card,
+  .card-flat {
+    padding: 16px !important;
+  }
+}
+
+/* The 300px floor: nothing may be wider than the screen, ever. */
+@media (max-width: 360px) {
+  html,
+  body {
+    font-size: 15px;
+  }
+  .container {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  .pf-content {
+    padding: 12px 8px;
+  }
+  .card,
+  .card-flat {
+    padding: 12px !important;
+    border-radius: 10px !important;
+  }
+  h1 {
+    font-size: 1.35rem !important;
+    line-height: 1.25 !important;
+  }
+  h2 {
+    font-size: 1.15rem !important;
+  }
+  h3 {
+    font-size: 1rem !important;
+  }
+  .btn {
+    padding: 9px 12px !important;
+    font-size: 13px !important;
+  }
+  /* Grids collapse to one column; two columns at 300px are two unusable slivers. */
+  [style*='grid-template-columns'] {
+    grid-template-columns: 1fr !important;
+  }
+  table {
+    font-size: 12px;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+/* Every grid in a console stacks on a phone rather than shrinking. */
+@media (max-width: 600px) {
+  .pf-content [style*='grid-template-columns'] {
+    grid-template-columns: 1fr !important;
+  }
+  .pf-content [style*='display: flex'][style*='gap'] {
+    flex-wrap: wrap;
+  }
+}
+
+/* The gallery slides in from the side you travelled towards. Short and eased:
+   a photo that takes a second to settle makes the shop feel slow. */
+.pg-image {
+  will-change: transform, opacity;
+  touch-action: pan-y;
+}
+.pg-in-right {
+  animation: pgInRight 240ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.pg-in-left {
+  animation: pgInLeft 240ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@keyframes pgInRight {
+  from {
+    opacity: 0.35;
+    transform: translateX(22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pgInLeft {
+  from {
+    opacity: 0.35;
+    transform: translateX(-22px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Anyone who has asked the system to reduce motion gets the photo, not the slide. */
+@media (prefers-reduced-motion: reduce) {
+  .pg-in-left,
+  .pg-in-right {
+    animation: none;
+  }
+}

@@ -1,4 +1,5 @@
 import React, { Suspense, lazy } from 'react';
+import ScrollToTop from './components/ScrollToTop';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth, CUSTOMER_ROLE, STORAGE_ROLE_USER } from './contexts/AuthContext';
 import AIChatbot from './components/AIChatbot';
@@ -268,6 +269,7 @@ function App() {
          * to a controlled role, so a shopper never sees it.
          */}
         <SessionIdleWatch />
+        <ScrollToTop />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />

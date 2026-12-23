@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 
 /*
@@ -56,6 +56,10 @@ const ProductGallery = ({ images = [], title = 'Product', height = '420px' }) =>
 
   const [index, setIndex] = useState(0);
   const [broken, setBroken] = useState({});
+  /* Which way the last move went, so the animation can slide in from the side you
+     are travelling towards instead of always from the same place. */
+  const [dir, setDir] = useState(0);
+  const touch = useRef({ x: 0, y: 0, active: false });
 
   /* A colour change can shorten the list under a larger index; without this the
      gallery would point past the end and render nothing. */
@@ -66,19 +70,44 @@ const ProductGallery = ({ images = [], title = 'Product', height = '420px' }) =>
   const safeIndex = Math.min(index, photos.length - 1);
   const current = photos[safeIndex];
   const many = photos.length > 1;
-  const go = (step) => setIndex((i) => (i + step + photos.length) % photos.length);
+
+  const go = (step) => {
+    setDir(step);
+    setIndex((i) => (i + step + photos.length) % photos.length);
+  };
+
+  /*
+   * Swipe, for the device most people actually use.
+   *
+   * The gesture is read only when it is more horizontal than vertical and has
+   * travelled far enough, so scrolling the page past the gallery never flips the
+   * photo by accident.
+   */
+  const onTouchStart = (e) => {
+    const t = e.touches[0];
+    touch.current = { x: t.clientX, y: t.clientY, active: true };
+  };
+  const onTouchEnd = (e) => {
+    if (!touch.current.active || !many) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touch.current.x;
+    const dy = t.clientY - touch.current.y;
+    touch.current.active = false;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    go(dx < 0 ? 1 : -1);
+  };
 
   return (
     <div className="pg">
-      <div className="pg-stage" style={{ height }}>
+      <div className="pg-stage" style={{ height }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {broken[current] ? (
           <PhotoFallback label={title} />
         ) : (
           <img
-            key={current}
+            key={`${current}-${dir}`}
             src={current}
             alt={`${title} - photo ${safeIndex + 1}`}
-            className="pg-image"
+            className={`pg-image pg-in-${dir < 0 ? 'left' : 'right'}`}
             /* eager: this is the first thing on the page and the whole reason the
                visitor opened it. Nothing about it should be deferred. */
             loading="eager"

@@ -135,16 +135,13 @@ const ManufacturerSellerDashboard = () => {
     <PortalFrame role="manufacturerSeller" items={NAV}>
       <div style={{ minHeight: '100vh', background: 'var(--bg-subtle)' }}>
         {/* Header */}
-        <div
-          style={{
-            background: 'var(--bg-white)',
-            boxShadow: 'var(--shadow-sm)',
-            padding: '16px 24px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
+        {/*
+          A flex row with space-between and no wrap. On a phone the title, the
+          store id, the name, the email and the sign-out button all had to share
+          one line, so "Logout" broke into a vertical red sliver. The class wraps
+          and stacks them below 640px.
+        */}
+        <div className="ms-head">
           <div>
             <h1 style={{ fontSize: '24px', fontWeight: '700', margin: 0, color: 'var(--text-primary)' }}>
               My Inventory
@@ -153,7 +150,7 @@ const ManufacturerSellerDashboard = () => {
               {manufacturerSeller?.storeName} | ID: {manufacturerSeller?.manufacturerSellerId}
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div className="ms-head-right">
             <div style={{ textAlign: 'right' }}>
               <p style={{ margin: 0, fontWeight: '600', color: 'var(--text-primary)' }}>{manufacturerSeller?.name}</p>
               <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-secondary)' }}>
