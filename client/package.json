@@ -44,7 +44,7 @@
     "engine.io-client": {
       "ws": "^8.23.1"
     },
-    "domutils": "^3.2.2"
+    "domutils": "^4.1.2"
   },
   "jest": {
     "moduleNameMapper": {
