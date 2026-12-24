@@ -3210,8 +3210,13 @@ main.container,
   }
 }
 
-/* Every grid in a console stacks on a phone rather than shrinking. */
+/* Every grid stacks on a phone rather than shrinking - storefront and console
+   alike. Scoping this to the console left ProductsBrowse, the profile and the
+   product page laying out a 260px sidebar column beside a 40px one at 400px. */
 @media (max-width: 600px) {
+  [style*='grid-template-columns'] {
+    grid-template-columns: 1fr !important;
+  }
   .pf-content [style*='grid-template-columns'] {
     grid-template-columns: 1fr !important;
   }
@@ -3323,5 +3328,50 @@ main.container table {
     bottom: 14px !important;
     width: 46px !important;
     height: 46px !important;
+  }
+}
+
+/* ── Storefront: the last gaps below 600px ────────────────────────────────
+ * The console was hardened first; these are the shop pages that share the same
+ * patterns - a two-column product grid, a wide filter row, a 640px dropdown.
+ */
+@media (max-width: 600px) {
+  /* Rows of chips or filters wrap rather than overflow. */
+  .hero-actions,
+  .cat-chips {
+    flex-wrap: wrap;
+  }
+  /* The product page's buy box and gallery stack (already true at 900px, kept
+     here so a short viewport does not squeeze them). */
+  .product-detail-grid {
+    grid-template-columns: 1fr !important;
+  }
+  /* Any dropdown or popover anchored to a 640px panel shrinks to the screen. */
+  .search-panel,
+  .search-dropdown {
+    width: min(640px, calc(100vw - 24px)) !important;
+    left: 0 !important;
+    right: 0 !important;
+  }
+}
+
+@media (max-width: 380px) {
+  /* The real class names: the footer's auto-fit columns, the shop's product grid
+     (.pgrid) and the category cards. auto-fit with a 140px minimum already folds
+     to one column at 300px; these pin it so a long word cannot hold a column open. */
+  .ft-cols,
+  .pgrid,
+  .category-grid {
+    grid-template-columns: 1fr !important;
+  }
+  /* Long product titles must not force a scrollbar. */
+  h1,
+  h2,
+  h3,
+  .card h3 {
+    overflow-wrap: anywhere;
+  }
+  .btn {
+    max-width: 100%;
   }
 }
