@@ -3375,3 +3375,86 @@ main.container table {
     max-width: 100%;
   }
 }
+
+/* ── Every inline flex row wraps on a phone ───────────────────────────────
+ * There are ~170 rows across the consoles written as
+ * `display:flex; justify-content:space-between` with no wrap. On a desktop that
+ * is a header; at 360px it is a title, a subtitle, a badge and a button all
+ * fighting for one line - which is what "Swim Goggles" running one letter per
+ * line looks like, and what pushed the Logout button into a vertical sliver.
+ *
+ * Wrapping is the safe default for a row: items keep their size and move to the
+ * next line. The gap keeps them from touching once they do.
+ */
+@media (max-width: 600px) {
+  [style*='display: flex'] {
+    flex-wrap: wrap;
+  }
+  [style*='justify-content: space-between'],
+  [style*='justifyContent'] {
+    row-gap: 10px;
+  }
+  /* A flex child that refuses to shrink is the other half of the problem: the
+     row wraps, but one long child still holds the line open. */
+  [style*='display: flex'] > * {
+    min-width: 0;
+  }
+  /* A button row becomes a stack rather than two 90px buttons. */
+  [style*='display: flex'] > button,
+  [style*='display: flex'] > a.btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 380px) {
+  /* At 300px a row of three or more chips is better as two per line. */
+  [style*='display: flex'] {
+    gap: 8px;
+  }
+  /* Text that would otherwise widen its parent. */
+  p,
+  li,
+  td,
+  span {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ── Padding that eats the screen ─────────────────────────────────────────
+ * 32px and 40px insets are written inline on cards and empty states across the
+ * admin pages. On a 360px screen that is a fifth of the width spent on air, so
+ * the content beside it has nowhere to go.
+ */
+@media (max-width: 600px) {
+  .pf-content [style*='padding: 32px'],
+  .pf-content [style*='padding: 40px'],
+  .pf-content [style*='padding: 24px'],
+  .page-wrapper [style*='padding: 32px'],
+  .page-wrapper [style*='padding: 40px'] {
+    padding: 16px !important;
+  }
+}
+@media (max-width: 380px) {
+  .pf-content [style*='padding: 32px'],
+  .pf-content [style*='padding: 40px'],
+  .pf-content [style*='padding: 24px'],
+  .pf-content [style*='padding: 16px'] {
+    padding: 12px !important;
+  }
+  /* Headings carry inline sizes that do not scale. */
+  .pf-content h1[style],
+  .pf-content h2[style] {
+    font-size: 1.15rem !important;
+    line-height: 1.3 !important;
+  }
+  .pf-content h3[style] {
+    font-size: 1rem !important;
+  }
+  /* Stat numbers set at 28-32px overflow their card at 300px. */
+  .pf-content [style*='fontSize: 28'],
+  .pf-content [style*='fontSize: 32'],
+  .pf-content [style*='font-size: 28px'],
+  .pf-content [style*='font-size: 32px'] {
+    font-size: 1.35rem !important;
+  }
+}
