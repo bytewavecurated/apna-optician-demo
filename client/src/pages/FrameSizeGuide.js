@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import Header from '../components/Header';
+import Footer from '../components/Footer';
 import { Link } from 'react-router-dom';
 import useSeo from '../utils/seo';
 
@@ -16,30 +18,34 @@ export default function FrameSizeGuide() {
   const size = width >= 110 && width <= 170 ? sizeFor(width) : null;
 
   return (
-    <div className="container" style={{ maxWidth: 520, padding: '32px 16px' }}>
-      <h1>Find your frame size</h1>
-      <p>Hold a ruler under your eyes and measure your face from temple to temple, in millimetres.</p>
-      <label htmlFor="face-width">Face width (mm)</label>
-      <input
-        id="face-width"
-        type="number"
-        inputMode="numeric"
-        value={mm}
-        onChange={(e) => setMm(e.target.value)}
-        style={{ display: 'block', width: '100%', padding: 10, margin: '6px 0 16px' }}
-      />
-      <div role="status">
-        {size ? (
-          <p>
-            <strong>{size.name}</strong>: lens {size.lens} mm, bridge {size.bridge} mm, arm {size.temple} mm.
-          </p>
-        ) : (
-          mm && <p>Enter a width between 110 and 170 mm.</p>
-        )}
+    <>
+      <Header />
+      <div className="container" style={{ maxWidth: 520, padding: '32px 16px' }}>
+        <h1>Find your frame size</h1>
+        <p>Hold a ruler under your eyes and measure your face from temple to temple, in millimetres.</p>
+        <label htmlFor="face-width">Face width (mm)</label>
+        <input
+          id="face-width"
+          type="number"
+          inputMode="numeric"
+          value={mm}
+          onChange={(e) => setMm(e.target.value)}
+          style={{ display: 'block', width: '100%', padding: 10, margin: '6px 0 16px' }}
+        />
+        <div role="status">
+          {size ? (
+            <p>
+              <strong>{size.name}</strong>: lens {size.lens} mm, bridge {size.bridge} mm, arm {size.temple} mm.
+            </p>
+          ) : (
+            mm && <p>Enter a width between 110 and 170 mm.</p>
+          )}
+        </div>
+        <p>
+          <Link to="/products">Browse frames</Link>
+        </p>
       </div>
-      <p>
-        <Link to="/products">Browse frames</Link>
-      </p>
-    </div>
+      <Footer />
+    </>
   );
 }
