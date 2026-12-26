@@ -57,6 +57,23 @@ const ProductDetails = () => {
       : undefined,
     image: product?.images?.[0] || undefined,
   });
+
+  /* Structured data so search results can show the product by name and photo. */
+  useEffect(() => {
+    if (!product) return undefined;
+    const tag = document.createElement('script');
+    tag.type = 'application/ld+json';
+    tag.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: product.title,
+      brand: product.brand || undefined,
+      image: product.images || undefined,
+      description: product.description || undefined,
+    });
+    document.head.appendChild(tag);
+    return () => tag.remove();
+  }, [product]);
   const [availability, setAvailability] = useState(null);
   const [lowest30, setLowest30] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);

@@ -211,6 +211,9 @@ const Header = () => {
        * surfaces, zero duplicate navigation.
        */}
       <div className="hdr-float">
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
         <header className="hdr-glass">
           <div className="hdr-inner">
             {/* Mobile hamburger (reference 2) — small screens only */}
@@ -422,6 +425,7 @@ const Header = () => {
             </div>
           </div>
         </header>
+        <span id="main-content" tabIndex={-1} />
       </div>
 
       {/* Backdrop + drawer (references 2 & 3): the whole navigation, mobile-first */}

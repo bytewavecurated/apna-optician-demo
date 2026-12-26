@@ -17,6 +17,12 @@ import React, { useState } from 'react';
  * swaps to the monogram (never back, the store isn't going to warm mid-
  * browse). alt stays truthful for screen readers either way.
  */
+/* Ask Cloudinary for a modern format, sensible quality and no more than 800px. */
+const optimised = (url) =>
+  /^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/v\d+\//.test(url)
+    ? url.replace('/image/upload/', '/image/upload/f_auto,q_auto,c_limit,w_800/')
+    : url;
+
 export default function CardImage({ src, alt = '', style = {}, imgStyle = {}, children = null, loading = 'lazy' }) {
   const [failed, setFailed] = useState(false);
 
@@ -69,8 +75,9 @@ export default function CardImage({ src, alt = '', style = {}, imgStyle = {}, ch
    */
   return (
     <img
-      src={src}
+      src={optimised(src)}
       alt={alt}
+      decoding="async"
       loading={loading}
       onError={() => setFailed(true)}
       className="product-image"

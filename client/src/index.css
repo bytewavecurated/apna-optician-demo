@@ -3581,7 +3581,9 @@ main.container table {
     animation: page-fade 0.3s ease-out;
   }
   .btn {
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
   }
   .btn:active {
     transform: scale(0.97);
@@ -3591,4 +3593,17 @@ main.container table {
   from {
     opacity: 0;
   }
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+.skip-link:focus {
+  left: 16px;
+  top: 16px;
+  z-index: 10000;
+  padding: 10px 14px;
+  background: #fff;
+  color: var(--brand-dark);
 }
