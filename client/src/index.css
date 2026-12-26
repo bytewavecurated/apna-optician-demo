@@ -3214,7 +3214,19 @@ main.container,
    alike. Scoping this to the console left ProductsBrowse, the profile and the
    product page laying out a 260px sidebar column beside a 40px one at 400px. */
 @media (max-width: 600px) {
-  [style*='grid-template-columns'] {
+  /*
+   * A card grid collapses to TWO up, not one.
+   *
+   * `repeat(auto-fill, minmax(220px, 1fr))` is the shop's card pattern. Forcing it
+   * to a single column turned the category strip and the product grid into one
+   * tall column - four categories in four screens. Two per row is what a phone
+   * actually wants: the cards stay readable and the page stays short.
+   */
+  [style*='grid-template-columns'][style*='minmax'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  /* An explicit column layout (a sidebar beside content) really does stack. */
+  [style*='grid-template-columns']:not([style*='minmax']) {
     grid-template-columns: 1fr !important;
   }
   .pf-content [style*='grid-template-columns'] {
@@ -3356,13 +3368,14 @@ main.container table {
 }
 
 @media (max-width: 380px) {
-  /* The real class names: the footer's auto-fit columns, the shop's product grid
-     (.pgrid) and the category cards. auto-fit with a 140px minimum already folds
-     to one column at 300px; these pin it so a long word cannot hold a column open. */
-  .ft-cols,
-  .pgrid,
-  .category-grid {
+  /* The footer's link columns stack; the card grids stay two-up even at 300px -
+     two 140px cards fit, and one column makes the page four screens long. */
+  .ft-cols {
     grid-template-columns: 1fr !important;
+  }
+  [style*='grid-template-columns'][style*='minmax'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
   }
   /* Long product titles must not force a scrollbar. */
   h1,
@@ -3389,6 +3402,13 @@ main.container table {
 @media (max-width: 600px) {
   [style*='display: flex'] {
     flex-wrap: wrap;
+  }
+  /* A horizontal scroller is not a row to wrap - it is a track. Wrapping the
+     hero carousel turned its slides into a vertical stack of photographs. */
+  [style*='display: flex'][style*='overflow-x: auto'],
+  [style*='display: flex'][style*='overflowX'],
+  [style*='display: flex'][style*='nowrap'] {
+    flex-wrap: nowrap !important;
   }
   [style*='justify-content: space-between'],
   [style*='justifyContent'] {
@@ -3527,4 +3547,25 @@ main.container table {
     min-width: 30px;
     min-height: 30px;
   }
+}
+
+/* The M badge that marks a manufacturer's retailer. It is the only visual
+   difference between a retail desk and a shop desk, because the tools are the
+   same on purpose. */
+.pf-ms-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: #f5c518;
+  color: #101418;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0;
+  vertical-align: middle;
 }

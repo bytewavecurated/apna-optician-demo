@@ -278,6 +278,10 @@ const SellerLogin = () => {
                   style={{ paddingLeft: '38px', letterSpacing: '8px', fontSize: '18px', fontWeight: 600 }}
                   maxLength={6}
                   autoFocus
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="one-time-code"
+                  onPaste={(e) => e.preventDefault()}
                 />
               </div>
             </div>

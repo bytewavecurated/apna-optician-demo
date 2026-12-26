@@ -303,6 +303,10 @@ const DeliveryPartnerLogin = () => {
                   }}
                   maxLength={6}
                   autoFocus
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="one-time-code"
+                  onPaste={(e) => e.preventDefault()}
                 />
               </div>
             </div>

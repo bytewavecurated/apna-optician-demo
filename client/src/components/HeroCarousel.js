@@ -23,7 +23,13 @@ const styles = {
      and nothing of ours competes with it. */
   section: { position: 'relative', background: 'transparent', overflow: 'hidden' },
   viewport: { overflow: 'hidden' },
-  track: { display: 'flex', transition: 'transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1)' },
+  /*
+   * nowrap is explicit, not decorative. The responsive floor wraps every inline
+   * flex row below 600px - which is right for a header and catastrophic for a
+   * carousel track: the slides stacked into a column and the whole strip became a
+   * vertical list of photographs. An inline style beats the stylesheet rule.
+   */
+  track: { display: 'flex', flexWrap: 'nowrap', transition: 'transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1)' },
   slide: { flexShrink: 0, position: 'relative', padding: '0 6px', boxSizing: 'border-box' },
   slideBox: {
     display: 'block',

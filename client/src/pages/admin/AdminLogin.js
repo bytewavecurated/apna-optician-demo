@@ -182,6 +182,7 @@ const AdminLogin = () => {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  onPaste={(e) => e.preventDefault()}
                   placeholder="Password"
                   className="input"
                   style={{ paddingLeft: '38px' }}
@@ -221,6 +222,10 @@ const AdminLogin = () => {
                   style={{ paddingLeft: '38px', letterSpacing: '8px', fontSize: '18px', fontWeight: 600 }}
                   maxLength={6}
                   autoFocus
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="one-time-code"
+                  onPaste={(e) => e.preventDefault()}
                 />
               </div>
             </div>

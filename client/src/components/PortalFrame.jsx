@@ -62,7 +62,16 @@ export default function PortalFrame({ role = 'seller', items = [], groups = null
             style={{ height: 24, width: 'auto', maxWidth: '100%', objectFit: 'contain' }}
           />
         </Link>
-        <span className="pf-role-tag">{title || meta.title}</span>
+        <span className="pf-role-tag">
+          {title || meta.title}
+          {/*
+            The badge is the difference between the two consoles. A retail desk
+            runs the same tools as a shop - same catalogue, same orders, same
+            money - so without a mark you cannot tell whose console you are
+            looking at in a screenshot or a support call.
+          */}
+          {effectiveRole === 'manufacturerSeller' && <span className="pf-ms-badge">M</span>}
+        </span>
       </div>
       <nav className="pf-nav">
         {sections.map((sec) => (

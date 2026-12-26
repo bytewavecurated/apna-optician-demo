@@ -660,6 +660,70 @@ function App() {
             URL, the rail and the session on the same side of the fence.
           */}
           <Route
+            path="/manufacturer-seller/stock"
+            element={
+              <SellerRoute>
+                <SellerStock />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/manufacturer-seller/brand-stock"
+            element={
+              <SellerRoute>
+                <SellerBrandStock />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/manufacturer-seller/returns"
+            element={
+              <SellerRoute>
+                <SellerReturns />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/manufacturer-seller/commission"
+            element={
+              <SellerRoute>
+                <SellerCommission />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/manufacturer-seller/invoices"
+            element={
+              <SellerRoute>
+                <SellerInvoices />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/manufacturer-seller/analytics"
+            element={
+              <SellerRoute>
+                <SellerAnalytics />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/manufacturer-seller/inventory-analytics"
+            element={
+              <SellerRoute>
+                <SellerInventoryAnalytics />
+              </SellerRoute>
+            }
+          />
+          <Route
+            path="/manufacturer-seller/return-analytics"
+            element={
+              <SellerRoute>
+                <SellerReturnAnalytics />
+              </SellerRoute>
+            }
+          />
+          <Route
             path="/manufacturer-seller/products"
             element={
               <SellerRoute>

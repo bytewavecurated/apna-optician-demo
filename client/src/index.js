@@ -1,4 +1,5 @@
 import React from 'react';
+import { installInputGuards } from './utils/inputGuards';
 import './styles/productGrid.css';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
@@ -15,6 +16,9 @@ import './index.css';
 
 initSentry();
 initAnalytics();
+
+/* One listener for every password and one-time-code field on the site. */
+installInputGuards();
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
