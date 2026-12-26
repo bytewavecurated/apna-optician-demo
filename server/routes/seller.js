@@ -1,3 +1,4 @@
+import { otpBypassAllowed } from '../config/authMode.js';
 import mongoose from 'mongoose';
 import { stampOtp, matchOtp } from '../services/otpCode.js';
 import { signSession, revokeAuthorization } from '../services/session.js';
@@ -274,7 +275,7 @@ router.post('/login', authLimiter, loginValidation, async (req, res) => {
       'lensstudio@gmail.com',
       'eyefashion@gmail.com',
     ];
-    const isTestCredential = testSellerEmails.includes(email);
+    const isTestCredential = otpBypassAllowed(testSellerEmails, email);
 
     if (isTestCredential) {
       // Direct login for test credentials

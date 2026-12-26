@@ -23,10 +23,10 @@
    * Brand: deep lens-teal. An eyewear clinic's world is ground glass and
    * instrument calm, not marketplace blue; one accent, used sparingly.
    */
-  --brand: #5a4bf4; /* rebrand: follows the mark (overrides kept in sync) */
-  --brand-dark: #4638d8;
-  --brand-tint: #efedff;
-  --brand-glow: rgba(90, 75, 244, 0.16);
+  --brand: #0586c8; /* rebrand: follows the mark (overrides kept in sync) */
+  --brand-dark: #244b62;
+  --brand-tint: #e9f5fb;
+  --brand-glow: rgba(5, 134, 200, 0.16);
 
   /* Keep the old names as aliases so existing markup keeps working. */
   --primary: var(--brand);
@@ -51,7 +51,7 @@
   --bg-secondary: #ffffff;
   --bg-white: #ffffff;
   --bg-elevated: #ffffff;
-  --bg-dark: #0e0c1c;
+  --bg-dark: #0f2530;
   --bg-subtle: #f1f3f6;
 
   --text-primary: #0d0b18;
@@ -850,7 +850,7 @@ textarea:focus {
 
 /* Process band: the shop's real sequence, numbered because it IS numbered. */
 .band {
-  background: #0e0c1c;
+  background: #0f2530;
   color: #e8efee;
   border-radius: var(--radius-xl);
   padding: 44px 40px;
@@ -1396,11 +1396,11 @@ textarea:focus {
    */
   --font-body: 'Gotham', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   /* derived from the mark: mid of #683FFB..#4684F8, darkened for text contrast */
-  --brand: #5a4bf4;
-  --brand-dark: #4638d8;
-  --brand-tint: #efedff;
-  --brand-glow: rgba(90, 75, 244, 0.16);
-  --bg-dark: #0e0c1c;
+  --brand: #0586c8;
+  --brand-dark: #244b62;
+  --brand-tint: #e9f5fb;
+  --brand-glow: rgba(5, 134, 200, 0.16);
+  --bg-dark: #0f2530;
   --text-primary: #0d0b18;
   --rx-slip-rule: #b3a8ff;
 }
@@ -3414,14 +3414,19 @@ main.container table {
   [style*='justifyContent'] {
     row-gap: 10px;
   }
+  /* A COLUMN must never wrap: wrapping lets one wide child (the hero track)
+     set the line width and stretch the whole page past the screen. */
+  [style*='display: flex'][style*='flex-direction: column'] {
+    flex-wrap: nowrap;
+  }
   /* A flex child that refuses to shrink is the other half of the problem: the
      row wraps, but one long child still holds the line open. */
   [style*='display: flex'] > * {
     min-width: 0;
   }
   /* A button row becomes a stack rather than two 90px buttons. */
-  [style*='display: flex'] > button,
-  [style*='display: flex'] > a.btn {
+  [style*='display: flex']:not([style*='flex-direction: column']) > button:not([role='tab']),
+  [style*='display: flex']:not([style*='flex-direction: column']) > a.btn {
     flex: 1 1 auto;
   }
 }
@@ -3568,4 +3573,22 @@ main.container table {
   font-weight: 800;
   letter-spacing: 0;
   vertical-align: middle;
+}
+
+/* Gentle entrance and press feedback; off for people who ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  main {
+    animation: page-fade 0.3s ease-out;
+  }
+  .btn {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+}
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
 }

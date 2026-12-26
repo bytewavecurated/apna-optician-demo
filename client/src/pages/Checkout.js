@@ -318,7 +318,7 @@ const Checkout = () => {
           name: 'Apna Optician',
           order_id: razorpayOrderId,
           prefill: { name: address.fullName, contact: address.phone },
-          theme: { color: '#5a4bf4' },
+          theme: { color: '#0586c8' },
           handler: async (response) => {
             try {
               // 3. Settle exactly the orders this payment covered.

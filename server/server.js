@@ -31,6 +31,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
 
+import engagementRoutes from './routes/engagement.js';
 import authRoutes from './routes/auth.js';
 import adminAuthRoutes from './routes/adminAuth.js';
 import sellerRoutes from './routes/seller.js';
@@ -351,6 +352,7 @@ app.use(apiLimiter);
  */
 app.use(authAudit);
 
+app.use('/api/engagement', engagementRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/admin/auth', adminAuthRoutes);
 app.use('/api/seller', sellerRoutes);

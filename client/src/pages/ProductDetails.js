@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import PincodeCheck from '../components/PincodeCheck';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   FiShoppingCart,
@@ -879,6 +880,7 @@ const ProductDetails = () => {
                   )}
                 </div>
               )}
+              <PincodeCheck />
 
               <div className="card" style={{ padding: '16px 20px' }}>
                 <div
