@@ -3458,3 +3458,73 @@ main.container table {
     font-size: 1.35rem !important;
   }
 }
+
+/* ── Modals, overlays and the camera sheet ────────────────────────────────
+ * A dialog centred with a fixed max-width and 24-40px of padding is wider than a
+ * 360px screen once the padding is counted. Everything below scales the inset
+ * rather than the box, so the content keeps the whole screen.
+ */
+@media (max-width: 600px) {
+  [role='dialog'] {
+    padding: 10px !important;
+  }
+  [role='dialog'] > div {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 16px !important;
+    max-height: 92vh !important;
+  }
+  [role='dialog'] h2 {
+    font-size: 1.05rem !important;
+  }
+  /* A full-screen sheet on a phone should scroll, not clip its own footer. */
+  [role='dialog'] > div {
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  [role='dialog'] > div {
+    padding: 12px !important;
+    border-radius: 10px !important;
+  }
+  /* The camera viewfinder is a 640px video capped at 90vw - fine - but the
+     controls under it are a row of buttons that needs to wrap. */
+  video {
+    max-width: 100% !important;
+  }
+}
+
+/* ── Header and search on a phone ─────────────────────────────────────────
+ * The storefront header is a logo, a search field and four icons. Below 420 the
+ * search collapses to an icon (already), and the remaining icons must not push
+ * the logo off the left edge.
+ */
+@media (max-width: 420px) {
+  .hdr-inner,
+  .hdr-actions {
+    gap: 6px !important;
+  }
+  .hdr-actions button,
+  .hdr-actions a {
+    min-width: 34px;
+    min-height: 34px;
+  }
+  .hdr-logo img,
+  .hdr-logo svg {
+    max-height: 26px;
+    width: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .hdr-inner,
+  .hdr-actions {
+    gap: 4px !important;
+  }
+  .hdr-actions button,
+  .hdr-actions a {
+    min-width: 30px;
+    min-height: 30px;
+  }
+}
