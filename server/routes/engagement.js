@@ -13,7 +13,11 @@ const PIN = /^[1-9]\d{5}$/;
 router.get('/delivery-check/:pin', limit(60), async (req, res) => {
   const { pin } = req.params;
   if (!PIN.test(pin)) return res.status(400).json({ success: false, message: 'Enter a valid 6-digit pincode.' });
-  const unknown = { success: true, status: 'unverified', message: 'We will confirm delivery to this pincode at checkout.' };
+  const unknown = {
+    success: true,
+    status: 'unverified',
+    message: 'We will confirm delivery to this pincode at checkout.',
+  };
   const pickup = process.env.SHIPROCKET_PICKUP_PINCODE;
   try {
     const auth = pickup ? await authenticate() : null;
@@ -24,9 +28,14 @@ router.get('/delivery-check/:pin', limit(60), async (req, res) => {
       timeout: 6000,
     });
     const couriers = data?.data?.available_courier_companies || [];
-    if (!couriers.length) return res.json({ success: true, status: 'no', message: 'We cannot deliver to this pincode yet.' });
+    if (!couriers.length)
+      return res.json({ success: true, status: 'no', message: 'We cannot deliver to this pincode yet.' });
     const days = Math.min(...couriers.map((c) => Number(c.estimated_delivery_days) || 99));
-    res.json({ success: true, status: 'yes', message: days < 99 ? `Delivery in about ${days} days.` : 'We deliver here.' });
+    res.json({
+      success: true,
+      status: 'yes',
+      message: days < 99 ? `Delivery in about ${days} days.` : 'We deliver here.',
+    });
   } catch {
     res.json(unknown);
   }
@@ -39,11 +48,23 @@ router.post('/appointments', limit(5), async (req, res) => {
   const pincode = String(b.pincode || '').trim();
   const date = new Date(String(b.date || ''));
   const inRange = date > Date.now() && date < Date.now() + 60 * 864e5;
-  if (!name || name.length > 80 || !/^[6-9]\d{9}$/.test(phone) || !PIN.test(pincode) || !inRange || !['eye-test', 'store-visit'].includes(b.type))
-    return res.status(400).json({ success: false, message: 'Check your name, mobile number, pincode and date (within 60 days).' });
+  if (
+    !name ||
+    name.length > 80 ||
+    !/^[6-9]\d{9}$/.test(phone) ||
+    !PIN.test(pincode) ||
+    !inRange ||
+    !['eye-test', 'store-visit'].includes(b.type)
+  )
+    return res
+      .status(400)
+      .json({ success: false, message: 'Check your name, mobile number, pincode and date (within 60 days).' });
   try {
     await Appointment.create({ name, phone, pincode, date, type: b.type });
-    await notifyAdmins({ title: 'New appointment request', message: `${b.type} on ${b.date}, pincode ${pincode}` }).catch(() => {});
+    await notifyAdmins({
+      title: 'New appointment request',
+      message: `${b.type} on ${b.date}, pincode ${pincode}`,
+    }).catch(() => {});
     res.status(201).json({ success: true, message: 'Request received. We will call you to confirm.' });
   } catch {
     res.status(500).json({ success: false, message: 'Could not save your request. Please try again.' });

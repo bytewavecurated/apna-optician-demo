@@ -153,6 +153,8 @@ const PUBLIC_ALLOW = new Set([
      resend happens before a session exists, only re-sends to the address already
      on record, is rate-limited per person, and answers one message for both
      "unknown id" and "too soon". */
+  /* Public booking form: validated, 5 per hour per IP. */
+  '/api/engagement/appointments',
   '/api/auth/resend-login-otp',
   '/api/delivery-partner/resend-login-otp',
   '/api/executive/resend-login-otp',
