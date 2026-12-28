@@ -220,3 +220,41 @@ export const rejectPayout = async (payoutId, reason, by = 'admin') => {
   }
   return { ok: true, payout };
 };
+
+export const workingDaysAfter = (date, days) => {
+  const d = new Date(date);
+  for (let left = days; left > 0;) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() !== 0 && d.getDay() !== 6) left -= 1;
+  }
+  return d;
+};
+
+/* A request nobody acted on in 7 working days is cancelled so the seller can
+   ask again. */
+export const expireStalePayoutRequests = async (now = new Date()) => {
+  const open = await SellerPayout.find({ status: 'requested' }).select('requestedAt seller netAmount');
+  let cancelled = 0;
+  for (const row of open) {
+    if (!row.requestedAt || workingDaysAfter(row.requestedAt, 7) > now) continue;
+    const note = 'Not reviewed within 7 working days. You can request it again.';
+    const done = await SellerPayout.findOneAndUpdate(
+      { _id: row._id, status: 'requested' },
+      {
+        status: 'rejected',
+        rejectedAt: now,
+        rejectionReason: note,
+        $push: { statusHistory: { status: 'rejected', at: now, by: 'system', note } },
+      }
+    );
+    if (!done) continue;
+    cancelled += 1;
+    const seller = await Seller.findById(row.seller).lean();
+    const text = `Your payout request of Rs ${row.netAmount} was cancelled. ${note}`;
+    if (seller?.email) await sendEmail(seller.email, 'Payout request cancelled', `<p>${text}</p>`).catch(() => {});
+    if (seller?.phone) {
+      await import('./sms.js').then((m) => m.sendSms(seller.phone, `Apna Optician: ${text}`)).catch(() => {});
+    }
+  }
+  return cancelled;
+};

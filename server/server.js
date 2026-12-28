@@ -1,3 +1,4 @@
+import { expireStalePayoutRequests } from './services/payoutRequests.js';
 import './config/loadEnv.js'; // must precede every env-reading import (see that file)
 import { verifyToken, verifyAdmin } from './middleware/auth.js';
 import { authenticateSocketToken, mayJoinOrderRoom } from './middleware/socketAuth.js';
@@ -977,6 +978,13 @@ const startServer = async () => {
         60 * 60 * 1000
       );
       priceSweep.unref();
+
+      setInterval(
+        () => {
+          expireStalePayoutRequests().catch((e) => console.error('Payout expiry sweep failed:', e.message));
+        },
+        60 * 60 * 1000
+      ).unref();
 
       const sweepTimer = setInterval(async () => {
         try {

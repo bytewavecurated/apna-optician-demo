@@ -393,6 +393,7 @@ export const getPartnerDashboard = async (partnerId) => {
     ]);
 
     const mapRow = (o) => ({
+      paymentMethod: o.paymentMethod,
       orderId: String(o._id),
       orderNumber: o.orderNumber || String(o._id).slice(-8),
       orderStatus: o.orderStatus,
