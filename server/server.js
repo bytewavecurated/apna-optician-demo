@@ -1,3 +1,5 @@
+import { syncCourierCash } from './services/courierCash.js';
+import moneyRoutes from './routes/money.js';
 import { expireStalePayoutRequests } from './services/payoutRequests.js';
 import './config/loadEnv.js'; // must precede every env-reading import (see that file)
 import { verifyToken, verifyAdmin } from './middleware/auth.js';
@@ -354,6 +356,7 @@ app.use(apiLimiter);
 app.use(authAudit);
 
 app.use('/api/engagement', engagementRoutes);
+app.use('/api/money', moneyRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/admin/auth', adminAuthRoutes);
 app.use('/api/seller', sellerRoutes);
@@ -985,6 +988,15 @@ const startServer = async () => {
         },
         60 * 60 * 1000
       ).unref();
+
+      if (process.env.SHIPROCKET_EMAIL) {
+        setInterval(
+          () => {
+            syncCourierCash().catch((e) => console.error('Courier cash check failed:', e.message));
+          },
+          6 * 60 * 60 * 1000
+        ).unref();
+      }
 
       const sweepTimer = setInterval(async () => {
         try {

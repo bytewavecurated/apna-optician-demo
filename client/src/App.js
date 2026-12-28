@@ -3,6 +3,7 @@ import BookAppointment from './pages/BookAppointment';
 import FrameSizeGuide from './pages/FrameSizeGuide';
 import MyTasks from './pages/MyTasks';
 import Operations from './pages/admin/Operations';
+import Money from './pages/admin/Money';
 import ScrollToTop from './components/ScrollToTop';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth, CUSTOMER_ROLE, STORAGE_ROLE_USER } from './contexts/AuthContext';
@@ -419,6 +420,7 @@ function App() {
             <Route path="revenue" element={<Revenue />} />
             <Route path="staff" element={<StaffManagement />} />
             <Route path="operations" element={<Operations />} />
+            <Route path="money" element={<Money />} />
             <Route path="coupons" element={<Coupons />} />
             <Route path="blogs" element={<BlogManagement />} />
             <Route path="delivery" element={<DeliveryManagement />} />

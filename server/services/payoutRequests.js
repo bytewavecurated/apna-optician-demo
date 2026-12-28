@@ -10,6 +10,7 @@
  * the same module the admin page and the tests read. A payout that skips a step
  * is refused here rather than discovered later in a reconciliation.
  */
+import { awaitingCourierCash } from './courierCash.js';
 import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 import Seller from '../models/Seller.js';
@@ -42,7 +43,7 @@ export const sellerEarnings = async (sellerId) => {
   let platformCommission = 0;
   let fulfilmentCost = 0;
 
-  for (const order of orders) {
+  for (const order of orders.filter((o) => !awaitingCourierCash(o))) {
     const merchandise =
       Number(order.subtotal) ||
       (order.items || []).reduce((sum, i) => sum + Number(i.price || 0) * Number(i.quantity || 0), 0);
@@ -82,7 +83,19 @@ export const sellerEarnings = async (sellerId) => {
 
   const paidOut = round2(paid[0]?.total || 0);
   const pendingPayout = round2(inFlight[0]?.total || 0);
-  const available = round2(Math.max(0, net - pendingPayout));
+  /* A completed request does not flag its orders, so it must be taken off here
+     or the same sales could be asked for again. */
+  const done = await SellerPayout.aggregate([
+    {
+      $match: {
+        seller: new mongoose.Types.ObjectId(String(sellerId)),
+        status: 'completed',
+        requestedAt: { $ne: null },
+      },
+    },
+    { $group: { _id: null, total: { $sum: '$netAmount' } } },
+  ]);
+  const available = round2(Math.max(0, net - pendingPayout - (done[0]?.total || 0)));
 
   return {
     orders: orders.length,
