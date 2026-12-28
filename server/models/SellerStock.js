@@ -56,7 +56,9 @@ const sellerStockSchema = new mongoose.Schema(
      * who opted in.
      */
     sellsWithPower: { type: Boolean, default: false },
-    powerLensTypes: [{ type: String, enum: ['single-vision', 'bifocal', 'progressive', 'reading'] }],
+    powerLensTypes: [{ type: String, enum: ['single-vision', 'bifocal', 'progressive', 'reading', 'computer'] }],
+    // This seller's own price for each lens design, added on top of the frame.
+    lensPrices: { type: Map, of: Number, default: undefined },
     /*
      * Price edits are emailed and only take effect once the seller accepts them,
      * so the proposed figure is held here rather than applied to `sellingPrice`.

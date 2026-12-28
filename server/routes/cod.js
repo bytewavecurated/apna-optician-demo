@@ -1,3 +1,4 @@
+import { isQrConfigured, isCod, createQr, confirmQrPayment } from '../services/codQr.js';
 import express from 'express';
 import { verifyToken, verifyDeliveryPartner, verifyAdmin } from '../middleware/auth.js';
 import Order from '../models/Order.js';
@@ -18,16 +19,20 @@ const router = express.Router();
  */
 router.post('/:orderId/remit', verifyDeliveryPartner, async (req, res) => {
   try {
-    const order = await Order.findOne({ _id: req.params.orderId, deliveryPartner: req.partner._id });
+    const order = await Order.findOne({ _id: req.params.orderId, assignedDeliveryPartner: req.partner._id });
     if (!order) return res.status(404).json({ success: false, message: 'Order not found for this partner.' });
 
     if (String(order.paymentMethod || '').toLowerCase() !== 'cod') {
       return res.status(400).json({ success: false, message: 'This order is not cash on delivery.' });
     }
 
+    if (isQrConfigured()) {
+      return res.status(400).json({ success: false, message: 'Collect this payment with the QR code.' });
+    }
+
     const settlement = partnerRemittance({
-      cashCollected: req.body?.cashCollected ?? order.totalAmount,
-      partnerEarning: req.body?.partnerEarning ?? order.deliveryEarning ?? 0,
+      cashCollected: order.totalAmount,
+      partnerEarning: order.deliveryEarning ?? 0,
     });
 
     order.cashCollected = settlement.cashCollected;
@@ -51,7 +56,7 @@ router.post('/:orderId/remit', verifyDeliveryPartner, async (req, res) => {
  */
 router.post('/:orderId/complete', verifyDeliveryPartner, async (req, res) => {
   try {
-    const order = await Order.findOne({ _id: req.params.orderId, deliveryPartner: req.partner._id }).select(
+    const order = await Order.findOne({ _id: req.params.orderId, assignedDeliveryPartner: req.partner._id }).select(
       '+deliveryCode'
     );
     if (!order) return res.status(404).json({ success: false, message: 'Order not found for this partner.' });
@@ -126,5 +131,35 @@ export const issueDeliveryCode = async (order) => {
   await order.save();
   return order.deliveryCode;
 };
+
+const ownRun = (req) => Order.findOne({ _id: req.params.orderId, assignedDeliveryPartner: req.partner._id });
+
+router.post('/:orderId/qr', verifyDeliveryPartner, async (req, res) => {
+  try {
+    const order = await ownRun(req);
+    if (!order || !isCod(order) || ['delivered', 'cancelled'].includes(order.orderStatus)) {
+      return res.status(400).json({ success: false, message: 'This order has no payment to collect.' });
+    }
+    if (!isQrConfigured()) {
+      return res.status(503).json({ success: false, message: 'QR payment is not set up yet. Contact the desk.' });
+    }
+    if (await confirmQrPayment(order)) return res.json({ success: true, paid: true });
+    res.json({ success: true, paid: false, ...(await createQr(order)) });
+  } catch (error) {
+    console.error('COD QR error:', error.message);
+    res.status(502).json({ success: false, message: 'Could not create the QR code. Try again.' });
+  }
+});
+
+router.get('/:orderId/qr', verifyDeliveryPartner, async (req, res) => {
+  try {
+    const order = await ownRun(req);
+    if (!order) return res.status(404).json({ success: false, message: 'Order not found.' });
+    res.json({ success: true, paid: await confirmQrPayment(order) });
+  } catch (error) {
+    console.error('COD QR check error:', error.message);
+    res.status(502).json({ success: false, message: 'Could not check the payment.' });
+  }
+});
 
 export default router;

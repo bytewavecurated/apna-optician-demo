@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import CodQr from '../../components/CodQr';
 import PortalFrame from '../../components/PortalFrame';
 import { PARTNER_NAV as NAV } from '../../utils/portalNav';
 import { useNavigate } from 'react-router-dom';
@@ -797,6 +798,7 @@ const DeliveryPartnerDashboard = () => {
                         {/* Two actions on the same run: hand it over, or say why
                           you could not. */}
                         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                          {delivery.paymentMethod === 'cod' && <CodQr orderId={delivery.orderId} />}
                           <button
                             onClick={() => handleCompleteDelivery(delivery.orderId)}
                             className="btn btn-primary"

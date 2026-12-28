@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import LensPrices from '../../components/LensPrices';
 import PortalFrame from '../../components/PortalFrame';
 import { SELLER_NAV as NAV } from '../../utils/portalNav';
 import SupplyDeclaration from '../../components/SupplyDeclaration';
@@ -97,6 +98,11 @@ const Stat = ({ label, value, hint }) => (
 
 /** One listing row: price, discount, stock, and the two toggles that matter. */
 const ListingRow = ({ row, onToggle, onList, onSave, busy }) => {
+  const saveLensPrices = (lensPrices) =>
+    sellerApi
+      .updateStock(row._id, { lensPrices })
+      .then(() => toast.success('Lens prices saved'))
+      .catch((e) => toast.error(e.response?.data?.message || 'Could not save lens prices'));
   /*
    * "Edit" used to call a handler whose whole body was a toast telling the
    * seller to go and edit somewhere else - while the endpoint behind this very
@@ -200,6 +206,7 @@ const ListingRow = ({ row, onToggle, onList, onSave, busy }) => {
         >
           {row.sellsWithPower ? <FiCheck size={13} /> : <FiX size={13} />} With power
         </button>
+        {row.sellsWithPower && <LensPrices row={row} onSave={saveLensPrices} />}
         {!p.poweredOptionsAvailable && (
           <div style={{ fontSize: 11.5, color: 'var(--text-light)', marginTop: 3 }}>
             maker did not offer this frame glazed

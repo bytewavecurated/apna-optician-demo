@@ -1,3 +1,4 @@
+import { sellerCanSupply } from './lensOffers.js';
 import OrderRouting from '../models/OrderRouting.js';
 import Order from '../models/Order.js';
 import Seller from '../models/Seller.js';
@@ -336,6 +337,11 @@ export const adminAssignOrder = async (routingId, sellerId, adminNotes) => {
 
     if (!routing) {
       throw new Error('Routing not found');
+    }
+
+    const order = await Order.findById(routing.order).lean();
+    if (!(await sellerCanSupply(order, sellerId))) {
+      throw new Error('This seller does not offer the lens type on this order. Choose another seller.');
     }
 
     routing.status = 'admin_assigned';
