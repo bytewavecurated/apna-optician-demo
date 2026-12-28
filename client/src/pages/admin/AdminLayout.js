@@ -53,6 +53,7 @@ const AdminLayout = () => {
     { label: 'Chatbot', path: '/admin/chatbot', icon: <FiMessageCircle /> },
     { label: 'Staff', path: '/admin/staff', icon: <FiSettings /> },
     { label: 'Operations', path: '/admin/operations', icon: <FiSettings /> },
+    { label: 'Money', path: '/admin/money', icon: <FiSettings /> },
     { label: 'Delivery', path: '/admin/delivery', icon: <FiTruck /> },
     { label: 'Delivery Partners', path: '/admin/delivery-partners', icon: <FiTruck /> },
     { label: 'Supply Claims', path: '/admin/supply-claims', icon: <FiFileText /> },
