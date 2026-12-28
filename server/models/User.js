@@ -51,6 +51,7 @@ const userSchema = new mongoose.Schema(
       match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email'],
     },
     whatsappOptIn: { type: Boolean, default: false },
+    reorderReminders: { type: Boolean, default: false },
     phone: {
       type: String,
       unique: true,

@@ -143,7 +143,8 @@ router.get('/tracking/:orderId', verifyToken, async (req, res) => {
   try {
     const order = await Order.findById(req.params.orderId);
 
-    if (!order) {
+    /* Someone else's order answers exactly like a missing one. */
+    if (!order || (req.user.role !== 'admin' && String(order.user) !== String(req.user._id))) {
       return res.status(404).json({ success: false, message: 'Order not found.' });
     }
 

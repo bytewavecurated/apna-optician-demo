@@ -251,6 +251,8 @@ async function main() {
     row.bank !== undefined,
     JSON.stringify(row.bank || {}).slice(0, 110)
   );
+  // Money moves only after the desk approves the request.
+  await call(`/money/partner-payouts/${row.partner.id}/${row.withdrawalId}/approve`, { t: admin, b: {} });
   check(
     'totalValue matches what the rows add up to',
     Math.round((queue.json.withdrawals || []).reduce((n, w) => n + Number(w.amount || 0), 0) * 100) / 100 ===

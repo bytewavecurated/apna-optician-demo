@@ -90,6 +90,7 @@ const deliveryPartnerSchema = new mongoose.Schema(
         platformFee: { type: Number, required: true },
         netPaid: { type: Number, required: true },
         payoutId: { type: String, default: '' },
+        approvedAt: { type: Date, default: null },
         /*
          * 'processed' means money actually left the platform, and it is only ever
          * written when a gateway accepted the payout or an admin marked it settled.

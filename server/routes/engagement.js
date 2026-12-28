@@ -213,4 +213,17 @@ router.get(
   })
 );
 
+router.get('/reorder-consent', verifyToken, (req, res) =>
+  res.json({ success: true, optIn: Boolean(req.user.reorderReminders) })
+);
+
+router.put(
+  '/reorder-consent',
+  verifyToken,
+  safe(async (req, res) => {
+    await User.updateOne({ _id: req.user._id }, { reorderReminders: req.body.optIn === true });
+    res.json({ success: true });
+  })
+);
+
 export default router;

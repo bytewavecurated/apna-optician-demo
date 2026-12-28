@@ -274,6 +274,11 @@ async function main() {
         (pend.json?.withdrawals || []).slice(-1)[0];
       check('admin can see the settlement queue', pend.status === 200 && !!row, pend.text);
 
+      // Money moves only after the desk approves the request.
+      await call(`/money/partner-payouts/${ledger.partner?._id || row.partner.id}/${row.withdrawalId}/approve`, {
+        token: adminToken,
+        body: {},
+      });
       const noRef = await call(`/delivery-partner/payouts/${row.withdrawalId}/settle`, {
         token: adminToken,
         body: { partnerId: ledger.partner?._id || row.partner.id },

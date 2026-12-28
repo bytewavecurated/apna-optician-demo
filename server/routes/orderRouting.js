@@ -290,7 +290,7 @@ router.post('/sweep', verifyToken, verifyAdmin, async (req, res) => {
   }
 });
 
-router.get('/:id', verifyToken, async (req, res) => {
+router.get('/:id', verifyToken, verifyAdmin, async (req, res) => {
   try {
     const { id } = req.params;
 
