@@ -1,7 +1,13 @@
 /* WhatsApp order updates through Twilio. English only. */
 import User from '../models/User.js';
 import { WhatsAppSettings, WhatsAppLog } from '../models/WhatsApp.js';
-import { normalisePhone } from './sms.js';
+
+/* Ten digits get the Indian country code; anything unclear is refused. */
+const normalisePhone = (raw) => {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 10) return `+91${digits}`;
+  return digits.length > 10 ? `+${digits}` : null;
+};
 
 const env = (k) => String(process.env[k] || '').trim();
 export const isWhatsAppConfigured = () =>
