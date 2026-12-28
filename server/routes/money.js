@@ -1,4 +1,5 @@
 /* One searchable view of where every rupee is. Admin only. */
+import { decidePartnerWithdrawal } from '../services/deliveryPartnerPayment.js';
 import express from 'express';
 import Order from '../models/Order.js';
 import Seller from '../models/Seller.js';
@@ -86,11 +87,11 @@ const VIEWS = {
       p.withdrawals.map((w) => ({
         id: String(w._id),
         partnerId: String(p._id),
-        date: w.requestedAt || w.createdAt || w.date,
+        date: w.at,
         partner: p.name,
         phone: p.phone,
         amount: money(w.amount),
-        status: w.status,
+        status: w.status === 'awaiting_settlement' && w.approvedAt ? 'approved' : w.status,
       }))
     ),
 };
@@ -155,6 +156,21 @@ router.post('/seller-payouts/:id/paid', verifyToken, verifyAdmin, async (req, re
   res
     .status(done ? 200 : 400)
     .json({ success: Boolean(done), message: done ? 'Marked as paid.' : 'Approve it first.' });
+});
+
+router.post('/partner-payouts/:partnerId/:id/:decision', verifyToken, verifyAdmin, async (req, res) => {
+  const { partnerId, id, decision } = req.params;
+  const note = String(req.body?.reason || '')
+    .trim()
+    .slice(0, 200);
+  if (!['approve', 'cancel'].includes(decision) || (decision === 'cancel' && !note)) {
+    return res.status(400).json({ success: false, message: 'Give a reason to cancel.' });
+  }
+  const approve = decision === 'approve';
+  const ok = await decidePartnerWithdrawal({ partnerId, withdrawalId: id, approve, note, actor: req.user.email }).catch(
+    () => false
+  );
+  res.status(ok ? 200 : 400).json({ success: ok, message: ok ? 'Done.' : 'This request is no longer waiting.' });
 });
 
 export default router;

@@ -101,7 +101,22 @@ export default function Money() {
           </button>
         </>
       );
+    const partnerUrl = `/money/partner-payouts/${row.partnerId}/${row.id}`;
     if (view === 'partner-payouts' && row.status === 'awaiting_settlement')
+      return (
+        <>
+          <button className="btn" onClick={() => act(() => api.post(`${partnerUrl}/approve`))}>
+            Approve
+          </button>{' '}
+          <button
+            className="btn"
+            onClick={() => withText('Reason for cancelling', (reason) => api.post(`${partnerUrl}/cancel`, { reason }))}
+          >
+            Cancel
+          </button>
+        </>
+      );
+    if (view === 'partner-payouts' && row.status === 'approved')
       return (
         <button
           className="btn"

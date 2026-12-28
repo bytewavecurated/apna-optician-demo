@@ -1,6 +1,8 @@
 import { syncCourierCash } from './services/courierCash.js';
 import moneyRoutes from './routes/money.js';
-import { expireStalePayoutRequests } from './services/payoutRequests.js';
+import { expireStalePayoutRequests, workingDaysAfter } from './services/payoutRequests.js';
+import { expireStalePartnerWithdrawals } from './services/deliveryPartnerPayment.js';
+import { sendReorderReminders } from './services/reorderReminders.js';
 import './config/loadEnv.js'; // must precede every env-reading import (see that file)
 import { verifyToken, verifyAdmin } from './middleware/auth.js';
 import { authenticateSocketToken, mayJoinOrderRoom } from './middleware/socketAuth.js';
@@ -985,6 +987,10 @@ const startServer = async () => {
       setInterval(
         () => {
           expireStalePayoutRequests().catch((e) => console.error('Payout expiry sweep failed:', e.message));
+          expireStalePartnerWithdrawals((at) => at && workingDaysAfter(at, 7) < new Date()).catch((e) =>
+            console.error('Partner payout expiry failed:', e.message)
+          );
+          sendReorderReminders().catch((e) => console.error('Reorder reminders failed:', e.message));
         },
         60 * 60 * 1000
       ).unref();

@@ -35,6 +35,12 @@ export const calculatePlatformFee = (amount) => {
  * the same balance while each of them sat un-settled. So pending rows are
  * reserved here, and the reserve disappears the moment a row fails.
  */
+/* RazorpayX has its own key pair; the older RAZORPAY2_* names still work. */
+export const payoutCredentials = () => ({
+  keyId: process.env.RAZORPAYX_KEY_ID || process.env.RAZORPAY2_KEY_ID,
+  keySecret: process.env.RAZORPAYX_KEY_SECRET || process.env.RAZORPAY2_KEY_SECRET,
+});
+
 export const PARTNER_PENDING_STATES = ['awaiting_settlement'];
 
 export const availableBalance = (partner) => {
@@ -74,40 +80,11 @@ export const createDeliveryPayout = async (partner, amount, deliveryId) => {
     const platformFee = calculatePlatformFee(amount);
     const netAmount = Math.round((amount - platformFee) * 100) / 100;
 
-    /*
-     * RazorpayX pays out only if its own credentials are configured. The id
-     * below is whatever the gateway returns, and nothing else: this used to
-     * fall back to `payout_<timestamp>`, a number that looked exactly like a
-     * receipt, was stored as `processed`, and moved the balance to withdrawn -
-     * so a partner's history recorded transfers that had never been attempted.
-     */
-    let payoutId = null;
-    let payFailed = null;
-    /*
-     * One credential name wins: RAZORPAYX_* is the product's own spelling (and
-     * what .env.example documents); RAZORPAY2_* stays as the legacy fallback so
-     * an operator's older file keeps working. The old split — payouts reading
-     * RAZORPAY2 while razorpay.js's payout docs name RAZORPAYX — meant a box
-     * could configure one and silently move money with neither.
-     */
-    const payoutKey = process.env.RAZORPAYX_KEY_ID || process.env.RAZORPAY2_KEY_ID;
-    const payoutSecret = process.env.RAZORPAYX_KEY_SECRET || process.env.RAZORPAY2_KEY_SECRET;
-    if (payoutKey && payoutSecret) {
-      const rz2 = new Razorpay({
-        key_id: payoutKey,
-        key_secret: payoutSecret,
-      });
-      const payout = await rz2.payouts.create({
-        account_number: partner.bankDetails?.accountNumber,
-        ifsc: partner.bankDetails?.ifscCode,
-        amount: Math.round(netAmount * 100),
-        currency: 'INR',
-        mode: 'IMPS',
-        purpose: 'payout',
-        notes: { partner: String(partnerId), delivery_id: deliveryId || '', platform_fee: String(platformFee) },
-      });
-      payoutId = payout.id;
+    /* Nothing is sent automatically: every request waits for the desk. */
+    if ((partner.withdrawals || []).some((w) => PARTNER_PENDING_STATES.includes(w.status))) {
+      return { success: false, error: 'You already have a withdrawal request open.' };
     }
+    const payoutId = null;
 
     const settled = !!payoutId;
     partner.lastWithdrawalAt = new Date();
@@ -125,7 +102,7 @@ export const createDeliveryPayout = async (partner, amount, deliveryId) => {
       settledAt: settled ? new Date() : null,
       settlementNote: settled
         ? 'Paid out by RazorpayX.'
-        : 'No RazorpayX credentials configured (or the transfer was rejected). Held as reserved until an admin settles it against a real bank transfer.',
+        : 'Waiting for approval. The amount is reserved until it is paid or cancelled.',
     });
     await partner.save();
 
@@ -290,6 +267,10 @@ export const settlePartnerWithdrawal = async ({ partnerId, withdrawalId, referen
     };
   }
 
+  if (row.status !== 'awaiting_settlement' || !row.approvedAt) {
+    return { success: false, error: 'Approve this request before recording the payment.' };
+  }
+
   const cleanReference = String(reference || '').trim();
   if (!cleanReference) {
     return {
@@ -374,4 +355,58 @@ export const pendingPartnerWithdrawals = async () => {
     totalValue: Math.round(rows.reduce((sum, r) => sum + Number(r.amount || 0), 0) * 100) / 100,
     withdrawals: rows,
   };
+};
+
+/* Approve or cancel a waiting request. Cancelling releases the reserved money. */
+export const decidePartnerWithdrawal = async ({ partnerId, withdrawalId, approve, note, actor }) => {
+  const { default: DeliveryPartner } = await import('../models/DeliveryPartner.js');
+  const change = approve
+    ? { 'withdrawals.$.approvedAt': new Date(), 'withdrawals.$.settlementNote': `Approved by ${actor}` }
+    : { 'withdrawals.$.status': 'failed', 'withdrawals.$.settlementNote': `Cancelled: ${note} (by ${actor})` };
+  const done = await DeliveryPartner.updateOne(
+    {
+      _id: partnerId,
+      withdrawals: { $elemMatch: { _id: withdrawalId, status: 'awaiting_settlement', approvedAt: null } },
+    },
+    { $set: change }
+  );
+  if (!done.modifiedCount) return false;
+  const { notifyPartner } = await import('./notifications.js');
+  await notifyPartner({
+    partnerId,
+    title: approve ? 'Withdrawal approved' : 'Withdrawal cancelled',
+    message: approve
+      ? 'Your withdrawal was approved and will be paid shortly.'
+      : `Your withdrawal was cancelled: ${note}`,
+    type: 'payment',
+    data: { withdrawalId: String(withdrawalId) },
+  }).catch(() => {});
+  const partner = await DeliveryPartner.findById(partnerId).select('email phone').lean();
+  const text = `Apna Optician: your withdrawal request was ${approve ? 'approved' : `cancelled. ${note}`}`;
+  if (partner?.email) {
+    const { sendEmail } = await import('./email.js');
+    await sendEmail(partner.email, 'Withdrawal update', `<p>${text}</p>`).catch(() => {});
+  }
+  if (partner?.phone) await import('./sms.js').then((m) => m.sendSms(partner.phone, text)).catch(() => {});
+  return true;
+};
+
+export const expireStalePartnerWithdrawals = async (isStale) => {
+  const { default: DeliveryPartner } = await import('../models/DeliveryPartner.js');
+  const partners = await DeliveryPartner.find({ 'withdrawals.status': 'awaiting_settlement' }).select('withdrawals');
+  let cancelled = 0;
+  for (const partner of partners) {
+    for (const w of partner.withdrawals) {
+      if (w.status !== 'awaiting_settlement' || w.approvedAt || !isStale(w.at)) continue;
+      const ok = await decidePartnerWithdrawal({
+        partnerId: partner._id,
+        withdrawalId: w._id,
+        approve: false,
+        note: 'Not reviewed within 7 working days. You can request it again.',
+        actor: 'system',
+      });
+      if (ok) cancelled += 1;
+    }
+  }
+  return cancelled;
 };

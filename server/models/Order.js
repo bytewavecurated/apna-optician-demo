@@ -216,6 +216,7 @@ const orderSchema = new mongoose.Schema(
     cashRemittanceRef: { type: String, default: '' },
     codQrIds: { type: [String], default: [] },
     codQrImage: { type: String, default: '' },
+    reorderRemindedAt: { type: Date, default: null },
     codQrExpiresAt: { type: Date },
     sellerPayoutAmount: { type: Number, default: 0 },
     netAmountToSeller: { type: Number, default: 0 },
