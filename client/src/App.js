@@ -1,6 +1,8 @@
 import React, { Suspense, lazy } from 'react';
 import BookAppointment from './pages/BookAppointment';
 import FrameSizeGuide from './pages/FrameSizeGuide';
+import MyTasks from './pages/MyTasks';
+import Operations from './pages/admin/Operations';
 import ScrollToTop from './components/ScrollToTop';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth, CUSTOMER_ROLE, STORAGE_ROLE_USER } from './contexts/AuthContext';
@@ -416,6 +418,7 @@ function App() {
             <Route path="invoices" element={<ManageInvoices />} />
             <Route path="revenue" element={<Revenue />} />
             <Route path="staff" element={<StaffManagement />} />
+            <Route path="operations" element={<Operations />} />
             <Route path="coupons" element={<Coupons />} />
             <Route path="blogs" element={<BlogManagement />} />
             <Route path="delivery" element={<DeliveryManagement />} />
@@ -574,6 +577,7 @@ function App() {
               the products the admin attached to it. */}
           <Route path="/offer/:slug" element={<OfferDetail />} />
           <Route path="/brands/:brand" element={<BrandPage />} />
+          <Route path="/my-tasks" element={<MyTasks />} />
           <Route path="/frame-size-guide" element={<FrameSizeGuide />} />
           <Route path="/book-appointment" element={<BookAppointment />} />
           <Route path="/about" element={<AboutUs />} />

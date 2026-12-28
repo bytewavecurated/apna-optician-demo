@@ -22,11 +22,13 @@ const StaffLayout = () => {
       case 'blog_manager':
         return [
           { label: 'Dashboard', path: '/staff', icon: <FiHome /> },
+          { label: 'My tasks', path: '/my-tasks', icon: <FiFileText /> },
           { label: 'Manage Blogs', path: '/staff/blogs/manage', icon: <FiFileText /> },
         ];
       case 'user_manager':
         return [
           { label: 'Dashboard', path: '/staff', icon: <FiHome /> },
+          { label: 'My tasks', path: '/my-tasks', icon: <FiFileText /> },
           { label: 'Returns and Tickets', path: '/staff/support/tickets', icon: <FiHeadphones /> },
         ];
       // A doc verifier checks prescription uploads; sending them to the product
@@ -34,11 +36,13 @@ const StaffLayout = () => {
       case 'doc_verifier':
         return [
           { label: 'Dashboard', path: '/staff', icon: <FiHome /> },
+          { label: 'My tasks', path: '/my-tasks', icon: <FiFileText /> },
           { label: 'Prescription checks', path: '/staff/prescriptions', icon: <FiFileText /> },
         ];
       case 'seller_manager':
         return [
           { label: 'Dashboard', path: '/staff', icon: <FiHome /> },
+          { label: 'My tasks', path: '/my-tasks', icon: <FiFileText /> },
           { label: 'Manage Products', path: '/staff/products/manage', icon: <FiPackage /> },
         ];
       case 'finance_manager':
@@ -46,6 +50,7 @@ const StaffLayout = () => {
       case 'pickup_manager':
         return [
           { label: 'Dashboard', path: '/staff', icon: <FiHome /> },
+          { label: 'My tasks', path: '/my-tasks', icon: <FiFileText /> },
           { label: 'Manage Orders', path: '/staff/orders/manage', icon: <FiShoppingBag /> },
         ];
       default:

@@ -2,9 +2,15 @@ import express from 'express';
 import axios from 'axios';
 import rateLimit from 'express-rate-limit';
 import Appointment from '../models/Appointment.js';
+import Task from '../models/Task.js';
+import User from '../models/User.js';
+import StaffRole from '../models/StaffRole.js';
+import Executive from '../models/Executive.js';
+import { WhatsAppSettings, WhatsAppLog } from '../models/WhatsApp.js';
+import { sendWhatsApp, isWhatsAppConfigured } from '../services/whatsapp.js';
 import { authenticate } from '../services/shiprocket.js';
 import { notifyAdmins } from '../services/notifications.js';
-import { verifyToken, verifyAdmin } from '../middleware/auth.js';
+import { verifyToken, verifyAdmin, verifyAnyPrincipal } from '../middleware/auth.js';
 
 const router = express.Router();
 const limit = (max) => rateLimit({ windowMs: 60 * 60 * 1000, limit: max, standardHeaders: true, legacyHeaders: false });
@@ -75,5 +81,128 @@ router.get('/admin/appointments', verifyToken, verifyAdmin, async (req, res) => 
   const appointments = await Appointment.find().sort({ date: 1 }).limit(200).lean();
   res.json({ success: true, appointments });
 });
+
+const text = (v) => String(v ?? '').trim();
+const safe = (handler) => (req, res) =>
+  handler(req, res).catch(() => res.status(400).json({ success: false, message: 'That request could not be saved.' }));
+
+router.patch(
+  '/admin/appointments/:id',
+  verifyToken,
+  verifyAdmin,
+  safe(async (req, res) => {
+    await Appointment.findByIdAndUpdate(req.params.id, { status: text(req.body.status) }, { runValidators: true });
+    res.json({ success: true });
+  })
+);
+
+router.get(
+  '/admin/tasks',
+  verifyToken,
+  verifyAdmin,
+  safe(async (req, res) => {
+    const [tasks, staff, executives] = await Promise.all([
+      Task.find().sort({ createdAt: -1 }).limit(200).lean(),
+      StaffRole.find({ isActive: true }).select('name email').lean(),
+      Executive.find().select('name email').lean(),
+    ]);
+    res.json({ success: true, tasks, people: [...staff, ...executives].map(({ name, email }) => ({ name, email })) });
+  })
+);
+
+router.post(
+  '/admin/tasks',
+  verifyToken,
+  verifyAdmin,
+  safe(async (req, res) => {
+    const { title, details, assignee, due } = req.body;
+    await Task.create({ title: text(title), details: text(details), assignee: text(assignee), due: due || undefined });
+    res.status(201).json({ success: true });
+  })
+);
+
+const emailOf = async (principal) =>
+  (await User.findById(principal.id).select('email'))?.email ||
+  (await Executive.findById(principal.id).select('email'))?.email;
+
+router.get(
+  '/my-tasks',
+  verifyAnyPrincipal,
+  safe(async (req, res) => {
+    const assignee = await emailOf(req.principal);
+    const tasks = assignee ? await Task.find({ assignee: assignee.toLowerCase() }).sort({ createdAt: -1 }).lean() : [];
+    res.json({ success: true, tasks });
+  })
+);
+
+router.patch(
+  '/my-tasks/:id',
+  verifyAnyPrincipal,
+  safe(async (req, res) => {
+    const assignee = (await emailOf(req.principal))?.toLowerCase();
+    const task =
+      assignee &&
+      (await Task.findOneAndUpdate(
+        { _id: req.params.id, assignee },
+        { status: text(req.body.status) },
+        { runValidators: true }
+      ));
+    res.status(task ? 200 : 404).json({ success: Boolean(task) });
+  })
+);
+
+router.get(
+  '/admin/whatsapp',
+  verifyToken,
+  verifyAdmin,
+  safe(async (req, res) => {
+    const settings = await WhatsAppSettings.findOneAndUpdate(
+      { key: 'main' },
+      {},
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    );
+    const log = await WhatsAppLog.find().sort({ createdAt: -1 }).limit(30).lean();
+    res.json({ success: true, configured: isWhatsAppConfigured(), settings, log });
+  })
+);
+
+router.put(
+  '/admin/whatsapp',
+  verifyToken,
+  verifyAdmin,
+  safe(async (req, res) => {
+    const { enabled, statuses, templates } = req.body;
+    await WhatsAppSettings.findOneAndUpdate(
+      { key: 'main' },
+      { enabled: enabled === true, statuses: [].concat(statuses || []).map(text), templates: templates || {} },
+      { upsert: true, runValidators: true }
+    );
+    res.json({ success: true });
+  })
+);
+
+router.post(
+  '/admin/whatsapp/test',
+  verifyToken,
+  verifyAdmin,
+  limit(10),
+  safe(async (req, res) => {
+    const result = await sendWhatsApp(text(req.body.phone), { body: 'Apna Optician test message.' });
+    res.json({ success: result.ok, message: result.ok ? 'Test message sent.' : result.error });
+  })
+);
+
+router.get('/whatsapp-consent', verifyToken, (req, res) =>
+  res.json({ success: true, optIn: Boolean(req.user.whatsappOptIn) })
+);
+
+router.put(
+  '/whatsapp-consent',
+  verifyToken,
+  safe(async (req, res) => {
+    await User.updateOne({ _id: req.user._id }, { whatsappOptIn: req.body.optIn === true });
+    res.json({ success: true });
+  })
+);
 
 export default router;

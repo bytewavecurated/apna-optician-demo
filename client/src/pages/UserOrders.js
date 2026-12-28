@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import WhatsAppConsent from '../components/WhatsAppConsent';
 import { Link } from 'react-router-dom';
 import { FiPackage, FiChevronRight } from 'react-icons/fi';
 import { orders } from '../services/api';
@@ -67,6 +68,7 @@ const UserOrders = () => {
         <div className="container page-wrapper">
           <BackButton />
           <h1 style={{ fontSize: '20px', fontWeight: 600, marginBottom: '16px' }}>My Orders</h1>
+          <WhatsAppConsent />
           <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
             {['all', ...FILTER_STATUSES].map((s) => (
               <button

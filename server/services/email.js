@@ -393,6 +393,9 @@ export const sendGuardianConsentNotice = async (user) => {
 };
 
 export const sendOrderConfirmation = async (email, order) => {
+  import('./whatsapp.js')
+    .then((w) => w.notifyOrderOnWhatsApp(order, 'confirmed'))
+    .catch((e) => console.error('WhatsApp update failed:', e.message));
   const mailOptions = {
     from: mailFrom(),
     to: email,
@@ -852,6 +855,9 @@ const ORDER_STATUS_COPY = {
 };
 
 export const sendOrderStatusNotification = async (email, order, status) => {
+  import('./whatsapp.js')
+    .then((w) => w.notifyOrderOnWhatsApp(order, status))
+    .catch((e) => console.error('WhatsApp update failed:', e.message));
   const [title, blurb] = ORDER_STATUS_COPY[status] || ['Order update', `Your order is now marked as ${status}.`];
   const subject = `${title} - ${order.orderNumber || order.orderId || ''}`.trim();
   const items = (order.items || []).map((i) => row(i.name || 'Item', `${i.quantity} x ${rupees(i.price)}`)).join('');
