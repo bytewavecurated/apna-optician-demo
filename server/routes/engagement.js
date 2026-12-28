@@ -1,3 +1,4 @@
+import { lensOptionsFor } from '../services/lensOffers.js';
 import express from 'express';
 import axios from 'axios';
 import rateLimit from 'express-rate-limit';
@@ -202,6 +203,13 @@ router.put(
   safe(async (req, res) => {
     await User.updateOne({ _id: req.user._id }, { whatsappOptIn: req.body.optIn === true });
     res.json({ success: true });
+  })
+);
+
+router.get(
+  '/lens-options/:productId',
+  safe(async (req, res) => {
+    res.json({ success: true, options: await lensOptionsFor(req.params.productId) });
   })
 );
 

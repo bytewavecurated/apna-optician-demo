@@ -1,4 +1,5 @@
 import express from 'express';
+import { LENS_DESIGNS } from '../services/lensOffers.js';
 import SellerStock from '../models/SellerStock.js';
 import Product from '../models/Product.js';
 import { verifyAnySeller, verifyToken, verifyAdmin } from '../middleware/auth.js';
@@ -392,6 +393,19 @@ router.put('/:id', verifyAnySeller, async (req, res) => {
       row.sellsWithPower = !!sellsWithPower;
     }
     if (Array.isArray(powerLensTypes)) row.powerLensTypes = powerLensTypes;
+    if (req.body.lensPrices !== undefined) {
+      const offered = Object.entries(req.body.lensPrices || {}).filter(([, v]) => v !== '' && v !== null);
+      if (offered.some(([k, v]) => !LENS_DESIGNS.includes(k) || !(Number(v) > 0 && Number(v) <= 100000))) {
+        return res
+          .status(400)
+          .json({ success: false, message: 'Enter a price above zero for each lens type you offer.' });
+      }
+      if (offered.length && !row.sellsWithPower) {
+        return res.status(400).json({ success: false, message: 'Switch "With power" on first.' });
+      }
+      row.lensPrices = Object.fromEntries(offered.map(([k, v]) => [k, Math.round(Number(v))]));
+      row.powerLensTypes = offered.map(([k]) => k);
+    }
     if (sellingPrice !== undefined) {
       const price = Number(sellingPrice);
       if (!Number.isFinite(price) || price <= 0) {

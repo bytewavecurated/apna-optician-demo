@@ -1,3 +1,4 @@
+import { poweredLines, stockSupplies } from './lensOffers.js';
 import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 import OrderRouting from '../models/OrderRouting.js';
@@ -120,10 +121,7 @@ export const findCandidates = async (order) => {
   const productIds = (order.items || []).map((i) => i.product);
   // A lens-bearing order can only be met by sellers who sell with power;
   // powered requests are otherwise invisible to the rest.
-  const isPoweredOrder =
-    (order.items || []).some((i) =>
-      i.lensConfig && i.lensConfig.kind === 'spectacle' ? i.lensConfig.withPower !== false && i.lensConfig.power : false
-    ) || order.items?.some((i) => i.variant?.lensType);
+  const isPoweredOrder = poweredLines(order).length > 0 || order.items?.some((i) => i.variant?.lensType);
 
   /*
    * Routing reads SellerStock, so this is the second half of the gate: an
@@ -163,7 +161,7 @@ export const findCandidates = async (order) => {
       if (String(stock.product?._id || stock.product) !== String(line.product)) continue;
       if (!sellerHoldsConfig(stock, wanted)) continue;
       // A powered request needs a seller who opted in to prescription sales.
-      if (isPoweredOrder && !stock.sellsWithPower) continue;
+      if (line.lens && poweredLines({ items: [line] }).length && !stockSupplies(stock, line.lens)) continue;
 
       const sellerLoc = stock.seller.location?.coordinates?.length
         ? { lat: stock.seller.location.coordinates[1], lng: stock.seller.location.coordinates[0] }
