@@ -5,7 +5,6 @@ import { lensOptionsFor } from '../services/lensOffers.js';
 import express from 'express';
 import axios from 'axios';
 import rateLimit from 'express-rate-limit';
-import Appointment from '../models/Appointment.js';
 import Task from '../models/Task.js';
 import User from '../models/User.js';
 import StaffRole from '../models/StaffRole.js';
@@ -51,54 +50,9 @@ router.get('/delivery-check/:pin', limit(60), async (req, res) => {
   }
 });
 
-router.post('/appointments', limit(5), async (req, res) => {
-  const b = req.body || {};
-  const name = String(b.name || '').trim();
-  const phone = String(b.phone || '').trim();
-  const pincode = String(b.pincode || '').trim();
-  const date = new Date(String(b.date || ''));
-  const inRange = date > Date.now() && date < Date.now() + 60 * 864e5;
-  if (
-    !name ||
-    name.length > 80 ||
-    !/^[6-9]\d{9}$/.test(phone) ||
-    !PIN.test(pincode) ||
-    !inRange ||
-    !['eye-test', 'store-visit'].includes(b.type)
-  )
-    return res
-      .status(400)
-      .json({ success: false, message: 'Check your name, mobile number, pincode and date (within 60 days).' });
-  try {
-    await Appointment.create({ name, phone, pincode, date, type: b.type });
-    await notifyAdmins({
-      title: 'New appointment request',
-      message: `${b.type} on ${b.date}, pincode ${pincode}`,
-    }).catch(() => {});
-    res.status(201).json({ success: true, message: 'Request received. We will call you to confirm.' });
-  } catch {
-    res.status(500).json({ success: false, message: 'Could not save your request. Please try again.' });
-  }
-});
-
-router.get('/admin/appointments', verifyToken, verifyAdmin, async (req, res) => {
-  const appointments = await Appointment.find().sort({ date: 1 }).limit(200).lean();
-  res.json({ success: true, appointments });
-});
-
 const text = (v) => String(v ?? '').trim();
 const safe = (handler) => (req, res) =>
   handler(req, res).catch(() => res.status(400).json({ success: false, message: 'That request could not be saved.' }));
-
-router.patch(
-  '/admin/appointments/:id',
-  verifyToken,
-  verifyAdmin,
-  safe(async (req, res) => {
-    await Appointment.findByIdAndUpdate(req.params.id, { status: text(req.body.status) }, { runValidators: true });
-    res.json({ success: true });
-  })
-);
 
 router.get(
   '/admin/tasks',
