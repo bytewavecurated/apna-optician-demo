@@ -100,12 +100,54 @@ export async function settleChoice(order, status) {
   return order;
 }
 
-export async function defaultToCod(now = new Date()) {
+/* A browser can close after paying and before confirming, so Razorpay is asked
+   directly. Returns the captured payment id, '' if none, null if unknown. */
+export async function capturedPayment(gatewayOrderId) {
+  try {
+    const auth = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString('base64');
+    const res = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(gatewayOrderId)}/payments`, {
+      headers: { Authorization: `Basic ${auth}` },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return null;
+    const { items } = await res.json();
+    return (items || []).find((p) => p.status === 'captured')?.id || '';
+  } catch {
+    return null;
+  }
+}
+
+/* Picks up payments that arrived after the order had already fallen back to COD. */
+export async function recoverLatePayments(lookup = capturedPayment, now = new Date()) {
+  const orders = await Order.find({
+    'payChoice.status': 'cod',
+    'payChoice.gatewayOrderId': { $ne: '' },
+    'payChoice.deadline': { $gt: new Date(now.getTime() - 24 * 3600e3) },
+    orderStatus: { $nin: ['cancelled', 'delivered'] },
+  });
+  let found = 0;
+  for (const order of orders) {
+    const paymentId = await lookup(order.payChoice.gatewayOrderId);
+    if (!paymentId) continue;
+    order.paymentId = paymentId;
+    await settleChoice(order, 'online');
+    found += 1;
+  }
+  return found;
+}
+
+export async function defaultToCod(now = new Date(), lookup = capturedPayment) {
   const due = await Order.find({
     'payChoice.status': 'awaiting_customer',
     'payChoice.deadline': { $lt: now },
     orderStatus: { $ne: 'cancelled' },
   });
-  for (const order of due) await settleChoice(order, 'cod');
+  for (const order of due) {
+    const gatewayId = order.payChoice.gatewayOrderId;
+    const paymentId = gatewayId ? await lookup(gatewayId) : '';
+    if (paymentId) order.paymentId = paymentId;
+    /* Unknown (Razorpay unreachable) still becomes COD; the recovery pass looks again. */
+    await settleChoice(order, paymentId ? 'online' : 'cod');
+  }
   return due.length;
 }

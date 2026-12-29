@@ -1,4 +1,4 @@
-import { isPayLaterOn, settleChoice } from '../services/payLater.js';
+import { isPayLaterOn, settleChoice, capturedPayment } from '../services/payLater.js';
 import Order from '../models/Order.js';
 import { createOrder as createGatewayOrder, verifyOrder } from '../services/razorpay.js';
 import { lensOptionsFor } from '../services/lensOffers.js';
@@ -254,6 +254,13 @@ router.post(
       return res
         .status(409)
         .json({ success: false, message: 'The time to choose has passed. This order is cash on delivery.' });
+    }
+    /* Never start a second charge, or choose cash, over a payment already made. */
+    const earlier = order.payChoice.gatewayOrderId ? await capturedPayment(order.payChoice.gatewayOrderId) : '';
+    if (earlier) {
+      order.paymentId = earlier;
+      await settleChoice(order, 'online');
+      return res.json({ success: true, paid: true });
     }
     if (req.body.choice === 'cod') {
       await settleChoice(order, 'cod');
