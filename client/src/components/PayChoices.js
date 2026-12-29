@@ -47,6 +47,7 @@ export default function PayChoices() {
   const payOnline = (order) =>
     run(async () => {
       const { data } = await api.post(`/engagement/pay-choices/${order._id}`, { choice: 'online' });
+      if (data.paid) return;
       await loadRazorpay();
       new window.Razorpay({
         key: data.gateway.key,

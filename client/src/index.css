@@ -3607,3 +3607,54 @@ main.container table {
   background: #fff;
   color: var(--brand-dark);
 }
+
+/* ---- Visual refresh, first pass: calmer surfaces, consistent controls ---- */
+.card {
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+}
+.btn {
+  min-height: 42px;
+}
+.btn:not(.btn-primary):not(.btn-secondary):not(.btn-outline):not([class*='btn-']) {
+  background: var(--brand-tint);
+  color: var(--brand-dark);
+}
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 8px 18px -8px var(--brand);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+input:not([type='checkbox']):not([type='radio']):not([type='range']),
+select,
+textarea {
+  border-radius: 10px;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+h1,
+h2 {
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+table th {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+@media (hover: hover) {
+  tbody tr:hover {
+    background: var(--brand-tint);
+  }
+}
+input:not([class]):not([type='checkbox']):not([type='radio']),
+select:not([class]),
+textarea:not([class]) {
+  border: 1px solid var(--border-strong);
+}

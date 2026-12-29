@@ -1,4 +1,5 @@
 import React from 'react';
+import EstimateNote from '../components/EstimateNote';
 import { Link, useNavigate } from 'react-router-dom';
 import { FiTrash2, FiMinus, FiPlus, FiShoppingBag } from 'react-icons/fi';
 import { useCart, lineKey } from '../contexts/CartContext';
@@ -247,6 +248,7 @@ const Cart = () => {
           <div>
             <div className="card receipt-card" style={{ padding: 'var(--card-pad)', position: 'sticky', top: '100px' }}>
               <h3 style={{ fontFamily: 'var(--font-heading)', marginBottom: '20px' }}>Order Summary</h3>
+              <EstimateNote items={items} />
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px', fontSize: '14px' }}>
                 <span>Subtotal ({selectedCount} selected)</span>
                 <span>₹{Math.round(selectedSubtotal).toLocaleString('en-IN')}</span>
