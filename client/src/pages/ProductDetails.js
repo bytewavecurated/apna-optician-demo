@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import LensAverages from '../components/LensAverages';
 import PincodeCheck from '../components/PincodeCheck';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
@@ -898,6 +899,7 @@ const ProductDetails = () => {
                 </div>
               )}
               <PincodeCheck />
+              <LensAverages productId={product._id} />
 
               <div className="card" style={{ padding: '16px 20px' }}>
                 <div

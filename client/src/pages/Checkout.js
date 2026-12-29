@@ -132,6 +132,7 @@ const Checkout = () => {
   }, [needsPrescription]);
 
   const [paymentMethod, setPaymentMethod] = useState('online');
+  const [acceptCod, setAcceptCod] = useState(false);
   /*
    * The bill comes from the server.
    *
@@ -288,7 +289,10 @@ const Checkout = () => {
     }
     setProcessing(true);
     try {
-      if (paymentMethod === 'online') {
+      if (quote?.deferred && !acceptCod) {
+        throw new Error('Please tick the cash on delivery agreement to continue.');
+      }
+      if (paymentMethod === 'online' && !quote?.deferred) {
         // 1. Create the real orders first; a mixed cart splits into one
         //    order per seller.
         const created = await orders.create({ ...buildOrderPayload(), paymentMethod: 'razorpay' });
@@ -343,7 +347,7 @@ const Checkout = () => {
         rzp.on('payment.failed', () => toast.error('Payment failed. Your order is still awaiting payment.'));
         rzp.open();
       } else {
-        await orders.create({ ...buildOrderPayload(), paymentMethod: 'cod' });
+        await orders.create({ ...buildOrderPayload(), paymentMethod: 'cod', acceptCodDefault: acceptCod });
         analyticsTrack('order_completed');
         toast.success('Order placed successfully!');
         clearCart();
@@ -876,7 +880,15 @@ const Checkout = () => {
                   </span>
                   <span>₹{(quote?.total ?? total).toLocaleString('en-IN')}</span>
                 </div>
-                {paymentMethod === 'cod' && (
+                {quote?.deferred && (
+                  <label style={{ display: 'block', marginTop: 10, fontSize: 13, lineHeight: 1.5 }}>
+                    <input type="checkbox" checked={acceptCod} onChange={(e) => setAcceptCod(e.target.checked)} /> This
+                    price is an estimate. Once a seller is assigned I get the final price and 10 minutes to pay online
+                    or cancel. If I do nothing, I agree to pay it as cash on delivery, including the ₹39 handling
+                    charge.
+                  </label>
+                )}
+                {paymentMethod === 'cod' && !quote?.deferred && (
                   <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                     Paying cash on delivery adds a flat ₹39 handling charge to the order. It covers collecting and
                     reconciling the cash and is not refunded if you return the goods; the price of the items is.

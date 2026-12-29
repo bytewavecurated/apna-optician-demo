@@ -1,4 +1,5 @@
-import { poweredLines, stockSupplies } from './lensOffers.js';
+import { repriceForSeller } from './payLater.js';
+import { poweredLines, stockSupplies, sellerCanSupply } from './lensOffers.js';
 import mongoose from 'mongoose';
 import Order from '../models/Order.js';
 import OrderRouting from '../models/OrderRouting.js';
@@ -443,6 +444,7 @@ export const acceptRouting = async (orderId, sellerId, io = null) => {
   entry.respondedAt = new Date();
   routing.status = 'seller_accepted';
   routing.assignedSeller = sellerId;
+  await repriceForSeller(routing.order, sellerId);
   routing.completedAt = new Date();
   await routing.save();
 
@@ -566,6 +568,9 @@ export const adminAssign = async (orderId, sellerId, io = null, notes = '') => {
   let routing = await OrderRouting.findOne({ order: orderId });
   const order = await Order.findById(orderId);
   if (!order) return { success: false, error: 'Order not found' };
+  if (!(await sellerCanSupply(order, sellerId))) {
+    return { success: false, error: 'This seller does not offer the lens type on this order. Choose another seller.' };
+  }
 
   const stock = await SellerStock.findOne({ seller: sellerId, product: order.items?.[0]?.product }).lean();
 
@@ -590,6 +595,7 @@ export const adminAssign = async (orderId, sellerId, io = null, notes = '') => {
 
   routing.status = 'admin_assigned';
   routing.assignedSeller = sellerId;
+  await repriceForSeller(routing.order, sellerId);
   routing.assignedBy = 'admin';
   routing.completedAt = new Date();
   routing.adminNotes = notes || 'Assigned manually by admin';

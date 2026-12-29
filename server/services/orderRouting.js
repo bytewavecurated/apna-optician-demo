@@ -1,3 +1,4 @@
+import { repriceForSeller } from './payLater.js';
 import { sellerCanSupply } from './lensOffers.js';
 import OrderRouting from '../models/OrderRouting.js';
 import Order from '../models/Order.js';
@@ -257,6 +258,7 @@ export const sellerAcceptOrder = async (routingId, sellerId) => {
     currentSeller.respondedAt = new Date();
     routing.status = 'seller_accepted';
     routing.assignedSeller = sellerId;
+    await repriceForSeller(routing.order, sellerId);
     routing.completedAt = new Date();
 
     await routing.save();
@@ -346,6 +348,7 @@ export const adminAssignOrder = async (routingId, sellerId, adminNotes) => {
 
     routing.status = 'admin_assigned';
     routing.assignedSeller = sellerId;
+    await repriceForSeller(routing.order, sellerId);
     routing.assignedBy = 'admin';
     routing.adminNotes = adminNotes;
     routing.completedAt = new Date();
@@ -423,8 +426,13 @@ export const aiAutoAssignOrder = async (routingId) => {
       ? `rank #${best.rank ?? 1} of ${ranked.length}, score ${best.score.toFixed(1)}`
       : `closest candidate at ${best.distance ?? 'unknown'} km (no measured score on this routing)`;
 
+    const chosenFor = await Order.findById(routing.order).lean();
+    if (!(await sellerCanSupply(chosenFor, best.seller._id))) {
+      throw new Error('The best match does not offer this lens type. Assign a seller by hand.');
+    }
     routing.status = 'seller_accepted';
     routing.assignedSeller = best.seller._id;
+    await repriceForSeller(routing.order, best.seller._id);
     routing.assignedBy = 'auto';
     routing.assignedAt = new Date();
     routing.aiDecision = `Assigned ${best.seller.storeName || best.seller.name} - ${measured}. ${reasons.join('; ')}`;

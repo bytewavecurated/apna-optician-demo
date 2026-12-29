@@ -1,3 +1,4 @@
+import { isPayLaterOn, needsSellerPrice, estimateLine } from '../services/payLater.js';
 import express from 'express';
 import {
   quoteCharges,
@@ -94,6 +95,7 @@ router.post('/', verifyToken, orderValidation, async (req, res) => {
       }
     }
 
+    let deferred = false;
     let subtotal = 0;
     // per-line {category, brand, amount} for coupon scope enforcement - the
     // same decision services/couponScope applies at the validate door, so a
@@ -154,8 +156,12 @@ router.post('/', verifyToken, orderValidation, async (req, res) => {
        * plain frame and lost the power data with the emptied cart — a paid
        * progressive order that the fulfilment document described as a frame.
        */
-      const lens = lensFor(cartDoc, item);
-      const price = framePrice + (lens ? Number(lens.unitPrice) || 0 : 0);
+      let lens = lensFor(cartDoc, item);
+      let price = framePrice + (lens ? Number(lens.unitPrice) || 0 : 0);
+      if (isPayLaterOn() && needsSellerPrice(product, lens)) {
+        ({ price, lens } = await estimateLine(product, lens, framePrice));
+        deferred = true;
+      }
       const itemTotal = price * item.quantity;
       subtotal += itemTotal;
       linesMeta.push({ category: product.category, brand: product.brand, amount: itemTotal });
@@ -270,9 +276,17 @@ router.post('/', verifyToken, orderValidation, async (req, res) => {
      * means the quote, the stored order and the refund rule all speak about the
      * same thing: was cash involved or not.
      */
-    const storedPaymentMethod = ['cod', 'razorpay', 'card', 'upi', 'netbanking', 'wallet'].includes(paymentMethod)
-      ? paymentMethod
-      : 'razorpay';
+    if (deferred && req.body.acceptCodDefault !== true) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please accept that this order becomes cash on delivery if you do not choose within 10 minutes.',
+      });
+    }
+    const storedPaymentMethod = deferred
+      ? 'cod'
+      : ['cod', 'razorpay', 'card', 'upi', 'netbanking', 'wallet'].includes(paymentMethod)
+        ? paymentMethod
+        : 'razorpay';
 
     const quote = quoteCharges({
       lines: resolvedLines,
@@ -417,6 +431,7 @@ router.post('/', verifyToken, orderValidation, async (req, res) => {
         commissionAmount,
         sellerPayoutAmount,
         commissionPaid: false,
+        ...(deferred ? { payChoice: { status: 'awaiting_seller' } } : {}),
       });
 
       await order.save();
@@ -473,7 +488,7 @@ router.post('/', verifyToken, orderValidation, async (req, res) => {
      */
     try {
       const { issueOrderInvoices } = await import('../services/invoiceEngine.js');
-      for (const o of orders) {
+      for (const o of deferred ? [] : orders) {
         const paper = await issueOrderInvoices(o, { stage: 'issued' });
         if (paper.ok === false)
           console.error(JSON.stringify({ event: 'invoice_stage_failed', order: o.orderNumber, reason: paper.error }));
@@ -554,6 +569,7 @@ router.get('/', verifyToken, async (req, res) => {
 router.post('/quote', async (req, res) => {
   try {
     const { items = [], paymentMethod = 'online', couponCode = '' } = req.body || {};
+    let deferredQuote = false;
     if (!Array.isArray(items) || !items.length) {
       return res.status(400).json({ success: false, message: 'Add something to the cart first.' });
     }
@@ -596,6 +612,13 @@ router.post('/quote', async (req, res) => {
       const wanted = Math.max(1, Number(entry.quantity) || 1);
       const available = chosenVariant ? Number(chosenVariant.stock) || 0 : Number(product.stock) || 0;
 
+      let linePrice = (Number(effective) || 0) + (entry.lens ? lensUnitPrice(entry.lens) : 0);
+      const lensCfg = entry.lens ? { ...entry.lens, unitPrice: lensUnitPrice(entry.lens) } : null;
+      if (isPayLaterOn() && needsSellerPrice(product, lensCfg)) {
+        ({ price: linePrice } = await estimateLine(product, lensCfg, Number(effective) || 0));
+        deferredQuote = true;
+      }
+
       lines.push({
         /*
          * The same lens maths the order route charges with, applied to the
@@ -604,7 +627,7 @@ router.post('/quote', async (req, res) => {
          * total lower than the one actually created - the exact quote/charge
          * divergence this file's history keeps eradicating.
          */
-        price: (Number(effective) || 0) + (entry.lens ? lensUnitPrice(entry.lens) : 0),
+        price: linePrice,
         quantity: wanted,
         // The label the price panel can show next to a line, and the grouping
         // key so the quote splits the basket the way the order will.
@@ -648,7 +671,10 @@ router.post('/quote', async (req, res) => {
       }
     }
 
-    const charges = quoteCharges({ lines, paymentMethod, couponDiscount });
+    const charges = {
+      ...quoteCharges({ lines, paymentMethod: deferredQuote ? 'cod' : paymentMethod, couponDiscount }),
+      deferred: deferredQuote,
+    };
 
     res.json({
       success: true,
