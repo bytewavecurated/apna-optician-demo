@@ -1,3 +1,4 @@
+import { defaultToCod } from './services/payLater.js';
 import { syncCourierCash } from './services/courierCash.js';
 import moneyRoutes from './routes/money.js';
 import { expireStalePayoutRequests, workingDaysAfter } from './services/payoutRequests.js';
@@ -1003,6 +1004,10 @@ const startServer = async () => {
           6 * 60 * 60 * 1000
         ).unref();
       }
+
+      setInterval(() => {
+        defaultToCod().catch((e) => console.error('COD default sweep failed:', e.message));
+      }, 30 * 1000).unref();
 
       const sweepTimer = setInterval(async () => {
         try {

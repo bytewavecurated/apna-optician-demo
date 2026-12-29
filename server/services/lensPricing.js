@@ -139,3 +139,9 @@ export const describeLens = (lens) =>
         .filter(Boolean)
         .join(' / ')
     : '';
+
+/* The same material and coating charges on top of a seller's own design price. */
+export const lensPriceWithBase = (cfg, base) => {
+  const coat = coatingAdd(cfg.coating || cfg.lensCoating);
+  return Math.round(base * materialMult(cfg.lensPackage || cfg.material || 'cr39')) + coat;
+};

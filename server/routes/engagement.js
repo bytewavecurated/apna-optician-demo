@@ -1,3 +1,6 @@
+import { isPayLaterOn, settleChoice } from '../services/payLater.js';
+import Order from '../models/Order.js';
+import { createOrder as createGatewayOrder, verifyOrder } from '../services/razorpay.js';
 import { lensOptionsFor } from '../services/lensOffers.js';
 import express from 'express';
 import axios from 'axios';
@@ -209,7 +212,8 @@ router.put(
 router.get(
   '/lens-options/:productId',
   safe(async (req, res) => {
-    res.json({ success: true, options: await lensOptionsFor(req.params.productId) });
+    /* Shown only while these prices are the ones actually charged. */
+    res.json({ success: true, options: isPayLaterOn() ? await lensOptionsFor(req.params.productId) : [] });
   })
 );
 
@@ -222,6 +226,67 @@ router.put(
   verifyToken,
   safe(async (req, res) => {
     await User.updateOne({ _id: req.user._id }, { reorderReminders: req.body.optIn === true });
+    res.json({ success: true });
+  })
+);
+
+const waiting = (req) => ({
+  user: req.user._id,
+  'payChoice.status': 'awaiting_customer',
+  orderStatus: { $ne: 'cancelled' },
+});
+
+router.get(
+  '/pay-choices',
+  verifyToken,
+  safe(async (req, res) => {
+    const orders = await Order.find(waiting(req)).select('orderNumber totalAmount codFee payChoice.deadline').lean();
+    res.json({ success: true, orders });
+  })
+);
+
+router.post(
+  '/pay-choices/:id',
+  verifyToken,
+  safe(async (req, res) => {
+    const order = await Order.findOne({ ...waiting(req), _id: req.params.id });
+    if (!order || order.payChoice.deadline < new Date()) {
+      return res
+        .status(409)
+        .json({ success: false, message: 'The time to choose has passed. This order is cash on delivery.' });
+    }
+    if (req.body.choice === 'cod') {
+      await settleChoice(order, 'cod');
+      return res.json({ success: true });
+    }
+    const gateway = await createGatewayOrder(order.totalAmount - (order.codFee || 0), 'INR', order.orderNumber);
+    if (!gateway.success)
+      return res.status(503).json({ success: false, message: 'Online payment is not available right now.' });
+    order.payChoice.gatewayOrderId = gateway.orderId;
+    await order.save();
+    res.json({
+      success: true,
+      gateway: { orderId: gateway.orderId, amount: gateway.amount, key: process.env.RAZORPAY_KEY_ID },
+    });
+  })
+);
+
+router.post(
+  '/pay-choices/:id/confirm',
+  verifyToken,
+  safe(async (req, res) => {
+    const order = await Order.findOne({ _id: req.params.id, user: req.user._id, orderStatus: { $ne: 'cancelled' } });
+    const { paymentId, signature } = req.body;
+    const gatewayId = order?.payChoice?.gatewayOrderId;
+    if (
+      !gatewayId ||
+      order.paymentStatus === 'completed' ||
+      !verifyOrder(gatewayId, String(paymentId), signature).verified
+    ) {
+      return res.status(400).json({ success: false, message: 'That payment could not be verified.' });
+    }
+    order.paymentId = String(paymentId);
+    await settleChoice(order, 'online');
     res.json({ success: true });
   })
 );

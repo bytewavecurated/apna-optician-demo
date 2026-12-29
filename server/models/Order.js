@@ -217,6 +217,11 @@ const orderSchema = new mongoose.Schema(
     codQrIds: { type: [String], default: [] },
     codQrImage: { type: String, default: '' },
     reorderRemindedAt: { type: Date, default: null },
+    payChoice: {
+      status: { type: String, default: '' },
+      deadline: { type: Date },
+      gatewayOrderId: { type: String, default: '' },
+    },
     codQrExpiresAt: { type: Date },
     sellerPayoutAmount: { type: Number, default: 0 },
     netAmountToSeller: { type: Number, default: 0 },
