@@ -3653,8 +3653,17 @@ table th {
     background: var(--brand-tint);
   }
 }
-input:not([class]):not([type='checkbox']):not([type='radio']),
-select:not([class]),
-textarea:not([class]) {
+/* :where() keeps this weaker than any component's own rule, such as the header search. */
+:where(input:not([class]):not([type='checkbox']):not([type='radio']), select:not([class]), textarea:not([class])) {
   border: 1px solid var(--border-strong);
+}
+/* The header search draws its own ring around the whole pill. */
+.hdr-search input:focus-visible {
+  box-shadow: none;
+}
+/* Show/hide password: an icon, never a boxed button. */
+input + button[type='button']:not([class]) {
+  background: transparent;
+  border: 0;
+  padding: 4px;
 }

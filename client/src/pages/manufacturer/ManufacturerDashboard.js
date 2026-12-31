@@ -10,6 +10,17 @@ import { toastError } from '../../services/errors.js';
 import PortalFrame from '../../components/PortalFrame';
 import { MANUFACTURER_NAV as NAV } from '../../utils/portalNav';
 
+/* A stable short code per brand name, the same on every screen and visit. */
+const brandCode = (name) => {
+  const clean = String(name || '')
+    .trim()
+    .toUpperCase();
+  if (!clean) return '';
+  let hash = 0;
+  for (const ch of clean) hash = (hash * 31 + ch.charCodeAt(0)) % 46656;
+  return `BRD-${clean.replace(/[^A-Z0-9]/g, '').slice(0, 3)}-${hash.toString(36).toUpperCase().padStart(3, '0')}`;
+};
+
 const ManufacturerDashboard = () => {
   const [products, setProducts] = useState([]);
   const [sellers, setSellers] = useState([]);
@@ -31,6 +42,8 @@ const ManufacturerDashboard = () => {
      ones separately from the live ones. */
   const [brandFilter, setBrandFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [search, setSearch] = useState('');
   const [editForm, setEditForm] = useState({});
   const [savingEdit, setSavingEdit] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
@@ -347,7 +360,15 @@ const ManufacturerDashboard = () => {
     new Set((products || []).map((p) => (p.brand || '').trim()).filter(Boolean))
   ).sort((a, b) => a.localeCompare(b));
 
+  const categoriesInCatalogue = Array.from(new Set((products || []).map((p) => p.category).filter(Boolean))).sort();
+
   const visibleProducts = (products || []).filter((p) => {
+    if (categoryFilter && p.category !== categoryFilter) return false;
+    const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const text = [p.title, p.brand, brandCode(p.brand), p.category, p.itemCode, p.productCode, p.modelNumber, p.sku]
+      .join(' ')
+      .toLowerCase();
+    if (!words.every((w) => text.includes(w))) return false;
     if (brandFilter && (p.brand || '').trim() !== brandFilter) return false;
     if (statusFilter === 'active' && p.isDiscontinued) return false;
     if (statusFilter === 'discontinued' && !p.isDiscontinued) return false;
@@ -864,6 +885,29 @@ const ManufacturerDashboard = () => {
             ) : (
               <>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
+                  <input
+                    className="input"
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search name, brand, item ID, model, SKU"
+                    aria-label="Search catalogue"
+                    style={{ flex: '1 1 240px', fontSize: 13 }}
+                  />
+                  <select
+                    className="input"
+                    value={categoryFilter}
+                    onChange={(e) => setCategoryFilter(e.target.value)}
+                    style={{ flex: '0 1 180px', fontSize: 13 }}
+                    aria-label="Filter by category"
+                  >
+                    <option value="">All categories</option>
+                    {categoriesInCatalogue.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
                   <select
                     className="input"
                     value={brandFilter}
@@ -874,7 +918,7 @@ const ManufacturerDashboard = () => {
                     <option value="">All Brands</option>
                     {brandsInCatalogue.map((b) => (
                       <option key={b} value={b}>
-                        {b}
+                        {b} ({brandCode(b)})
                       </option>
                     ))}
                   </select>
@@ -891,6 +935,9 @@ const ManufacturerDashboard = () => {
                   </select>
                 </div>
 
+                <p style={{ fontSize: 13 }}>
+                  Showing {visibleProducts.length} of {products.length}
+                </p>
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                     <thead>
@@ -964,10 +1011,20 @@ const ManufacturerDashboard = () => {
                                   }}
                                 />
                               )}
-                              <span style={{ fontWeight: '500' }}>{product.title}</span>
+                              <span style={{ fontWeight: '500' }}>
+                                {product.title}
+                                <small style={{ display: 'block', color: 'var(--text-secondary)' }}>
+                                  {[product.itemCode, product.category].filter(Boolean).join(' · ')}
+                                </small>
+                              </span>
                             </div>
                           </td>
-                          <td style={{ padding: '12px' }}>{product.brand}</td>
+                          <td style={{ padding: '12px' }}>
+                            {product.brand}
+                            <small style={{ display: 'block', color: 'var(--text-secondary)' }}>
+                              {brandCode(product.brand)}
+                            </small>
+                          </td>
                           <td style={{ padding: '12px' }}>₹{product.price}</td>
                           <td style={{ padding: '12px' }}>
                             <span

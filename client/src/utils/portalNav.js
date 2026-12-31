@@ -23,6 +23,7 @@ export const EXECUTIVE_NAV = [
   { to: '/executive/customers', label: 'Customers' },
   { to: '/executive/reports', label: 'Reports' },
   { to: '/executive/team', label: 'Team' },
+  { to: '/my-tasks', label: 'My tasks' },
 ];
 export const MANUFACTURER_NAV = [
   { to: '/manufacturer/dashboard', label: 'Overview', end: true },
@@ -68,6 +69,7 @@ export const PARTNER_NAV = [
  */
 export const STAFF_NAV = [
   { to: '/staff', label: 'Workspace', end: true },
+  { to: '/my-tasks', label: 'My tasks' },
   { to: '/staff/prescriptions', label: 'Prescription checks', permission: 'verify_prescriptions' },
 ];
 

@@ -678,9 +678,9 @@ function App() {
           <Route
             path="/manufacturer-seller/brand-stock"
             element={
-              <SellerRoute>
-                <SellerBrandStock />
-              </SellerRoute>
+              <ProtectedRoute allowedRoles={['manufacturerSeller']}>
+                <ManufacturerSellerDashboard />
+              </ProtectedRoute>
             }
           />
           <Route
@@ -775,7 +775,7 @@ function App() {
             path="/manufacturer-seller/dashboard"
             element={
               <ProtectedRoute allowedRoles={['manufacturerSeller']}>
-                <ManufacturerSellerDashboard />
+                <SellerDashboard />
               </ProtectedRoute>
             }
           />
