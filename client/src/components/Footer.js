@@ -55,7 +55,6 @@ const COLUMNS = [
     links: [
       ['/about', 'About us'],
       ['/frame-size-guide', 'Frame size guide'],
-      ['/book-appointment', 'Book an eye test'],
       ['/seller/register', 'Sell with us'],
       ['/careers', 'Careers'],
       ['/press', 'Press'],

@@ -6,7 +6,6 @@ const field = { display: 'block', width: '100%', padding: 8, margin: '4px 0 10px
 const STATUSES = ['confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'];
 
 export default function Operations() {
-  const [bookings, setBookings] = useState([]);
   const [work, setWork] = useState({ tasks: [], people: [] });
   const [wa, setWa] = useState(null);
   const [task, setTask] = useState({ title: '', details: '', assignee: '', due: '' });
@@ -15,12 +14,7 @@ export default function Operations() {
 
   const load = useCallback(async () => {
     try {
-      const [a, t, w] = await Promise.all([
-        api.get('/engagement/admin/appointments'),
-        api.get('/engagement/admin/tasks'),
-        api.get('/engagement/admin/whatsapp'),
-      ]);
-      setBookings(a.data.appointments);
+      const [t, w] = await Promise.all([api.get('/engagement/admin/tasks'), api.get('/engagement/admin/whatsapp')]);
       setWork(t.data);
       setWa({ ...w.data, settings: { templates: {}, ...w.data.settings } });
     } catch {
@@ -46,30 +40,6 @@ export default function Operations() {
     <div style={{ padding: 16 }}>
       <h1>Operations</h1>
       <p role="status">{note}</p>
-
-      <section style={box}>
-        <h2>Bookings</h2>
-        {!bookings.length && <p>No bookings yet.</p>}
-        {bookings.map((b) => (
-          <p key={b._id}>
-            {new Date(b.date).toLocaleDateString('en-IN')} · {b.type} · {b.name} · {b.phone} · {b.pincode}{' '}
-            <select
-              aria-label="Booking status"
-              value={b.status}
-              onChange={(e) =>
-                act(
-                  api.patch(`/engagement/admin/appointments/${b._id}`, { status: e.target.value }),
-                  'Booking updated.'
-                )
-              }
-            >
-              {['requested', 'confirmed', 'cancelled', 'done'].map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </p>
-        ))}
-      </section>
 
       <section style={box}>
         <h2>Staff and executive tasks</h2>

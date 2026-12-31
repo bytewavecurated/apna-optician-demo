@@ -1,5 +1,4 @@
 import React, { Suspense, lazy } from 'react';
-import BookAppointment from './pages/BookAppointment';
 import FrameSizeGuide from './pages/FrameSizeGuide';
 import MyTasks from './pages/MyTasks';
 import Operations from './pages/admin/Operations';
@@ -581,7 +580,6 @@ function App() {
           <Route path="/brands/:brand" element={<BrandPage />} />
           <Route path="/my-tasks" element={<MyTasks />} />
           <Route path="/frame-size-guide" element={<FrameSizeGuide />} />
-          <Route path="/book-appointment" element={<BookAppointment />} />
           <Route path="/about" element={<AboutUs />} />
           <Route path="/careers" element={<Careers />} />
           <Route path="/press" element={<Press />} />
