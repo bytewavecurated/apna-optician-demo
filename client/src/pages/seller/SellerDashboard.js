@@ -24,7 +24,10 @@ import PortalFrame from '../../components/PortalFrame';
 import { SELLER_NAV as NAV } from '../../utils/portalNav';
 
 const SellerDashboard = () => {
-  const { seller: sellerData } = useAuth();
+  const { seller: sellerData, manufacturerSeller, activeRole } = useAuth();
+  /* A manufacturer's seller gets this same page; only the label and paths differ. */
+  const retail = activeRole === 'manufacturerSeller';
+  const base = retail ? '/manufacturer-seller' : '/seller';
   const [stats, setStats] = useState({ totalOrders: 0, totalRevenue: 0, totalProducts: 0, pendingOrders: 0 });
   const [recentOrders, setRecentOrders] = useState([]);
   const [notifCount, setNotifCount] = useState(0);
@@ -66,7 +69,7 @@ const SellerDashboard = () => {
       icon: <FiShoppingBag />,
       color: 'var(--brand)',
       bg: 'var(--brand-tint)',
-      link: '/seller/orders',
+      link: `${base}/orders`,
     },
     {
       label: 'Invoices',
@@ -74,7 +77,7 @@ const SellerDashboard = () => {
       icon: <FiFileText />,
       color: 'var(--warning)',
       bg: 'var(--warning-soft)',
-      link: '/seller/invoices',
+      link: `${base}/invoices`,
     },
     {
       label: 'Revenue',
@@ -82,7 +85,7 @@ const SellerDashboard = () => {
       icon: <FiDollarSign />,
       color: 'var(--success)',
       bg: 'var(--success-light)',
-      link: '/seller/analytics',
+      link: `${base}/analytics`,
     },
     {
       label: 'Products',
@@ -90,7 +93,7 @@ const SellerDashboard = () => {
       icon: <FiPackage />,
       color: 'var(--warning)',
       bg: 'var(--warning-light)',
-      link: '/seller/products',
+      link: `${base}/products`,
     },
     {
       label: 'Pending Orders',
@@ -98,7 +101,7 @@ const SellerDashboard = () => {
       icon: <FiTrendingUp />,
       color: 'var(--danger)',
       bg: 'var(--brand-tint)',
-      link: '/seller/orders',
+      link: `${base}/orders`,
     },
   ];
 
@@ -111,35 +114,35 @@ const SellerDashboard = () => {
               style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}
             >
               <div>
-                <span className="eyebrow">Seller desk</span>
+                <span className="eyebrow">{retail ? "Manufacturer's seller" : 'Seller desk'}</span>
                 <h1 style={{ fontSize: '22px', fontWeight: 700, marginTop: 6 }}>
-                  Welcome, {sellerData?.businessName || 'Seller'}
+                  Welcome, {sellerData?.businessName || manufacturerSeller?.storeName || 'Seller'}
                 </h1>
                 <p style={{ fontSize: '14px', color: 'var(--text-light)' }}>Here's what's happening with your store</p>
               </div>
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                <Link to="/seller/stock" className="btn btn-outline">
+                <Link to={`${base}/stock`} className="btn btn-outline">
                   <FiTag /> My Listings
                 </Link>
-                <Link to="/seller/brand-stock" className="btn btn-outline">
+                <Link to={`${base}/brand-stock`} className="btn btn-outline">
                   <FiTag /> Brand Listings
                 </Link>
-                <Link to="/seller/inventory" className="btn btn-outline">
+                <Link to={`${base}/inventory`} className="btn btn-outline">
                   <FiBox /> Inventory
                 </Link>
-                <Link to="/seller/returns" className="btn btn-outline">
+                <Link to={`${base}/returns`} className="btn btn-outline">
                   <FiRefreshCw /> Returns
                 </Link>
-                <Link to="/seller/inventory-analytics" className="btn btn-outline">
+                <Link to={`${base}/inventory-analytics`} className="btn btn-outline">
                   <FiBarChart2 /> Inventory Analytics
                 </Link>
-                <Link to="/seller/return-analytics" className="btn btn-outline">
+                <Link to={`${base}/return-analytics`} className="btn btn-outline">
                   <FiBarChart2 /> Return Analytics
                 </Link>
-                <Link to="/seller/payouts" className="btn btn-outline">
+                <Link to={`${base}/payouts`} className="btn btn-outline">
                   <FiCreditCard /> Payouts
                 </Link>
-                <Link to="/seller/products" className="btn btn-primary">
+                <Link to={`${base}/products`} className="btn btn-primary">
                   <FiPlus /> Add Product
                 </Link>
               </div>
@@ -206,7 +209,7 @@ const SellerDashboard = () => {
                     }}
                   >
                     <h2 style={{ fontSize: '16px', fontWeight: 600 }}>Recent Orders</h2>
-                    <Link to="/seller/orders" style={{ fontSize: '13px', color: 'var(--primary)', fontWeight: 500 }}>
+                    <Link to={`${base}/orders`} style={{ fontSize: '13px', color: 'var(--primary)', fontWeight: 500 }}>
                       View All
                     </Link>
                   </div>

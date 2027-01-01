@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import SupplyDeclaration from '../../components/SupplyDeclaration';
-import { useNavigate } from 'react-router-dom';
-import { FiPackage, FiToggleLeft, FiToggleRight, FiLogOut } from 'react-icons/fi';
+import { FiPackage, FiToggleLeft, FiToggleRight } from 'react-icons/fi';
 import { useAuth } from '../../contexts/AuthContext';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
@@ -14,7 +13,6 @@ const ManufacturerSellerDashboard = () => {
   const [myProducts, setMyProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const { manufacturerSeller, manufacturerSellerLogout } = useAuth();
-  const navigate = useNavigate();
 
   useEffect(() => {
     fetchAvailableProducts();
@@ -39,11 +37,6 @@ const ManufacturerSellerDashboard = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleLogout = () => {
-    manufacturerSellerLogout();
-    navigate('/manufacturer-seller/login');
   };
 
   /*
@@ -134,46 +127,11 @@ const ManufacturerSellerDashboard = () => {
   return (
     <PortalFrame role="manufacturerSeller" items={NAV}>
       <div style={{ minHeight: '100vh', background: 'var(--bg-subtle)' }}>
-        {/* Header */}
-        {/*
-          A flex row with space-between and no wrap. On a phone the title, the
-          store id, the name, the email and the sign-out button all had to share
-          one line, so "Logout" broke into a vertical red sliver. The class wraps
-          and stacks them below 640px.
-        */}
-        <div className="ms-head">
-          <div>
-            <h1 style={{ fontSize: '24px', fontWeight: '700', margin: 0, color: 'var(--text-primary)' }}>
-              My Inventory
-            </h1>
-            <p style={{ margin: '4px 0 0', color: 'var(--text-secondary)', fontSize: '14px' }}>
-              {manufacturerSeller?.storeName} | ID: {manufacturerSeller?.manufacturerSellerId}
-            </p>
-          </div>
-          <div className="ms-head-right">
-            <div style={{ textAlign: 'right' }}>
-              <p style={{ margin: 0, fontWeight: '600', color: 'var(--text-primary)' }}>{manufacturerSeller?.name}</p>
-              <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-secondary)' }}>
-                {manufacturerSeller?.email}
-              </p>
-            </div>
-            <button
-              onClick={handleLogout}
-              style={{
-                padding: '8px 16px',
-                background: 'var(--danger)',
-                color: 'var(--text-white)',
-                border: 'none',
-                borderRadius: 'var(--radius-sm)',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-            >
-              <FiLogOut /> Logout
-            </button>
-          </div>
+        <div style={{ padding: '20px 24px 0', maxWidth: '1400px', margin: '0 auto' }}>
+          <h1 style={{ fontSize: 22, fontWeight: 700 }}>Brand catalogue</h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: 14 }}>
+            Choose which of your manufacturer&apos;s products you sell. ID: {manufacturerSeller?.manufacturerSellerId}
+          </p>
         </div>
 
         {/* Stats */}

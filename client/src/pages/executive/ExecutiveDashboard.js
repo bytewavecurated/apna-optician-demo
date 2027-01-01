@@ -55,7 +55,9 @@ const ExecutiveDashboard = () => {
         <div className="container page-wrapper">
           <div style={{ marginBottom: '32px' }}>
             <span className="eyebrow">Field desk</span>
-            <h1 style={{ fontFamily: 'var(--font-heading)', margin: '6px 0 8px' }}>Welcome, {executive?.name}</h1>
+            <h1 style={{ fontFamily: 'var(--font-heading)', margin: '6px 0 8px', fontSize: 22 }}>
+              Welcome, {executive?.name}
+            </h1>
             <p style={{ color: 'var(--text-secondary)' }}>Executive Dashboard - {executive?.department}</p>
           </div>
 
@@ -74,8 +76,8 @@ const ExecutiveDashboard = () => {
                   <FiPackage size={24} color="var(--primary)" />
                 </div>
                 <div>
-                  <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Total Orders</p>
-                  <h3 className="kpi-num" style={{ fontSize: '32px', fontFamily: 'var(--font-heading)' }}>
+                  <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Total Orders</p>
+                  <h3 className="kpi-num" style={{ fontSize: '22px', fontFamily: 'var(--font-heading)' }}>
                     {stats?.totalOrders || 0}
                   </h3>
                 </div>
@@ -94,8 +96,8 @@ const ExecutiveDashboard = () => {
                   <FiCheckCircle size={24} color="var(--success)" />
                 </div>
                 <div>
-                  <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Completed</p>
-                  <h3 className="kpi-num" style={{ fontSize: '32px', fontFamily: 'var(--font-heading)' }}>
+                  <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Completed</p>
+                  <h3 className="kpi-num" style={{ fontSize: '22px', fontFamily: 'var(--font-heading)' }}>
                     {stats?.completedOrders || 0}
                   </h3>
                 </div>
@@ -114,8 +116,8 @@ const ExecutiveDashboard = () => {
                   <FiClock size={24} color="var(--warning)" />
                 </div>
                 <div>
-                  <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '4px' }}>In Progress</p>
-                  <h3 className="kpi-num" style={{ fontSize: '32px', fontFamily: 'var(--font-heading)' }}>
+                  <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '4px' }}>In Progress</p>
+                  <h3 className="kpi-num" style={{ fontSize: '22px', fontFamily: 'var(--font-heading)' }}>
                     {stats?.inProgressOrders || 0}
                   </h3>
                 </div>
@@ -134,8 +136,8 @@ const ExecutiveDashboard = () => {
                   <FiAlertCircle size={24} color="var(--danger)" />
                 </div>
                 <div>
-                  <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Pending</p>
-                  <h3 className="kpi-num" style={{ fontSize: '32px', fontFamily: 'var(--font-heading)' }}>
+                  <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '4px' }}>Pending</p>
+                  <h3 className="kpi-num" style={{ fontSize: '22px', fontFamily: 'var(--font-heading)' }}>
                     {stats?.pendingOrders || 0}
                   </h3>
                 </div>
@@ -145,7 +147,7 @@ const ExecutiveDashboard = () => {
 
           {/* Quick Actions */}
           <div className="card" style={{ padding: 'var(--card-pad)', marginBottom: '32px' }}>
-            <h2 style={{ fontFamily: 'var(--font-heading)', marginBottom: '16px' }}>Quick Actions</h2>
+            <h2 style={{ fontFamily: 'var(--font-heading)', marginBottom: '16px', fontSize: 16 }}>Quick Actions</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
               <Link to="/executive/deliveries" className="btn btn-primary">
                 <FiTruck /> View All Deliveries
@@ -164,7 +166,7 @@ const ExecutiveDashboard = () => {
 
           {/* Recent Deliveries */}
           <div className="card" style={{ padding: 'var(--card-pad)' }}>
-            <h2 style={{ fontFamily: 'var(--font-heading)', marginBottom: '16px' }}>Recent Deliveries</h2>
+            <h2 style={{ fontFamily: 'var(--font-heading)', marginBottom: '16px', fontSize: 16 }}>Recent Deliveries</h2>
             {deliveries.length === 0 ? (
               <p style={{ textAlign: 'center', color: 'var(--text-secondary)', padding: '40px' }}>
                 No deliveries assigned yet
