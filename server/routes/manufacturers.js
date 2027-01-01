@@ -4,13 +4,17 @@ import Product from '../models/Product.js';
 
 const router = express.Router();
 
+/* An allow-list: these routes need no sign-in, so bank, tax, contact and
+   sign-in fields must never be part of the answer. */
+const PUBLIC_FIELDS = 'name companyName brands logo description website';
+
 // Public: Get all active manufacturers
 router.get('/', async (req, res) => {
   try {
     const manufacturers = await Manufacturer.find({
       isActive: true,
       isBanned: false,
-    }).select('-password -__v');
+    }).select(PUBLIC_FIELDS);
 
     res.json({
       success: true,
@@ -30,7 +34,7 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   try {
     const manufacturer = await Manufacturer.findById(req.params.id)
-      .select('-password -__v')
+      .select(PUBLIC_FIELDS)
       .where('isActive')
       .equals(true)
       .where('isBanned')
