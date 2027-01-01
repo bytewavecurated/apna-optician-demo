@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { otpBypassAllowed } from '../config/authMode.js';
 import { stampOtp, matchOtp } from '../services/otpCode.js';
 import { OTP_TTL_SECONDS, canResend, cooldownLeft } from '../services/otpPolicy.js';
@@ -1778,11 +1779,27 @@ router.post('/products/bulk-upload', verifyManufacturer, upload.single('file'), 
 // Add Manufacturer Seller
 router.post('/sellers', verifyManufacturer, async (req, res) => {
   try {
+    /* Only what the desk's form asks for: never status, ids or verification flags. */
+    const allowed = [
+      'name',
+      'email',
+      'password',
+      'phone',
+      'storeName',
+      'storeDescription',
+      'storeAddress',
+      'manufacturerCode',
+      'gstNumber',
+      'panNumber',
+      'bankDetails',
+    ];
     const sellerData = {
-      ...req.body,
+      ...Object.fromEntries(allowed.filter((k) => req.body[k] !== undefined).map((k) => [k, req.body[k]])),
       manufacturer: req.manufacturer._id,
       createdBy: req.manufacturer._id,
     };
+    /* The form sends none: a temporary one is made and mailed with the sign-in details. */
+    sellerData.password ||= `${crypto.randomBytes(9).toString('base64url')}#7a`;
 
     const seller = new ManufacturerSeller(sellerData);
     await seller.save();
@@ -1796,6 +1813,13 @@ router.post('/sellers', verifyManufacturer, async (req, res) => {
       seller,
     });
   } catch (error) {
+    if (error.name === 'ValidationError') {
+      const fields = Object.keys(error.errors).join(', ');
+      return res.status(400).json({ success: false, message: `Please check these fields: ${fields}` });
+    }
+    if (error.code === 11000) {
+      return res.status(400).json({ success: false, message: 'A seller with this email already exists.' });
+    }
     console.error('Add manufacturer seller error:', error);
     res.status(500).json({ success: false, message: 'Server error.', error: error.message });
   }
