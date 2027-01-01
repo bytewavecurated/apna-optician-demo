@@ -5,7 +5,7 @@
   "dependencies": {
     "@sentry/react": "^11.23.0",
     "axios": "^1.22.0",
-    "framer-motion": "^15.0.1",
+    "framer-motion": "^15.0.3",
     "posthog-js": "^1.457.12",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
