@@ -20,10 +20,12 @@ export default function FrameSizeGuide() {
   return (
     <>
       <Header />
-      <div className="container" style={{ maxWidth: 520, padding: '32px 16px' }}>
-        <h1>Find your frame size</h1>
+      <div className="container card" style={{ maxWidth: 520, margin: '24px auto', padding: 24 }}>
+        <h1 style={{ fontSize: 22, marginBottom: 10 }}>Find your frame size</h1>
         <p>Hold a ruler under your eyes and measure your face from temple to temple, in millimetres.</p>
-        <label htmlFor="face-width">Face width (mm)</label>
+        <label htmlFor="face-width" style={{ display: 'block', marginTop: 16, fontWeight: 600 }}>
+          Face width (mm)
+        </label>
         <input
           id="face-width"
           type="number"

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import TryOnFrame, { TryOnControls, composePhoto, START } from '../components/TryOnFrame';
 import { FiCamera, FiDownload, FiRefreshCw, FiX, FiCheck, FiAperture } from 'react-icons/fi';
 import { products as productApi, API_BASE_URL } from '../services/api';
 import Header from '../components/Header';
@@ -19,6 +20,7 @@ const VirtualTryOn = () => {
      the page says exactly that instead of simulating a promise silently. */
   const [tryOnLive, setTryOnLive] = useState(null);
   const [currentAngle, setCurrentAngle] = useState('front'); // front, left, right
+  const [place, setPlace] = useState(START);
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/config/features`)
@@ -73,49 +75,16 @@ const VirtualTryOn = () => {
   };
 
   const capturePhoto = () => {
-    if (videoRef.current && canvasRef.current) {
-      const canvas = canvasRef.current;
-      const video = videoRef.current;
-
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-
-      const context = canvas.getContext('2d');
-
-      // Draw video frame
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-      // Draw product overlay (AR simulation)
-      if (selectedProduct) {
-        drawProductOverlay(context, canvas.width, canvas.height);
-      }
-
-      const imageData = canvas.toDataURL('image/png');
-      setCapturedImage(imageData);
-
+    const video = videoRef.current;
+    if (!video?.videoWidth || !canvasRef.current) return;
+    const frameImage = video.parentElement.querySelector('[data-testid="tryon-frame"]');
+    try {
+      composePhoto(canvasRef.current, video, frameImage, place);
+      setCapturedImage(canvasRef.current.toDataURL('image/png'));
       toast.success('Photo captured!');
+    } catch {
+      toast.error('This product photo cannot be saved into a picture.');
     }
-  };
-
-  const drawProductOverlay = (context, width, height) => {
-    if (!selectedProduct || !selectedProduct.images || selectedProduct.images.length === 0) return;
-
-    // Simulate AR overlay by drawing product image
-    const overlayWidth = width * 0.4;
-    const overlayHeight = overlayWidth * 0.3;
-    const x = (width - overlayWidth) / 2;
-    const y = height * 0.3;
-
-    // Draw semi-transparent background
-    context.fillStyle = 'rgba(255, 255, 255, 0.3)';
-    context.fillRect(x, y, overlayWidth, overlayHeight);
-
-    // Note: In a real AR implementation, you would:
-    // 1. Use face detection to locate facial landmarks
-    // 2. Calculate proper positioning and scaling
-    // 3. Apply perspective transformation
-    // 4. Use WebGL or Canvas for real-time rendering
-    // This is a simplified simulation
   };
 
   const savePhoto = () => {
@@ -144,61 +113,32 @@ const VirtualTryOn = () => {
     toast.success(`Switched to ${angle} view`);
   };
 
-  /*
-   * Hide-it honesty (GO-LIVE brief §2): with no real try-on provider wired,
-   * the canvas below draws a fixed overlay at a guessed position - a fit
-   * PREVIEW, not AR. Production shows that plainly instead of the studio;
-   * nowhere does the page claim a capability the server says is absent.
-   */
-  if (tryOnLive === false && process.env.NODE_ENV === 'production') {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-        <Header />
-        <main
-          className="container"
-          style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '64px 20px' }}
-        >
-          <div className="card" style={{ maxWidth: 560, padding: '44px 40px', textAlign: 'center' }}>
-            <div style={{ color: 'var(--brand)', marginBottom: 10, display: 'inline-flex' }}>
-              <FiAperture size={34} />
-            </div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, margin: '0 0 10px' }}>Virtual try-on is coming soon</h1>
-            <p style={{ color: 'var(--text-secondary)', fontSize: 14.5, lineHeight: 1.6, margin: '0 0 22px' }}>
-              We won&apos;t show you a pretend AR fitting. A true virtual try-on is being built; until it ships, use our
-              frame previews and the 7-day no-questions return window to find your fit.
-            </p>
-            <a href="/products" className="btn btn-primary">
-              Browse frames
-            </a>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
+  /* Without an AR provider this is a hand-placed preview, and says so. */
+  const previewOnly = tryOnLive === false && process.env.NODE_ENV === 'production';
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Header />
       <main style={{ flex: 1, background: 'var(--bg-page)' }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '40px 20px' }}>
-          <h1 style={{ fontSize: '32px', fontWeight: 700, marginBottom: '8px', color: 'var(--primary)' }}>
-            Virtual Try-On
+          <h1 style={{ fontSize: '24px', fontWeight: 700, marginBottom: '8px', color: 'var(--primary)' }}>
+            {previewOnly ? 'Frame preview' : 'Virtual Try-On'}
           </h1>
           <p style={{ fontSize: '16px', color: 'var(--text-secondary)', marginBottom: '32px' }}>
-            Try on eyewear virtually using your camera
+            See a frame on your own face: start the camera, then drag the frame into place. This is a look preview you
+            position yourself, not a size fitting
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '24px' }}>
+          <div className="tryon-grid">
             {/* Camera View */}
             <div>
               <div
+                className="tryon-stage"
                 style={{
                   background: '#000',
                   borderRadius: 'var(--radius)',
                   overflow: 'hidden',
                   position: 'relative',
-                  aspectRatio: '16/9',
                   marginBottom: '16px',
                 }}
               >
@@ -215,6 +155,9 @@ const VirtualTryOn = () => {
                   }}
                 />
                 <canvas ref={canvasRef} style={{ display: 'none' }} />
+                {isStreaming && selectedProduct?.images?.[0] && (
+                  <TryOnFrame image={selectedProduct.images[0]} value={place} onChange={setPlace} />
+                )}
 
                 {!isStreaming && (
                   <div
@@ -235,7 +178,7 @@ const VirtualTryOn = () => {
                       onClick={startCamera}
                       style={{
                         padding: '16px 32px',
-                        background: 'var(--action)',
+                        background: 'var(--brand)',
                         color: 'var(--text-white)',
                         border: 'none',
                         borderRadius: 'var(--radius-md)',
@@ -270,6 +213,12 @@ const VirtualTryOn = () => {
                   </div>
                 )}
               </div>
+              {isStreaming && selectedProduct && (
+                <>
+                  <p style={{ fontSize: 13 }}>Drag the frame onto your eyes, then adjust size and tilt.</p>
+                  <TryOnControls value={place} onChange={setPlace} />
+                </>
+              )}
 
               {/* Controls */}
               {isStreaming && (
@@ -279,7 +228,7 @@ const VirtualTryOn = () => {
                     style={{
                       flex: 1,
                       padding: '12px',
-                      background: 'var(--action)',
+                      background: 'var(--brand)',
                       color: 'var(--text-white)',
                       border: 'none',
                       borderRadius: 'var(--radius-md)',
@@ -327,9 +276,9 @@ const VirtualTryOn = () => {
                       style={{
                         flex: 1,
                         padding: '10px',
-                        background: currentAngle === angle ? 'var(--action)' : 'var(--bg-white)',
+                        background: currentAngle === angle ? 'var(--brand)' : 'var(--bg-white)',
                         color: currentAngle === angle ? 'var(--text-white)' : 'var(--text-primary)',
-                        border: `1px solid ${currentAngle === angle ? 'var(--action)' : 'var(--border)'}`,
+                        border: `1px solid ${currentAngle === angle ? 'var(--brand)' : 'var(--border)'}`,
                         borderRadius: 'var(--radius-md)',
                         fontSize: '13px',
                         fontWeight: 600,
@@ -510,7 +459,7 @@ const VirtualTryOn = () => {
                         onClick={() => setSelectedProduct(product)}
                         style={{
                           padding: '12px',
-                          border: `2px solid ${selectedProduct?._id === product._id ? 'var(--action)' : 'var(--border)'}`,
+                          border: `2px solid ${selectedProduct?._id === product._id ? 'var(--brand)' : 'var(--border)'}`,
                           borderRadius: 'var(--radius-md)',
                           cursor: 'pointer',
                           transition: 'all 0.2s',
@@ -533,7 +482,7 @@ const VirtualTryOn = () => {
                         <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '4px' }}>
                           {product.brand}
                         </p>
-                        <p style={{ fontSize: '14px', fontWeight: 700, color: 'var(--action)' }}>₹{product.price}</p>
+                        <p style={{ fontSize: '14px', fontWeight: 700, color: 'var(--brand)' }}>₹{product.price}</p>
                       </div>
                     ))}
                   </div>

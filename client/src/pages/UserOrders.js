@@ -88,7 +88,7 @@ const UserOrders = () => {
                   textTransform: 'capitalize',
                 }}
               >
-                {s}
+                {s.replace(/_/g, ' ')}
               </button>
             ))}
           </div>

@@ -3667,3 +3667,34 @@ input + button[type='button']:not([class]) {
   border: 0;
   padding: 4px;
 }
+
+/* Headings on a coloured banner keep the banner's text colour. */
+[style*='color: var(--text-white)'] :is(h1, h2, h3) {
+  color: inherit;
+}
+/* Buttons use the site font, not the browser's. */
+button {
+  font-family: inherit;
+}
+.empty-state {
+  text-align: center;
+  padding: 36px 16px;
+}
+
+/* Frame preview: one column and a tall camera box on phones. */
+.tryon-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.tryon-stage {
+  aspect-ratio: 3 / 4;
+}
+@media (min-width: 900px) {
+  .tryon-grid {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .tryon-stage {
+    aspect-ratio: 16 / 9;
+  }
+}

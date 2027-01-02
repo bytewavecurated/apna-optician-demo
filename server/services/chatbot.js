@@ -27,7 +27,8 @@ const knowledgeBase = {
     payment: 'We accept all major credit/debit cards, UPI, net banking, and wallets. 100% secure payment gateway.',
   },
   services: {
-    virtualTryOn: 'Try on glasses virtually using our AR technology. Access it from any product page.',
+    virtualTryOn:
+      'Use the frame preview to see a frame over your camera picture and position it yourself. It is not a size fitting.',
     prescription: 'Upload your prescription during checkout or visit our partner opticians.',
     eyeTest: 'Book a free eye test at our partner stores across India.',
   },
