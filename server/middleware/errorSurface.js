@@ -80,7 +80,7 @@ export function securityHeaders(req, res, next) {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
   }
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(), microphone=()');
+  res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(self), microphone=()');
   if (isProduction()) {
     // Six months, no subdomains: long enough to matter, short enough that a
     // misconfigured host is recoverable inside a quarter rather than indefinitely.
